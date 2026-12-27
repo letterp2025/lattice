@@ -16,6 +16,8 @@ Keep the creator's wording and stated intent intact. The creator asked for a CLI
 
 The creator agreed to include a JSON interface for external AI/automation use. This means the CLI exchanges structured question and answer data; it does not mean the application includes or calls an AI model.
 
+Keep vocabulary question generation, delivery and Choose scoring independent of AI and usable offline. Follow [task order 04](DOCS/TASKS/TASK-ORDER_OFFLINE_QUESTION_GENERATION.md) when generating and evaluating distractors.
+
 Label new design choices as **AI suggestion** or **proposed** until the creator accepts them. In particular, keep the explanation-versus-choice priority and free-response scoring method open until decided.
 
 ## Current data decision
