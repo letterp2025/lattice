@@ -20,7 +20,9 @@ def positive(value):
 
 
 def parser():
-    root = argparse.ArgumentParser(prog="vocab", description="Explore and practise word meanings locally.")
+    command = os.path.splitext(os.path.basename(sys.argv[0]))[0]
+    root = argparse.ArgumentParser(prog="vocab" if command == "vocab" else "lattice",
+                                   description="Lattice • Explore and practise word meanings locally.")
     root.add_argument("--profile", help="Use this profile for one command, without switching.")
     root.add_argument("--version", action="version", version="%(prog)s 0.1.0")
     commands = root.add_subparsers(dest="command", required=True)

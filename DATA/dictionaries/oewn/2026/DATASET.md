@@ -24,7 +24,7 @@ Representative lexical entries map a headword to parts of speech, each with a se
 
 OEWN states that the resource is derived from Princeton University WordNet and further developed under the Creative Commons Attribution 4.0 International licence. Its upstream licence says that redistribution and adaptation must attribute both Princeton WordNet and the Open English Wordnet team; the underlying Princeton WordNet licence terms also apply to the underlying data.
 
-Keep this dataset's licence and attribution separate from the Vocabulary Machine project's own licence. Refer to the [upstream OEWN licence](https://github.com/globalwordnet/english-wordnet/blob/2026-edition/LICENSE.md) and the [CC BY 4.0 licence text](https://creativecommons.org/licenses/by/4.0/legalcode) when distributing or adapting the data. The project should include suitable attribution wherever it redistributes the archive or derived data.
+Keep this dataset's licence and attribution separate from Lattice's own licence. Refer to the [upstream OEWN licence](https://github.com/globalwordnet/english-wordnet/blob/2026-edition/LICENSE.md) and the [CC BY 4.0 licence text](https://creativecommons.org/licenses/by/4.0/legalcode) when distributing or adapting the data. The project should include suitable attribution wherever it redistributes the archive or derived data.
 
 The [bundled upstream notice](WNDB_License.txt) comes from the [2026 release](https://raw.githubusercontent.com/globalwordnet/english-wordnet/2026-edition/WNDB_License.txt) with trailing whitespace removed.
 
@@ -32,6 +32,6 @@ Attribution for this unmodified archive
 
 > Open English Wordnet 2026 core, by the Open English Wordnet team, derived from Princeton University WordNet. Licensed under CC BY 4.0, with the underlying Princeton WordNet licence terms applying. Source: https://en-word.net/ and https://github.com/globalwordnet/english-wordnet/releases/tag/2026-edition.
 
-## Use in Vocabulary Machine
+## Use in Lattice
 
 OEWN is the project's dictionary source for lexical entries and senses. It is not the frequency source and does not determine test bands. Keep raw OEWN data distinct from any transformed lookup index and from original assessment items. If a later task creates transformed files, record their generation method, source archive hash, and any fields removed or changed.

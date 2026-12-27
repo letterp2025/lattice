@@ -100,9 +100,9 @@ def select(explicit, prompt=None):
         return Path(saved)
     if prompt is None:
         raise ValueError("No available profile. Use profile create PATH, profile open PATH or --profile PATH.")
-    message = "Saved profile unavailable." if saved else "Welcome to Vocabulary Machine."
+    message = "Saved profile unavailable." if saved else "Welcome to Lattice."
     while True:
-        create, value = prompt(message, Path.home() / "VocabularyMachine")
+        create, value = prompt(message, Path.home() / "Lattice")
         if not value:
             continue
         try:

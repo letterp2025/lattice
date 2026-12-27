@@ -1,4 +1,8 @@
-# Vocabulary Machine
+# Lattice
+
+Lattice is a learning app. It starts with vocabulary, with room to grow into broader language study and other subjects. The name pairs with a lettuce logo, a play on mixing up the two words.
+
+## Vocabulary
 
 Practise a word in context, explain its meaning in your own words, or choose a meaning and review your result. The CLI works locally. English is the first included language. The 40 pilot questions cover eight words in each of five book frequency bands. They have had an AI editorial pass only. Learner evaluation is pending.
 
@@ -9,10 +13,12 @@ From the repository root in PowerShell, use Python 3.11 or newer. Run the first 
 ```powershell
 python -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -e .
-.\.venv\Scripts\vocab.exe test
+.\.venv\Scripts\lattice.exe test
 ```
 
-On macOS or Linux, create the environment with `python3 -m venv .venv`, then run `.venv/bin/python -m pip install -e .` and `.venv/bin/vocab test`. The examples below use `vocab` for the installed executable. Activate the environment or use its full path.
+On macOS or Linux, create the environment with `python3 -m venv .venv`, then run `.venv/bin/python -m pip install -e .` and `.venv/bin/lattice test`. Activate the environment or use the executable's full path.
+
+The examples below use `vocab`, the original vocabulary command. Both `lattice test` and `vocab test` open the same assessment and use the same profile. Lattice keeps the original Vocabulary Machine registry location so existing profiles and saved results remain accessible.
 
 On first use, click **Create a new profile** or **Open an existing profile**. Type or paste a folder path, then click **Create** or **Open**. Leave the field empty when creating a profile to use the suggested folder under your home directory. You can also open a profile by entering the path to its `profile.json`. The same choices appear if the saved profile goes missing.
 

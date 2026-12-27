@@ -155,7 +155,7 @@ def screen(title, prompt, options, hint=None, *, menu=False, shortcuts="", path_
     bind("c-c", cancel)
     if hint:
         bind("f2", toggle)
-    rows = [line([("bold #b3c4e3", " VOCABULARY MACHINE     " + title)]),
+    rows = [line([("bold #b3c4e3", " LATTICE     " + title)]),
             line([(accent, "\n" + prompt + "\n")])]
     if options:
         rows.extend(option(i, k, v) for i, (k, v) in enumerate(options.items(), 1))
@@ -241,7 +241,7 @@ def result_actions(record, use_plain, remaining):
 
     def title():
         heading = "RESULT SAVED" if index is None else f"REVIEW   {index + 1} / {len(items)}"
-        return [("bold #60d9c7", f" VOCABULARY MACHINE     {heading}")]
+        return [("bold #60d9c7", f" LATTICE     {heading}")]
 
     def actions():
         if index is not None:

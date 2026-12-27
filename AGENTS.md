@@ -2,7 +2,9 @@
 
 ## Project context
 
-Vocabulary Machine is a public software project connected to the Language Journey channel. The project should be applicable to any language. Keep the application core language-neutral and provide language-specific dictionaries, frequency lists, and language processing as separate data or capability packs. OEWN is the current English dictionary pack, not a limit on the project's language scope.
+Lattice is a public learning app connected to the Language Journey channel. The current focus is vocabulary. The creator wants to use this same app for broader language learning and eventually other subjects. The logo concept is lettuce, a play on the similarity between the two words.
+
+Keep vocabulary features in the existing `vocabulary_machine` package. Keep the vocabulary workflow language-neutral and provide language-specific dictionaries, frequency lists, and language processing as separate data or capability packs. OEWN is the current English dictionary pack.
 
 The planned learning and assessment features help someone work with word meanings. Keep assessment results descriptive; do not claim they measure a person's complete vocabulary, overall proficiency, or CEFR level.
 

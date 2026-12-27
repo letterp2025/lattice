@@ -44,7 +44,7 @@ This task order covers a local self-check and learning tool. It does not plan a 
 
 ## Plain explanation of the AI interface
 
-The AI interface is a machine-readable way to use the CLI. It does not mean that Vocabulary Machine contains an AI model or calls an AI service.
+The AI interface lets an external program use the CLI. Lattice runs locally without calling an AI service.
 
 A person can run the CLI and answer its prompts. An external AI agent can instead ask the CLI for a JSON question session, read that session, return JSON answers, and let the CLI validate and save the result. For example:
 
@@ -102,7 +102,7 @@ User-chosen profile folder/
 | macOS | `~/Library/Application Support/VocabularyMachine/profile-registry.json` |
 | Linux | `${XDG_CONFIG_HOME:-~/.config}/vocabulary-machine/profile-registry.json` |
 
-The prototype uses these proposed defaults. The profile's location is selected by the user and stored in the registry.
+Lattice keeps these registry paths from Vocabulary Machine for compatibility. The user selects the profile location and the registry stores it. For a new profile, the suggested folder is now `~/Lattice`.
 
 The user-specific data lives in the profile folder. The registry only locates profile folders; it should not become a second copy of the user's test answers. Shared dictionaries and question packs can remain application data, referenced by version from each run record.
 
@@ -227,7 +227,7 @@ The following implementation details are AI suggestions pending evaluation. They
 - First interactive use asks the user to open an existing profile or create one; a missing profile is never silently replaced.
 - Every completed run writes a separate JSON record under the active profile and updates the profile index.
 - In the human TUI, answer selection and hint controls work by mouse where supported, and equivalent keyboard controls remain available.
-- A person can take a test from the terminal; an external AI agent can use the documented JSON flow without an AI model inside Vocabulary Machine.
+- A person can take a test from the terminal. An external AI agent can use the documented JSON flow without an AI model inside Lattice.
 - The application core can use different language packs, while records name the language and data versions used.
 - Test modes and daily learning are recorded distinctly; automatic scores are not mixed with free-response self-ratings.
 - The app does not present a dictionary count or sampled score as total vocabulary, overall proficiency, or CEFR level.
