@@ -2,32 +2,46 @@
 
 ## Project context
 
-Vocabulary Machine is a public software project connected to the Language Journey channel. Its first planned assessment is meant to help someone see which English word meanings they recognize. The current plan does not claim to measure a person's complete vocabulary, overall English proficiency, or CEFR level.
+Vocabulary Machine is a public software project connected to the Language Journey channel. The project should be applicable to any language. Keep the application core language-neutral and provide language-specific dictionaries, frequency lists, and language processing as separate data or capability packs. OEWN is the current English dictionary pack, not a limit on the project's language scope.
 
-Read [the vocabulary level test plan](DOCS/VOCABULARY_LEVEL_TEST_PLAN.md) and the active task order before changing project direction or adding assessment behavior.
+The planned learning and assessment features help someone work with word meanings. Keep assessment results descriptive; do not claim they measure a person's complete vocabulary, overall proficiency, or CEFR level.
+
+Read [the vocabulary level test plan](DOCS/VOCABULARY_LEVEL_TEST_PLAN.md) and the active task order before changing project direction or adding behavior.
 
 ## Creator direction
 
-Keep the creator's wording and stated intent intact. The creator asked for: “I think I want a CLI for ai or human to easily test one self and record a result.”
+Keep the creator's wording and stated intent intact. The creator asked for a CLI “for ai or human to easily test one self and record a result,” wants the project applicable to any language, wants a way to learn new vocabulary every day, and wants respondents to be able to explain a word in their own words.
 
-Label new design choices as **AI suggestion** or **proposed** until the creator accepts them. Do not turn a proposal into a project decision by repeating it as settled fact.
+The creator agreed to include a JSON interface for external AI/automation use. This means the CLI exchanges structured question and answer data; it does not mean the application includes or calls an AI model.
+
+Label new design choices as **AI suggestion** or **proposed** until the creator accepts them. In particular, keep the explanation-versus-choice priority and free-response scoring method open until decided.
 
 ## Current data decision
 
-- The accepted dictionary source is Open English Wordnet (OEWN), starting with its 2026 core edition.
+- The accepted English dictionary source is Open English Wordnet (OEWN), starting with its 2026 core edition.
 - The downloaded source archive and its attribution record are under `DATA/dictionaries/oewn/2026/`.
-- OEWN is a dictionary resource, not a frequency list. Frequency bands and their source remain undecided.
+- OEWN is a dictionary resource, not a frequency list. Frequency sources and word-frequency groupings remain separate decisions.
 - OEWN's reported word count describes that release and its counting rule. It is not the total number of English words.
 - Keep dictionary data, frequency data, and original assessment questions as separately sourced material.
 - Preserve upstream attribution and licence information when copying, transforming, or redistributing OEWN data. Do not describe third-party data as the project's own.
 
 ## Assessment boundaries
 
-- The first planned construct is receptive recognition of a sampled word meaning.
-- Keep results descriptive. Do not infer total vocabulary size, general English level, or CEFR level from this test.
+- The starting assessment plan covers recognition of a sampled word meaning. The creator also requires a respondent-authored explanation mode; its priority and scoring are still open.
+- Keep choice-mode scores, free-response self-ratings, and daily-learning progress distinguishable.
+- Do not infer total vocabulary size, general language proficiency, or CEFR level from these results.
 - A human learner's result and an AI respondent's result must be labeled separately and must not be combined or compared as the same kind of proficiency result.
-- Record enough version and item information to explain how a result was produced.
-- Keep local result storage as a proposal until its format and location are agreed in a task order.
+- Record the target language and enough test, item, and data version information to explain how each result was produced.
+- The human terminal screen should support mouse input where available and keep equivalent keyboard controls.
+
+## User profiles and result files
+
+- The accepted direction is a profile-first local data model. Use the operating system's standard app-data area for a small registry that records the active profile location.
+- The user profile is the central home for that user's settings, per-run JSON records, and learning progress. Keep profile data outside the source repository by default.
+- Each completed run creates its own JSON record inside the active profile and is indexed by the profile's central manifest.
+- On first interactive use, ask the user to locate an existing profile or create one. If a saved profile path no longer works, ask the user to locate it or choose to create another; do not silently replace it.
+- A non-interactive run must use a configured profile or an explicit profile path and must not wait for an interactive prompt.
+- Keep exact file layout and registry format in the active task order until the creator accepts those details.
 
 ## Working in this repository
 

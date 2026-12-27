@@ -1,12 +1,14 @@
 # Vocabulary Level Test Plan
 
-**Status:** Proposed  
-**Version:** 0.1  
-**Scope:** Plan the first English vocabulary assessment and the later document vocabulary feature. No software has been implemented or evaluated yet.
+**Status:** Proposed
+
+**Version:** 0.2
+
+**Scope:** Plan a language-neutral vocabulary assessment and later learning features. English is the first planned data pack. No software has been implemented or evaluated yet.
 
 ## Recommendation
 
-For the first version, measure one thing clearly: **whether a person can recognize the meaning of sampled English words**. Present the result as a word-meaning profile across common-to-less-common vocabulary bands. Do not present it as a complete vocabulary size, an overall English level, or a CEFR level.
+For the first version, measure one thing clearly: **what a person knows about sampled words in a selected target language**. Keep the result tied to the response mode used. The application should work with other languages when suitable language data and processing are available. Do not present a result as a complete vocabulary size, an overall language level, or a CEFR level.
 
 This is the simplest useful foundation for the idea in the Vocabulary Machine discussion: words, their meanings, and a way for someone to see where they are. Other kinds of word knowledge can become later paths.
 
@@ -16,10 +18,11 @@ Vocabulary knowledge has several dimensions. These dimensions overlap, but one s
 
 | Dimension | What it asks | First version |
 |---|---|---|
-| Receptive meaning recognition | When shown a word, can the person recognize its meaning? | **Measure this.** |
+| Receptive meaning recognition | When shown a word, can the person recognize its meaning? | Keep as a planned Choose mode; its priority beside Explain mode is open. |
+| Meaning explanation | Can the person explain a shown word's meaning in their own words? | The creator wants this mode; its priority and scoring are still open. |
 | Receptive depth | Does the person understand more than one sense, word parts, collocations, register, or meaning in context? | Defer. |
 | Productive vocabulary | Can the person recall a word and use it in speech or writing? | Defer to a separate mode. |
-| Overall English proficiency | Can the person communicate across reading, writing, listening, speaking, grammar, and vocabulary? | Out of scope for this tool. |
+| Overall language proficiency | Can the person communicate across reading, writing, listening, speaking, grammar, and vocabulary? | Out of scope for this tool. |
 
 Assessment literature separates breadth from depth, and receptive knowledge from productive knowledge. It also calls for validity, reliability, and practicality: the test should measure what it says it measures, give reasonably consistent results, and be usable in practice. [Albalawi, “Key Issues and Considerations in Measuring Vocabulary Growth” (2024)](https://files.eric.ed.gov/fulltext/EJ1444050.pdf)
 
@@ -29,49 +32,54 @@ The CEFR vocabulary descriptors also describe range and control in use, includin
 
 ## Proposed first test
 
-### Question format
+### Response formats
 
-1. Show one English headword. If the word has multiple meanings, show a short, original sentence to identify the intended sense.
-2. Ask the person to choose the meaning that fits. Include a **“Not sure”** option so the test does not force a guess.
-3. After the response, show the meaning and a short explanation or example. Record the response for the result and, if the person wants, a practice list.
+The creator wants respondents to be able to explain a word in their own words as well as, or instead of, selecting a prewritten option. Whether explanation is the primary assessment mode or one of two modes is still open.
 
-This measures recognition of a word-meaning connection for the sampled sense. It does not prove that the person can recall the word without choices or use it correctly in their own writing. A context sentence may also help someone infer a meaning, so the result should say that the question tested meaning recognition in context.
+**AI suggestion:** keep two distinct response modes:
 
-Create original questions and distractors. Existing vocabulary tests can inform the construct and format, but their question text, answer keys, and proprietary item banks should not be copied unless reuse rights are clear.
+1. **Explain:** Show a target-language headword and, when needed, a short context. Let the respondent explain the meaning in their own words before revealing the reference meaning. Then let the respondent self-rate the explanation as **got it**, **partly**, **missed**, or **not sure**. Save the explanation and rating. Do not automatically grade paraphrases unless a separate, reviewed grading method is adopted.
+2. **Choose:** Show meaning options and a **“Not sure”** response. Score the selected option automatically.
+
+Store the response language because explaining a meaning in the target language and explaining it in another language are different tasks. Whether the first version accepts only the target language or lets the respondent select another response language is open.
+
+For a scored test, show reference explanations after the session so one answer does not teach the respondent answers to later questions. A later daily practice flow can show feedback after each word. Create original questions, prompts, and distractors. Existing vocabulary tests can inform the construct and format, but do not copy their items, answer keys, or proprietary item banks unless reuse rights are clear.
 
 ### Word selection and classification
 
-Use a documented English frequency list to create common-to-less-common bands. Frequency is a practical way to sample the language; it is not a complete definition of difficulty or a guarantee that every learner knows words in that order.
+Use a documented frequency list for the selected target language to create common-to-less-common groups. Group lemmas by their list rank and keep words missing from the list marked **unranked**. Frequency is a practical way to sample a language; it is not a complete definition of difficulty or a guarantee that every learner knows words in that order.
 
-For the first result, show performance by band and the number of items answered in each band. Avoid converting a small set of questions into a precise claim such as “you know 4,327 words.” A short sample is too dependent on which words were selected, the person's background, and guessing. The updated Vocabulary Levels Test paper discusses limits in what frequency-band tests can claim and why validation matters.
+**AI suggestion for initial rank groups:** 1–1,000; 1,001–2,000; 2,001–3,000; 3,001–5,000; and 5,001+. Keep unranked words separate. These cutoffs are a proposed organizing scheme, not an established proficiency scale. The frequency source, exact grouping, and number of questions per group are still open.
 
-Start by treating a **headword or lemma** as the item being tested. Do not infer that knowing one form proves knowledge of every related form or every meaning. The test data can record part of speech and sense so the same spelling with different meanings is not collapsed into one answer.
+For Choose mode, show performance by frequency group and the number of items answered in each group once a suitable source and item bank exist. Avoid converting a small set of questions into a precise claim such as “you know 4,327 words.” A short sample is too dependent on which words were selected, the person's background, and guessing. The updated Vocabulary Levels Test paper discusses limits in what frequency-group tests can claim and why validation matters.
+
+Treat a **headword or lemma** as the item being tested. Do not infer that knowing one form proves knowledge of every related form or every meaning. Test data should record target language, part of speech, and sense so homographs are not collapsed into one answer. Frequency groups from different languages are not directly comparable just because they use the same rank cutoffs.
 
 ### First result screen
 
 Proposed result fields:
 
-- total correct, incorrect, and “Not sure” responses;
-- correct and attempted counts for each frequency band;
-- the test version and number of sampled items;
-- a plain explanation that this is a sampled word-meaning result, not an overall English level;
+- target language, response mode, test version, and number of sampled items;
+- for Choose mode: correct, incorrect, and “Not sure” counts, plus counts by frequency group when a suitable source and item set exist;
+- for Explain mode: the respondent's explanation and self-rating, clearly labeled as self-assessment rather than automatic grading;
+- a plain explanation that this is a sampled word-meaning result, not an overall language level;
 - an option to review missed and uncertain words.
 
-For the first version, call the result an **English word-meaning profile**. A future version may estimate a broader range after the item bank and scoring have been evaluated. Adaptive testing or a single numerical “level” should wait until there are enough calibrated items to support it.
+Call the result a **word-meaning profile** for the named target language and response mode. A future version may estimate a broader range after the item bank and scoring have been evaluated. Adaptive testing or a single numerical “level” should wait until there are enough calibrated items to support it.
 
-Keep the first result descriptive rather than age-normed. The test can be available to the full intended audience without claiming that a score means the same thing for every age, education history, or English-learning background.
+Keep the first result descriptive rather than age-normed. The test can be available to the full intended audience without claiming that a score means the same thing for every age, education history, or language-learning background.
 
 ## How the dictionary fits
 
 A dictionary can provide definitions, senses, parts of speech, and examples. It does not tell us which words to sample or whether a person knows them. Keep these data sources distinct:
 
 - **Dictionary data:** definitions, senses, examples, and word forms.
-- **Frequency data:** evidence for placing a headword in a common-to-less-common band.
+- **Frequency data:** evidence for placing a target-language lemma in a common-to-less-common group.
 - **Assessment items:** the selected sense, prompt, context, answer options, explanation, and scoring key.
 
 Store source and licence information for every imported dataset and question item. Wiktionary entry text is dual-licensed under CC BY-SA 4.0 and the GNU Free Documentation License; its reuse has attribution and share-alike conditions, and entries can include outside material with different terms. Review those obligations before choosing it for bundled data. [Wiktionary copyright policy](https://en.wiktionary.org/wiki/Wiktionary:Copyrights)
 
-**Dictionary decision:** Use Open English Wordnet (OEWN), starting with its 2026 core edition, as the dictionary dataset for this project. The creator accepted this choice on 2026-12-27. Before implementation, inspect the entries and data format, record the version, and confirm the planned redistribution details against the licence. The frequency list remains a separate, undecided data source.
+**English dictionary decision:** Use Open English Wordnet (OEWN), starting with its 2026 core edition, as the first English dictionary dataset. The creator accepted this choice on 2026-12-27. This does not limit the application to English. Before implementation, inspect the entries and data format, record the version, and confirm the planned redistribution details against the licence. Each language's frequency list remains separate from its dictionary source.
 
 ### Dictionary research — AI research note
 
@@ -95,6 +103,14 @@ Oxford’s figures are useful reference points, but they describe Oxford product
 
 Sources checked for this note: [OEWN releases and counts](https://github.com/globalwordnet/english-wordnet/releases), [OEWN downloads and licence](https://en-word.net/downloads), [OED figures](https://corp.oup.com/oxford-word-of-the-year-2026-press-kit/), [Oxford Languages dictionary figure](https://languages.oup.com/google-dictionary-en/), and [Oxford Languages word-list figure](https://languages.oup.com/products/word-lists/). The earlier [Kaikki English dictionary comparison](https://kaikki.org/dictionary/English/index.html) remains available for future coverage review.
 
+## Daily vocabulary learning
+
+The creator wants a way to learn new vocabulary every day. Treat this as a learning flow alongside the assessment. Keep its practice and review history in the user's profile and separate from test scores.
+
+**AI suggestion:** each daily session can review words that are due, then introduce a user-selected number of new words from a frequency group in the selected target language. Ask the learner to explain each word before showing its reference meaning and examples. Let the learner record whether they got it, partly understood it, missed it, or are not sure. Use that response to schedule another review, without calling one correct response permanent mastery.
+
+The daily word count, review schedule, and source of reference examples are still open. If a language lacks a usable frequency list or dictionary pack, explain that the feature needs those resources rather than silently applying English data.
+
 ## Later feature: read a PDF or text document
 
 Treat document analysis as a separate feature from the baseline test. Reading a document can identify vocabulary that appears there; by itself, it cannot determine whether the person knows those words.
@@ -103,29 +119,32 @@ Proposed flow:
 
 1. Read the selected text locally where practical.
 2. Find word forms and group common inflections under a headword while preserving the form that appeared in the document.
-3. Show the word in its original sentence, its dictionary sense, and its frequency band.
+3. Show the word in its original sentence, its dictionary sense, and its frequency group for that target language when available.
 4. Label each word **tested**, **not yet checked**, or **missed on a test**. Do not call an untested word “unknown.”
 5. Let the person start a meaning question for a selected word and add missed words to a practice list.
 
-The document result should be a vocabulary guide for that text, not a claim about the person's total English vocabulary. Local processing is the proposed default because documents can contain private material.
+The document result should be a vocabulary guide for that text, not a claim about the person's total vocabulary in that language. Local processing is the proposed default because documents can contain private material.
 
 ## Development and evaluation stages
 
-1. **Define the claim.** Confirm that version one measures receptive word-meaning recognition and settle how the result is worded.
+1. **Define the claim.** Settle the role of Explain and Choose modes and how each result is worded.
 2. **Choose licensed data.** Review frequency-list and dictionary candidates separately. Record provenance and reuse obligations.
-3. **Build an original item bank.** Each item needs a headword, part of speech, target sense, frequency band, prompt, options, correct answer, explanation, source, and review status.
+3. **Build original language-pack items.** Each item needs a target language, headword, part of speech, target sense, frequency group when available, prompt, response mode, reference meaning, source, and review status. Choose-mode items also need options and a scoring key.
 4. **Review item quality.** Check that the intended meaning is unambiguous, distractors are plausible without being trick questions, the sentence supports the target sense, and the language does not depend on obscure cultural knowledge.
 5. **Evaluate before making strong claims.** Once a prototype exists, review item difficulty, guessing, consistency, and coverage with learners across the intended age and experience ranges. Treat this as future evaluation; no testing has been run.
-6. **Add separate modes.** Consider word recall and use-in-a-sentence after the receptive mode is clear. Keep their results separate until evidence supports combining them.
+6. **Add daily learning.** Track new words and due reviews in the user's profile, separate from assessment results.
 7. **Add document analysis.** Build the PDF/text vocabulary guide after the word inventory and dictionary provenance are settled.
 
 ## Open decisions
 
-- Which English variety or varieties should the first frequency list represent?
-- Should version one use frequency bands only, or also a separate academic-word band?
-- How long should the first assessment be? Set this after choosing the bands and reviewing the trade-off between time and a stable result.
+- Which English variety or varieties should the first English frequency list represent, and which frequency lists can support later languages?
+- Should the proposed rank groups be adopted, changed, or supplemented by an academic-word group?
+- Should Explain be the primary assessment mode or an optional mode alongside Choose? What response language should Explain accept?
+- How long should the first assessment be? Set this after choosing groups and reviewing the trade-off between time and a stable result.
+- What daily word count and review schedule should the learning flow use?
+- What mouse and keyboard controls should the terminal screen provide, and how should hint use affect a result?
 - Should a person be able to retake the same version for practice, with a separate calibrated version reserved for measuring change?
-- Which dictionary and frequency datasets meet the software's licensing and attribution needs?
+- Which dictionary and frequency datasets meet the software's licensing and attribution needs for each target language?
 
 ## Sources
 
