@@ -7,6 +7,7 @@ import shutil
 import sys
 from collections import Counter
 from datetime import date
+from functools import partial
 
 from . import automation, packs, profile, session, terminal
 
@@ -134,12 +135,7 @@ def prepare(args, root, settings, automated):
                 print("For more words after the pilot bank, use learn today --dictionary.")
             return None
     else:
-        mode = args.mode
-        if not mode and not automated:
-            while mode not in ("choose", "explain"):
-                value = input("[1] Explain in your own words  [2] Choose a meaning > ").strip().lower()
-                mode = {"1": "explain", "2": "choose"}.get(value, value)
-        mode = mode or "choose"
+        mode = args.mode or "choose"
         if mode == "choose" and args.response_language:
             raise ValueError("--response-language applies to explanations.")
         count = args.count or settings["test_count"]
@@ -169,7 +165,13 @@ def run(args, automated):
         if args.action in ("submit", "rate") and any((args.mode, args.respondent, args.pack,
                 args.output, args.count, args.band, args.response_language)):
             raise ValueError("Choose session settings only on test start.")
-    root = profile.select(args.profile, interactive)
+    size = shutil.get_terminal_size()
+    plain = (getattr(args, "plain", False) or os.getenv("TERM") == "dumb"
+             or size.columns < 60 or size.lines < 18)
+    prompt = partial(terminal.profile_prompt, use_plain=plain) if interactive else None
+    root = profile.select(args.profile, prompt)
+    if interactive and args.command == "test" and not args.mode:
+        args.mode = terminal.test_mode(plain)
     with profile.lock(root):
         profile.recover(root)
         data = profile.manifest(root)
@@ -187,8 +189,6 @@ def run(args, automated):
             return
         if automated:
             return automation.start(root, session_data, args.output)
-    size = shutil.get_terminal_size()
-    plain = args.plain or os.getenv("TERM") == "dumb" or size.columns < 60 or size.lines < 18
     record = session.finish(session_data, *terminal.collect(session_data, plain))
     with profile.lock(root):
         profile.recover(root)

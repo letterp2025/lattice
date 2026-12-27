@@ -60,6 +60,8 @@ The creator agreed to include this machine-readable AI/automation path. The [pro
 
 ## Human terminal screen and mouse input
 
+**Implemented, pending runtime review.** The first-run profile menu and test mode picker accept a single click, a number, or Up/Down followed by Enter. The profile path field accepts typing or pasting with clickable Open and Create controls. Question selections still require a separate submission. See the [keyboard and mouse controls](../../README.md#take-a-test).
+
 The creator wants the human CLI to support clicking an answer, changing or clearing a selection, and toggling a hint.
 
 **AI suggestion:** keep the CLI's plain text path and add an interactive terminal screen (TUI) for human use. In the TUI:

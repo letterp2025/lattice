@@ -3,6 +3,39 @@
 from .session import RATINGS
 
 
+def test_mode(use_plain):
+    modes = {"explain": "Explain in your own words", "choose": "Choose a meaning"}
+    if not use_plain:
+        return screen("Test", "How would you like to answer?", modes, menu=True)[0]
+    while True:
+        value = input("[1] Explain in your own words  [2] Choose a meaning > ").strip().lower()
+        mode = {"1": "explain", "2": "choose"}.get(value, value)
+        if mode in modes:
+            return mode
+
+
+def profile_prompt(message, default, use_plain):
+    if use_plain:
+        print(message)
+        while True:
+            action = input("[O]pen a profile or [C]reate one? ").strip().lower()
+            if action in ("o", "open", "c", "create"):
+                break
+        create = action.startswith("c")
+        prompt = f"New folder [{default}] " if create else "Profile folder or profile.json > "
+        value = input(prompt).strip().strip('"')
+    else:
+        options = {"open": "Open an existing profile", "create": "Create a new profile"}
+        action, _ = screen("Profile", message, options, menu=True, shortcuts="oc")
+        create = action == "create"
+        prompt = (f"Enter a new or empty folder.\nLeave blank to use {default}"
+                  if create else "Enter a profile folder or the path to profile.json.")
+        value, _ = screen("Profile", prompt, {}, path_action=action.title(),
+                          default=str(default) if create else "")
+        value = value.strip('"')
+    return create, value or (default if create else None)
+
+
 def plain(title, prompt, options, hint):
     print(f"\n{title}\n{prompt}")
     for index, label in enumerate(options.values(), 1):
@@ -23,7 +56,7 @@ def plain(title, prompt, options, hint):
             print("Choose a number above." if options else "Enter an explanation or type 'not sure'.")
 
 
-def screen(title, prompt, options, hint):
+def screen(title, prompt, options, hint=None, *, menu=False, shortcuts="", path_action=None, default=""):
     from prompt_toolkit import Application
     from prompt_toolkit.key_binding import KeyBindings
     from prompt_toolkit.layout import HSplit, Layout, Window
@@ -33,7 +66,7 @@ def screen(title, prompt, options, hint):
 
     keys = KeyBindings()
     editor = TextArea(multiline=False, prompt=" > ", height=1, style="bg:#203448 #ffffff")
-    selected = None
+    selected = next(iter(options)) if menu else None
     shown = used = False
     message = ""
     accent = "bold #60d9c7"
@@ -42,8 +75,17 @@ def screen(title, prompt, options, hint):
 
     def choose(key):
         nonlocal selected, message
+        if menu:
+            app.exit(result=(key, False))
+            return
         selected = key if key != selected else None
         message = ""
+
+    def move(step):
+        nonlocal selected
+        values = list(options)
+        index = values.index(selected) if selected else (-1 if step > 0 else 0)
+        selected = values[(index + step) % len(values)]
 
     def clear():
         choose(None)
@@ -56,9 +98,11 @@ def screen(title, prompt, options, hint):
 
     def submit():
         nonlocal message
-        answer = selected if options else editor.text.strip()
+        answer = selected if options else editor.text.strip() or default
         if answer:
             app.exit(result=(answer, used))
+        elif path_action:
+            message = "Enter the path to your profile."
         else:
             message = "Choose an answer first." if options else "Type an explanation or 'not sure'."
 
@@ -81,19 +125,33 @@ def screen(title, prompt, options, hint):
     def option(number, key, label):
         action = lambda: choose(key)
         bind(str(number), action)
+        if menu:
+            if shortcuts:
+                letter = shortcuts[number - 1]
+                bind(letter, action)
+                bind(letter.upper(), action)
+            return line(lambda: [(active if selected == key else idle,
+                                  f" {'>' if selected == key else ' '} {number}. {label.ljust(28)} ",
+                                  click(action))], focus=True)
         return line(lambda: [(active if selected == key else idle,
                               f" {number}  {'[x]' if selected == key else '[ ]'}  {label} ",
                               click(action))], focus=True)
 
     def controls():
+        if menu:
+            return [("#a3abc0", " Click a row, press its number, or use Up/Down and Enter.")]
         buttons = [(idle, " F3  Clear ", click(clear)), ("", "  ")]
         if hint:
             buttons.extend([(active if shown else idle, " F2  Hide hint " if shown else " F2  Hint ",
                              click(toggle)), ("", "  ")])
-        return buttons + [(active, " Enter  Submit ", click(submit))]
+        return buttons + [(active, f" Enter  {path_action or 'Submit'} ", click(submit))]
 
     bind("enter", submit)
-    bind("f3", clear)
+    if not menu:
+        bind("f3", clear)
+    if options:
+        bind("up", lambda: move(-1))
+        bind("down", lambda: move(1))
     bind("c-c", cancel)
     if hint:
         bind("f2", toggle)
@@ -104,7 +162,7 @@ def screen(title, prompt, options, hint):
     else:
         rows.append(editor)
     rows.extend([line(lambda: [("#ffcc87", "\n" + (hint if shown else message))]),
-                 line(controls), line([("#a3abc0", " Ctrl+C  Quit without saving")])])
+                 line(controls), line([("#a3abc0", " Ctrl+C  Quit")])])
     app = Application(layout=Layout(HSplit(rows)), key_bindings=keys,
                       mouse_support=True, full_screen=True)
     return app.run()

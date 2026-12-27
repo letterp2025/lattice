@@ -14,7 +14,7 @@ python -m venv .venv
 
 On macOS or Linux, create the environment with `python3 -m venv .venv`, then run `.venv/bin/python -m pip install -e .` and `.venv/bin/vocab test`. The examples below use `vocab` for the installed executable. Activate the environment or use its full path.
 
-On first use, choose **Create** and enter an empty folder or press Enter for the suggested folder under your home directory. Choose **Open** to locate an existing profile folder or its `profile.json`. The same choices appear if the saved profile goes missing.
+On first use, click **Create a new profile** or **Open an existing profile**. Type or paste a folder path, then click **Create** or **Open**. Leave the field empty when creating a profile to use the suggested folder under your home directory. You can also open a profile by entering the path to its `profile.json`. The same choices appear if the saved profile goes missing.
 
 ## Take a test
 
@@ -35,6 +35,7 @@ Without a mode, the terminal asks which way you want to answer. The default samp
 
 | Action | Mouse | Keyboard |
 |---|---|---|
+| Pick a profile action or test mode | Click the row to continue immediately | Press its number or use Up/Down and Enter |
 | Select or change an answer or rating | Click a row | Press its number |
 | Deselect | Click the selected row again or Clear | Repeat the number or press F3 |
 | Write an explanation | Click the input and type | Type directly |

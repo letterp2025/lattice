@@ -88,7 +88,7 @@ def activate(value, create=False):
     return root
 
 
-def select(explicit, interactive):
+def select(explicit, prompt=None):
     if explicit:
         root = folder(explicit)
         manifest(root)
@@ -98,23 +98,17 @@ def select(explicit, interactive):
     if saved and (Path(saved) / "profile.json").is_file():
         manifest(Path(saved))
         return Path(saved)
-    if not interactive:
+    if prompt is None:
         raise ValueError("No available profile. Use profile create PATH, profile open PATH or --profile PATH.")
-    print("Saved profile unavailable." if saved else "Welcome to Vocabulary Machine.")
+    message = "Saved profile unavailable." if saved else "Welcome to Vocabulary Machine."
     while True:
-        action = input("[O]pen a profile or [C]reate one? ").strip().lower()
-        if action not in ("c", "create", "o", "open"):
-            continue
-        create = action.startswith("c")
-        default = Path.home() / "VocabularyMachine"
-        prompt = f"New folder [{default}] " if create else "Profile folder or profile.json > "
-        value = input(prompt).strip().strip('"')
-        if not value and not create:
+        create, value = prompt(message, Path.home() / "VocabularyMachine")
+        if not value:
             continue
         try:
-            return activate(value or default, create)
+            return activate(value, create)
         except (OSError, ValueError) as error:
-            print(error)
+            message = str(error)
 
 
 def lock(root):
