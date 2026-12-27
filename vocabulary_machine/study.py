@@ -1,0 +1,299 @@
+"""Private, ungraded question evaluation. No profile registry or assessment writes."""
+
+import hashlib
+import json
+import random
+import shutil
+from collections import Counter
+from pathlib import Path
+
+from filelock import FileLock
+
+from . import english, packs, profile, terminal
+
+
+SLOTS = ("1", "2")
+
+
+def questions(pack):
+    return ([dict(i, origin="generated") for i in pack["items"]] +
+            [dict(i, origin="rejected") for i in pack["rejected_sample"]] + pack["controls"])
+
+
+def meanings(item):
+    return [item["meaning"], *item["distractors"]]
+
+
+def fingerprint(data):
+    return hashlib.sha256(json.dumps(data, sort_keys=True).encode()).hexdigest()
+
+
+def sentence(item):
+    text = item["context"].strip()
+    text = text[0].upper() + text[1:]
+    return text if text[-1] in ".!?" else text + "."
+
+
+def packet(pack, slot):
+    """Only the blind worksheet goes to each reviewer. The order stays private."""
+    rng = random.Random(f"{pack['seed']}-review-{slot}")
+    order = questions(pack)
+    rng.shuffle(order)
+    rows = []
+    for index, item in enumerate(order, 1):
+        options = meanings(item)
+        rng.shuffle(options)
+        rows.append(dict(id=index, word=item["word"], pos=item["pos"], context=sentence(item),
+                         options=dict(zip("abc", options)), defensible=None,
+                         reasons=dict.fromkeys("abc", ""), concerns=None))
+    return dict(batch=fingerprint(pack), slot=slot, source=pack["source"], questions=rows), order
+
+
+def generate(folder, args):
+    if folder.exists():
+        raise ValueError("Choose a new folder to keep prior evidence intact.")
+    pack = english.generate(args.seed, args.per_band, not args.development)
+    authored = packs.load()[0]
+    pack.update(controls=english.controls(authored), authored_version=authored["version"],
+                authored_source=authored["source"])
+    skipped = pack.pop("skipped")
+    folder.mkdir(parents=True)
+    shutil.copyfile(packs.dictionary_dir() / "WNDB_License.txt", folder / "WNDB_License.txt")
+    profile.write(folder / "drafts.json", pack)
+    profile.write(folder / "skips.json", dict(batch=fingerprint(pack), attempts=skipped))
+    for slot in SLOTS:
+        profile.write(folder / f"blind-{slot}.json", packet(pack, slot)[0])
+    print(f"{len(pack['items'])} drafts, {len(skipped)} skipped. Scoring disabled.")
+
+
+def read_batch(path, pack):
+    data = profile.read(path)
+    if data.get("batch") != fingerprint(pack):
+        raise ValueError("Study data changed. Generate a new batch and repeat review.")
+    return data
+
+
+def reveal(folder, pack, slot):
+    destination = folder / f"check-{slot}.json"
+    if destination.exists():
+        raise ValueError("This review has already been revealed.")
+    data = read_batch(folder / f"blind-{slot}.json", pack)
+    blank, order = packet(pack, slot)
+    rows = []
+    for row, item in zip(data["questions"], order, strict=True):
+        selected = row.pop("defensible")
+        reasons = row.pop("reasons")
+        concerns = row.pop("concerns")
+        if (not isinstance(selected, list) or not set(selected) <= set("abc")
+                or len(selected) != len(set(selected)) or not isinstance(concerns, str)
+                or not isinstance(reasons, dict) or set(reasons) != set("abc")
+                or not all(isinstance(v, str) and v.strip() for v in reasons.values())):
+            raise ValueError(f"Complete all blind judgments including reasons for question {row['id']}.")
+        marked = sorted(meanings(item).index(row["options"][k]) for k in selected)
+        rows.append(dict(id=item["id"], marked=marked, concerns=concerns.strip(),
+                         reasons=reasons, options=row["options"]))
+        row.update(defensible=None, reasons=dict.fromkeys("abc", ""), concerns=None)
+    if data != blank:
+        raise ValueError("Use the original blind prompts without editing any choices.")
+    locked = dict(batch=data["batch"], slot=slot, judgments=rows)
+    path = folder / f"locked-{slot}.json"
+    if path.exists() and profile.read(path) != locked:
+        raise ValueError("Initial judgments are locked.")
+    profile.write(path, locked)
+    profile.write(destination, check_sheet(locked, order))
+    print(f"Blind decisions saved. Complete check-{slot}.json separately.")
+
+
+def check_sheet(locked, order):
+    return dict(batch=locked["batch"], slot=locked["slot"], review=fingerprint(locked),
+                source=english.CREDIT, checks=[
+        dict(id=index, word=i["word"], meaning=i["meaning"], sense=i["sense"],
+             hint=i["hint"], verdict=None) for index, i in enumerate(order, 1)])
+
+
+def judgments(folder, pack, slot):
+    path = folder / f"check-{slot}.json"
+    if not path.exists():
+        return {}
+    locked = read_batch(folder / f"locked-{slot}.json", pack)
+    sheet = read_batch(path, pack)
+    wanted = check_sheet(locked, packet(pack, slot)[1])
+    results = {}
+    for row, check in zip(locked["judgments"], sheet["checks"], strict=True):
+        verdict = check["verdict"]
+        if verdict not in (None, "pass", "hold"):
+            raise ValueError("Use pass or hold after reviewing the sense and hint.")
+        if verdict:
+            results[row["id"]] = (row["marked"], row["concerns"], verdict)
+        check["verdict"] = None
+    if sheet != wanted:
+        raise ValueError("Review sheet or initial judgments changed.")
+    return results
+
+
+def decisions(folder, pack):
+    items = questions(pack)
+    reviews = [judgments(folder, pack, s) for s in SLOTS]
+
+    def votes(item):
+        return [r.get(item["id"]) for r in reviews]
+
+    missed = sum(v is not None and v[0] != [0, 1] for i in items
+                 if i["origin"] == "flaw" for v in votes(i))
+    complete = all(len(r) == len(items) for r in reviews)
+    admitted, statuses = [], {}
+    for item in items:
+        a, b = votes(item)
+        if not a or not b:
+            status = "pending"
+        elif a[0] != b[0] or a[2] != b[2] or bool(a[1]) != bool(b[1]):
+            status = "disagreement"
+        elif item["origin"] == "flaw":
+            status = "detected" if a[0] == [0, 1] else "missed control"
+        elif a[0] != [0] or b[0] != [0]:
+            status = "ambiguous or wrong key"
+        elif a[1] or b[1] or a[2] != "pass" or b[2] != "pass":
+            status = "hold"
+        else:
+            status = "review passed"
+            if (complete and not missed and pack["partition"] == "held-out"
+                    and item["origin"] in ("generated", "authored")
+                    and item["id"] not in english.HOLDS):
+                admitted.append(item)
+        statuses[item["id"]] = status
+    return admitted, statuses, missed, complete
+
+
+def attempts(folder, pack):
+    for path in sorted(folder.glob("trial-*.json")):
+        yield read_batch(path, pack)
+
+
+def pilot(folder, pack, admitted, participant, count):
+    if not admitted:
+        raise ValueError("Pilot blocked. Complete both reviews and check all ambiguous controls.")
+    previous = list(attempts(folder, pack))
+    seen = {r["id"] for r in previous if r["participant"] == participant}
+    rng = random.SystemRandom()
+    rng.shuffle(admitted)
+    admitted.sort(key=lambda i: i["id"] in seen)
+    print("Ungraded research pilot. Please leave names and personal details out of replies.")
+    for item in admitted[:count]:
+        choices = meanings(item)
+        rng.shuffle(choices)
+        options = dict(zip("abc", choices))
+        options["not_sure"] = "Not sure"
+        prompt = f"{item['word']} ({item['pos']})\n{sentence(item)}"
+        choice, hint = terminal.plain("Choose a meaning", prompt, options, item["hint"])
+        reason = input("Why did you choose it? ").strip()
+        other = input("Did another answer fit? Explain, or leave blank for no. ").strip()
+        cue = input("Did grammar or length give it away? Explain, or leave blank for no. ").strip()
+        picked = 3 if choice == "not_sure" else meanings(item).index(options[choice])
+        row = dict(batch=fingerprint(pack), id=item["id"], participant=participant,
+                   choices=choices, choice=picked, hint=hint, reason=reason, other=other, cue=cue)
+        path = folder / f"trial-{len(previous) + 1:08}.json"
+        if path.exists():
+            raise ValueError("Trial sequence conflict. Check the study folder.")
+        profile.write(path, row)
+        previous.append(row)
+    print("Saved private observations. No score or profile result was created.")
+
+
+def tally(records):
+    counts, seen = {}, set()
+    for row in records:
+        total = counts.setdefault(row["id"], Counter())
+        key = (row["participant"], row["id"])
+        if row["other"]:
+            total["concerns"] += 1
+        if row["cue"]:
+            total["cue"] += 1
+        if key in seen:
+            total["repeats"] += 1
+        elif row["hint"]:
+            total["hinted_first"] += 1
+        else:
+            total[row["choice"]] += 1
+            total["first"] += 1
+            if row["reason"]:
+                total[f"reason{row['choice']}"] += 1
+        seen.add(key)
+    return counts
+
+
+def length_check(items):
+    distinct, middle = 0, 0
+    for item in items:
+        sizes = list(map(len, meanings(item)))
+        if len(set(sizes)) == 3:
+            distinct += 1
+            middle += sizes[0] == sorted(sizes)[1]
+    return middle, distinct
+
+
+def report(folder, pack):
+    admitted, statuses, missed, complete = decisions(folder, pack)
+    counts = tally(attempts(folder, pack))
+    print(f"# {pack['version']} review record\n")
+    print("Both reviews complete." if complete else "Human review pending.")
+    print(f"Missed control judgments recorded so far — {missed}.")
+    print(f"Eligible for ungraded pilot — {len(admitted)}. Released — 0.\n")
+    middle, distinct = length_check(pack["items"])
+    print(f"The middle choice by character count was the key on {middle} of {distinct} "
+          "drafts with three different lengths.\n")
+    skips = read_batch(folder / "skips.json", pack)["attempts"]
+    skipped = Counter((b, pos) for b, pos, *_ in skips)
+    groups = set(skipped) | {(i["band"], i["pos"]) for i in pack["items"]}
+    print("| Band | Part | Attempts | Skipped | Drafts | Both reviewed | Disputes | Editorial holds | Pilot eligible |")
+    print("|---|---|---:|---:|---:|---:|---:|---:|---:|")
+    for group in sorted(groups):
+        items = [i for i in pack["items"] if (i["band"], i["pos"]) == group]
+        reviewed = sum(statuses[i["id"]] != "pending" for i in items)
+        disputes = sum(statuses[i["id"]] == "disagreement" for i in items)
+        holds = sum(i["id"] in english.HOLDS for i in items)
+        eligible = sum((i["band"], i["pos"]) == group and i["origin"] == "generated" for i in admitted)
+        fields = [*group, len(items) + skipped[group], skipped[group], len(items), reviewed,
+                  disputes, holds, eligible]
+        print("| " + " | ".join(map(str, fields)) + " |")
+    print("\nThe First column counts unhinted first attempts. Wrong 1 and Wrong 2 follow draft order.\n")
+    print("| Source | Band | Part | Word | Review | First | Key | Wrong 1 | Wrong 2 | Unsure | Hinted first | Repeats | Follow-up |")
+    print("|---|---|---|---|---|---:|---:|---:|---:|---:|---:|---:|---|")
+    for i in questions(pack):
+        n = counts.get(i["id"], Counter())
+        flags = []
+        if i["origin"] == "generated" and i["id"] in english.HOLDS:
+            flags.append(english.HOLDS[i["id"]])
+        if n["concerns"]:
+            flags.append("alternative defended")
+        if n["cue"]:
+            flags.append("grammar or length cue")
+        if n["first"] < 20:
+            flags.append("insufficient data")
+        for k in (1, 2):
+            if n["first"] and not n[k]:
+                flags.append(f"unused {k}")
+            elif n[k] and not n[f"reason{k}"]:
+                flags.append(f"missing rationale {k}")
+            if n[k] and n[k] >= n[0]:
+                flags.append(f"check popular alternative {k}")
+        fields = [i["origin"], i.get("band", "-"), i["pos"], i["word"], statuses[i["id"]],
+                  n["first"], n[0], n[1], n[2], n[3], n["hinted_first"], n["repeats"], ", ".join(flags)]
+        print("| " + " | ".join(map(str, fields)) + " |")
+
+
+def run(args):
+    folder = Path(args.folder).expanduser().resolve()
+    if any((p / ".git").exists() for p in (folder, *folder.parents)):
+        raise ValueError("Use a private study folder outside Git repositories.")
+    if args.action == "generate":
+        return generate(folder, args)
+    pack = profile.read(folder / "drafts.json")
+    if pack.get("status") != "draft" or pack.get("rules") != english.RULES:
+        raise ValueError("Use a matching draft batch.")
+    with FileLock(str(folder / "study.lock"), timeout=1):
+        if args.action == "reveal":
+            return reveal(folder, pack, args.slot)
+        if args.action == "report":
+            return report(folder, pack)
+        admitted, *_ = decisions(folder, pack)
+        pilot(folder, pack, admitted, args.participant, args.count)

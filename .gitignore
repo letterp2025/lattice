@@ -12,3 +12,8 @@ sessions/
 answers.json
 session.json
 ratings.json
+blind-*.json
+locked-*.json
+check-*.json
+trial-*.json
+skips.json

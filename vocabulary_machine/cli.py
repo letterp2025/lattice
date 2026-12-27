@@ -52,6 +52,22 @@ def parser():
     info = commands.add_parser("bands", help="Show item counts for each frequency band.")
     info.add_argument("--pack")
 
+    drafts = commands.add_parser("drafts", help="Generate and evaluate ungraded questions offline.")
+    actions = drafts.add_subparsers(dest="action", required=True)
+    for name in ("generate", "reveal", "pilot", "report"):
+        action = actions.add_parser(name)
+        action.add_argument("folder", help="Private study folder outside the repository.")
+        if name == "generate":
+            action.add_argument("--seed", type=int, default=42)
+            action.add_argument("--per-band", type=positive, default=10)
+            action.add_argument("--development", action="store_true")
+        if name == "reveal":
+            action.add_argument("--slot", choices=("1", "2"), required=True)
+        if name == "pilot":
+            action.add_argument("--participant", type=positive, required=True,
+                                help="Reuse the same anonymous study number for repeat visits.")
+            action.add_argument("--count", type=positive, default=10)
+
     test = commands.add_parser("test", help="Take a test or exchange a JSON test session.")
     test.add_argument("action", nargs="?", choices=("start", "submit", "rate"))
     test.add_argument("--mode", choices=("explain", "choose"))
@@ -191,6 +207,9 @@ def play(root, data, pack, run_data, plain, count):
 
 
 def run(args, automated):
+    if args.command == "drafts":
+        from . import study
+        return study.run(args)
     if args.command in ("lookup", "bands"):
         return show_data(args)
     if args.command == "profile" and args.action in ("create", "open"):

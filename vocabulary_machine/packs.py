@@ -27,6 +27,8 @@ def language_id(value):
 def load(path=None):
     path = Path(path) if path else ENGLISH
     pack = read(path)
+    if pack.get("status") == "draft":
+        raise ValueError("Draft questions are restricted to ungraded review.")
     language_id(pack.get("language"))
     if not all(isinstance(pack.get(k), str) and pack[k].strip()
                for k in ("version", "dictionary", "frequency", "source")):
@@ -38,6 +40,8 @@ def load(path=None):
     if not isinstance(pack.get("items"), list) or not pack["items"]:
         raise ValueError("Pack needs a list of reviewed items.")
     for item in pack["items"]:
+        if isinstance(item, dict) and item.get("draft"):
+            raise ValueError("Draft questions are restricted to ungraded review.")
         fields = ("id", "word", "pos", "sense", "context", "hint", "meaning")
         if not isinstance(item, dict) or not all(
                 isinstance(item.get(k), str) and item[k].strip() for k in fields):
@@ -74,12 +78,16 @@ def sample(items, count, selected):
     return result
 
 
-def synsets():
+def dictionary_dir():
     # In a source checkout the archive lives outside the Python package.
     directory = Path(__file__).parent / "oewn"
     if not directory.exists():
         directory = directory.parent.parent / "DATA/dictionaries/oewn/2026"
-    with ZipFile(directory / "english-wordnet-2026-json.zip") as archive:
+    return directory
+
+
+def synsets():
+    with ZipFile(dictionary_dir() / "english-wordnet-2026-json.zip") as archive:
         for name in archive.namelist():
             if re.match(r"src/yaml/(noun|verb|adj|adv)\..*\.json$", name):
                 yield from json.loads(archive.read(name)).items()

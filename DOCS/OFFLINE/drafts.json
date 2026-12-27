@@ -1,0 +1,3138 @@
+{
+  "language": "en",
+  "version": "en-draft-siblings-1-42-10-eval",
+  "seed": 42,
+  "rules": "siblings-1",
+  "per_band": 10,
+  "rejected_sample": [
+    {
+      "word": "victory",
+      "pos": "noun",
+      "sense": "07488581-n",
+      "context": "the general always gets credit for his army's victory",
+      "meaning": "a successful ending of a struggle or contest",
+      "distractors": [
+        "the ending of a series or sequence",
+        "the event of something ending"
+      ],
+      "reason": "insufficient contrast",
+      "alternatives": [
+        "07369614-n",
+        "07380449-n"
+      ],
+      "hint": "Look for clues in the sentence.",
+      "id": "reject-victory",
+      "rank": 2422,
+      "band": "3",
+      "draft": true
+    },
+    {
+      "word": "cast",
+      "pos": "noun",
+      "sense": "04684871-n",
+      "context": "the delicate cast of his features",
+      "meaning": "the visual appearance of something or someone",
+      "distractors": [
+        "the general outward appearance of something",
+        "an appearance that is not attractive or beautiful"
+      ],
+      "reason": "insufficient contrast",
+      "alternatives": [
+        "04686776-n",
+        "04698999-n"
+      ],
+      "hint": "Look for clues in the sentence.",
+      "id": "reject-cast",
+      "rank": 1945,
+      "band": "2",
+      "draft": true
+    },
+    {
+      "word": "speech",
+      "pos": "noun",
+      "sense": "07085523-n",
+      "context": "I detected a slight accent in his speech",
+      "meaning": "your characteristic style or manner of expressing yourself orally",
+      "distractors": [
+        "specialized technical terminology characteristic of a particular subject",
+        "any artificially elegant style of language"
+      ],
+      "reason": "length cue",
+      "alternatives": [
+        "07085057-n",
+        "07083557-n"
+      ],
+      "hint": "Look for clues in the sentence.",
+      "id": "reject-speech",
+      "rank": 1035,
+      "band": "2",
+      "draft": true
+    },
+    {
+      "word": "core",
+      "pos": "noun",
+      "sense": "08259144-n",
+      "context": "five periodicals make up the core of their publishing program",
+      "meaning": "a small group of indispensable persons or things",
+      "distractors": [
+        "a set of six similar things considered as a unit",
+        "a set of two similar things considered as a unit"
+      ],
+      "reason": "meaning overlap",
+      "alternatives": [
+        "08004811-n",
+        "08001665-n"
+      ],
+      "hint": "Look for clues in the sentence.",
+      "id": "reject-core",
+      "rank": 2401,
+      "band": "3",
+      "draft": true
+    },
+    {
+      "word": "component",
+      "pos": "noun",
+      "sense": "05877576-n",
+      "context": "jealousy was a component of his character",
+      "meaning": "an abstract part of something",
+      "distractors": [
+        "an intermediate part or section",
+        "a final part or section"
+      ],
+      "reason": "insufficient contrast",
+      "alternatives": [
+        "05876894-n",
+        "05877099-n"
+      ],
+      "hint": "Look for clues in the sentence.",
+      "id": "reject-component",
+      "rank": 2108,
+      "band": "3",
+      "draft": true
+    }
+  ],
+  "status": "draft",
+  "partition": "held-out",
+  "dictionary": "OEWN 2026 core",
+  "frequency": "Google Books via Norvig 61753219",
+  "source": "Examples and definitions selected from Open English Wordnet 2026 core by the Open English Wordnet team, derived from Princeton University WordNet. CC BY 4.0 https://creativecommons.org/licenses/by/4.0/ https://en-word.net/ See WNDB_License.txt. Ranks from Google Books via Peter Norvig.",
+  "items": [
+    {
+      "word": "face",
+      "pos": "noun",
+      "sense": "04686776-n",
+      "context": "the face of the city is changing",
+      "meaning": "the general outward appearance of something",
+      "distractors": [
+        "the general appearance of a publication",
+        "an appearance that is not attractive or beautiful"
+      ],
+      "evidence": [
+        {
+          "sense": "04684742-n",
+          "shared_parent": "04681322-n",
+          "topic": "appearance",
+          "candidate": "format",
+          "shared_words": [
+            "appearance"
+          ],
+          "contrast": [
+            "publication"
+          ],
+          "key_features": [
+            "outward"
+          ]
+        },
+        {
+          "sense": "04698999-n",
+          "shared_parent": "04681322-n",
+          "topic": "appearance",
+          "candidate": "homeliness",
+          "shared_words": [
+            "appearance"
+          ],
+          "contrast": [
+            "attractive",
+            "beautiful"
+          ],
+          "key_features": [
+            "general",
+            "outward"
+          ]
+        }
+      ],
+      "hint": "How does the sentence narrow down 'appearance'?",
+      "id": "en-oewn-04686776-n-face",
+      "rank": 381,
+      "band": "1",
+      "draft": true
+    },
+    {
+      "word": "association",
+      "pos": "noun",
+      "sense": "08066153-n",
+      "context": "he joined the Modern Language Association",
+      "meaning": "a formal organization of people or groups of people",
+      "distractors": [
+        "an organization of and for professional people",
+        "an organization formed by merging several groups or parties"
+      ],
+      "evidence": [
+        {
+          "sense": "08282991-n",
+          "shared_parent": "08024893-n",
+          "topic": "organization",
+          "candidate": "professional organization",
+          "shared_words": [
+            "organization"
+          ],
+          "contrast": [
+            "professional"
+          ],
+          "key_features": [
+            "formal",
+            "groups"
+          ]
+        },
+        {
+          "sense": "08320434-n",
+          "shared_parent": "08024893-n",
+          "topic": "organization",
+          "candidate": "federation",
+          "shared_words": [
+            "organization"
+          ],
+          "contrast": [
+            "formed",
+            "merging",
+            "parties",
+            "several"
+          ],
+          "key_features": [
+            "formal",
+            "people"
+          ]
+        }
+      ],
+      "hint": "How does the sentence narrow down 'organization'?",
+      "id": "en-oewn-08066153-n-association",
+      "rank": 747,
+      "band": "1",
+      "draft": true
+    },
+    {
+      "word": "population",
+      "pos": "noun",
+      "sense": "08196797-n",
+      "context": "the population seemed to be well fed and clothed",
+      "meaning": "the people who inhabit a territory or state",
+      "distractors": [
+        "the people who live in a nation or country",
+        "a group of people having approximately the same age"
+      ],
+      "evidence": [
+        {
+          "sense": "08183451-n",
+          "shared_parent": "07958392-n",
+          "topic": "people",
+          "candidate": "nation",
+          "shared_words": [
+            "people"
+          ],
+          "contrast": [
+            "country",
+            "live",
+            "nation"
+          ],
+          "key_features": [
+            "inhabit",
+            "state",
+            "territory"
+          ]
+        },
+        {
+          "sense": "07959756-n",
+          "shared_parent": "07958392-n",
+          "topic": "people",
+          "candidate": "age group",
+          "shared_words": [
+            "people"
+          ],
+          "contrast": [
+            "age",
+            "approximately",
+            "group",
+            "having",
+            "same"
+          ],
+          "key_features": [
+            "inhabit",
+            "state",
+            "territory"
+          ]
+        }
+      ],
+      "hint": "How does the sentence narrow down 'people'?",
+      "id": "en-oewn-08196797-n-population",
+      "rank": 507,
+      "band": "1",
+      "draft": true
+    },
+    {
+      "word": "line",
+      "pos": "noun",
+      "sense": "08447525-n",
+      "context": "the line of soldiers advanced with their bayonets fixed",
+      "meaning": "a formation of people or things one beside another",
+      "distractors": [
+        "the front of a military formation or procession",
+        "the middle of a military or naval formation"
+      ],
+      "evidence": [
+        {
+          "sense": "08499282-n",
+          "shared_parent": "08443418-n",
+          "topic": "formation",
+          "candidate": "head",
+          "shared_words": [
+            "formation"
+          ],
+          "contrast": [
+            "front",
+            "military",
+            "procession"
+          ],
+          "key_features": [
+            "another",
+            "beside",
+            "one",
+            "people",
+            "things"
+          ]
+        },
+        {
+          "sense": "08498843-n",
+          "shared_parent": "08443418-n",
+          "topic": "formation",
+          "candidate": "center",
+          "shared_words": [
+            "formation"
+          ],
+          "contrast": [
+            "middle",
+            "military",
+            "naval"
+          ],
+          "key_features": [
+            "another",
+            "beside",
+            "one",
+            "people",
+            "things"
+          ]
+        }
+      ],
+      "hint": "How does the sentence narrow down 'formation'?",
+      "id": "en-oewn-08447525-n-line",
+      "rank": 277,
+      "band": "1",
+      "draft": true
+    },
+    {
+      "word": "business",
+      "pos": "noun",
+      "sense": "00583425-n",
+      "context": "he's not in my line of business",
+      "meaning": "the principal activity in your life that you do to earn money",
+      "distractors": [
+        "an activity that you like or at which you are superior",
+        "a planned activity involving many people performing various actions"
+      ],
+      "evidence": [
+        {
+          "sense": "00433821-n",
+          "shared_parent": "00408356-n",
+          "topic": "activity",
+          "candidate": "cup of tea",
+          "shared_words": [
+            "activity"
+          ],
+          "contrast": [
+            "like",
+            "superior"
+          ],
+          "key_features": [
+            "do",
+            "earn",
+            "life",
+            "money",
+            "principal",
+            "your"
+          ]
+        },
+        {
+          "sense": "00410304-n",
+          "shared_parent": "00408356-n",
+          "topic": "activity",
+          "candidate": "operation",
+          "shared_words": [
+            "activity"
+          ],
+          "contrast": [
+            "actions",
+            "involving",
+            "many",
+            "people",
+            "performing",
+            "planned",
+            "various"
+          ],
+          "key_features": [
+            "do",
+            "earn",
+            "life",
+            "money",
+            "principal",
+            "you",
+            "your"
+          ]
+        }
+      ],
+      "hint": "How does the sentence narrow down 'activity'?",
+      "id": "en-oewn-00583425-n-business",
+      "rank": 292,
+      "band": "1",
+      "draft": true
+    },
+    {
+      "word": "heart",
+      "pos": "noun",
+      "sense": "08540894-n",
+      "context": "they ran forward into the heart of the struggle",
+      "meaning": "an area that is approximately central within some larger region",
+      "distractors": [
+        "the area over which a radio or tv transmission can be received",
+        "an area used exclusively for storing petroleum in large tanks"
+      ],
+      "evidence": [
+        {
+          "sense": "08534482-n",
+          "shared_parent": "08514304-n",
+          "topic": "area",
+          "candidate": "broadcast area",
+          "shared_words": [
+            "area"
+          ],
+          "contrast": [
+            "over",
+            "radio",
+            "received",
+            "transmission",
+            "tv"
+          ],
+          "key_features": [
+            "approximately",
+            "central",
+            "larger",
+            "region"
+          ]
+        },
+        {
+          "sense": "08678448-n",
+          "shared_parent": "08514304-n",
+          "topic": "area",
+          "candidate": "tank farm",
+          "shared_words": [
+            "area"
+          ],
+          "contrast": [
+            "big",
+            "exclusively",
+            "petroleum",
+            "storing",
+            "tanks",
+            "used"
+          ],
+          "key_features": [
+            "approximately",
+            "central",
+            "larger",
+            "region"
+          ]
+        }
+      ],
+      "hint": "How does the sentence narrow down 'area'?",
+      "id": "en-oewn-08540894-n-heart",
+      "rank": 445,
+      "band": "1",
+      "draft": true
+    },
+    {
+      "word": "top",
+      "pos": "noun",
+      "sense": "08681092-n",
+      "context": "put your books on top of the desk",
+      "meaning": "the highest or uppermost side of anything",
+      "distractors": [
+        "the lower side of anything",
+        "the side that is forward or prominent"
+      ],
+      "evidence": [
+        {
+          "sense": "08528313-n",
+          "shared_parent": "08527687-n",
+          "topic": "side",
+          "candidate": "bottom",
+          "shared_words": [
+            "side"
+          ],
+          "contrast": [
+            "lower"
+          ],
+          "key_features": [
+            "highest",
+            "uppermost"
+          ]
+        },
+        {
+          "sense": "08591019-n",
+          "shared_parent": "08527687-n",
+          "topic": "side",
+          "candidate": "front",
+          "shared_words": [
+            "side"
+          ],
+          "contrast": [
+            "forward",
+            "prominent"
+          ],
+          "key_features": [
+            "anything",
+            "highest",
+            "uppermost"
+          ]
+        }
+      ],
+      "hint": "How does the sentence narrow down 'side'?",
+      "id": "en-oewn-08681092-n-top",
+      "rank": 717,
+      "band": "1",
+      "draft": true
+    },
+    {
+      "word": "work",
+      "pos": "verb",
+      "sense": "01528454-v",
+      "context": "This old radio doesn't work anymore",
+      "meaning": "perform as expected when applied",
+      "distractors": [
+        "perform, produce, or carry out",
+        "perform hastily and carelessly"
+      ],
+      "evidence": [
+        {
+          "sense": "01759660-v",
+          "shared_parent": "01716563-v",
+          "topic": "perform",
+          "candidate": "make",
+          "shared_words": [
+            "perform"
+          ],
+          "contrast": [
+            "carry",
+            "out",
+            "produce"
+          ],
+          "key_features": [
+            "applied",
+            "expected",
+            "when"
+          ]
+        },
+        {
+          "sense": "01717842-v",
+          "shared_parent": "01716563-v",
+          "topic": "perform",
+          "candidate": "scamp",
+          "shared_words": [
+            "perform"
+          ],
+          "contrast": [
+            "carelessly",
+            "hastily"
+          ],
+          "key_features": [
+            "applied",
+            "expected",
+            "when"
+          ]
+        }
+      ],
+      "hint": "How does the sentence narrow down 'perform'?",
+      "id": "en-oewn-01528454-v-work",
+      "rank": 102,
+      "band": "1",
+      "draft": true
+    },
+    {
+      "word": "record",
+      "pos": "noun",
+      "sense": "13618229-n",
+      "context": "at 9-0 they have the best record in their league",
+      "meaning": "the number of wins versus losses and ties a team has had",
+      "distractors": [
+        "a number that identifies a position relative to an axis",
+        "the number of lines in a piece of printed material"
+      ],
+      "evidence": [
+        {
+          "sense": "06020279-n",
+          "shared_parent": "13603216-n",
+          "topic": "number",
+          "candidate": "coordinate",
+          "shared_words": [
+            "number"
+          ],
+          "contrast": [
+            "axis",
+            "identifies",
+            "position",
+            "relative"
+          ],
+          "key_features": [
+            "losses",
+            "team",
+            "ties",
+            "versus",
+            "wins"
+          ]
+        },
+        {
+          "sense": "13735513-n",
+          "shared_parent": "13603216-n",
+          "topic": "number",
+          "candidate": "linage",
+          "shared_words": [
+            "number"
+          ],
+          "contrast": [
+            "lines",
+            "material",
+            "piece",
+            "printed"
+          ],
+          "key_features": [
+            "losses",
+            "team",
+            "ties",
+            "versus",
+            "wins"
+          ]
+        }
+      ],
+      "hint": "How does the sentence narrow down 'number'?",
+      "id": "en-oewn-13618229-n-record",
+      "rank": 931,
+      "band": "1",
+      "draft": true
+    },
+    {
+      "word": "function",
+      "pos": "noun",
+      "sense": "08269388-n",
+      "context": "it was a black-tie function",
+      "meaning": "a formal or official social gathering or ceremony",
+      "distractors": [
+        "a social gathering where a light evening meal is served",
+        "a social gathering intended to create goodwill among the participants"
+      ],
+      "evidence": [
+        {
+          "sense": "08273488-n",
+          "shared_parent": "07461861-n",
+          "topic": "affair",
+          "candidate": "supper",
+          "shared_words": [
+            "gathering",
+            "social"
+          ],
+          "contrast": [
+            "evening",
+            "light",
+            "meal",
+            "served"
+          ],
+          "key_features": [
+            "ceremony",
+            "formal",
+            "official"
+          ]
+        },
+        {
+          "sense": "07993172-n",
+          "shared_parent": "07461861-n",
+          "topic": "affair",
+          "candidate": "love feast",
+          "shared_words": [
+            "gathering",
+            "social"
+          ],
+          "contrast": [
+            "among",
+            "create",
+            "goodwill",
+            "intended",
+            "participants"
+          ],
+          "key_features": [
+            "ceremony",
+            "formal",
+            "official"
+          ]
+        }
+      ],
+      "hint": "How does the sentence narrow down 'gathering'?",
+      "id": "en-oewn-08269388-n-function",
+      "rank": 484,
+      "band": "1",
+      "draft": true
+    },
+    {
+      "word": "news",
+      "pos": "noun",
+      "sense": "06654787-n",
+      "context": "they awaited news of the outcome",
+      "meaning": "information about recent and important events",
+      "distractors": [
+        "confidential information about a topic or person",
+        "information known only to a special group"
+      ],
+      "evidence": [
+        {
+          "sense": "07233513-n",
+          "shared_parent": "06646883-n",
+          "topic": "information",
+          "candidate": "skinny",
+          "shared_words": [
+            "information"
+          ],
+          "contrast": [
+            "confidential",
+            "person",
+            "topic"
+          ],
+          "key_features": [
+            "events",
+            "important",
+            "recent"
+          ]
+        },
+        {
+          "sense": "06685698-n",
+          "shared_parent": "06646883-n",
+          "topic": "information",
+          "candidate": "secret",
+          "shared_words": [
+            "information"
+          ],
+          "contrast": [
+            "group",
+            "known",
+            "only",
+            "special"
+          ],
+          "key_features": [
+            "events",
+            "important",
+            "recent"
+          ]
+        }
+      ],
+      "hint": "How does the sentence narrow down 'information'?",
+      "id": "en-oewn-06654787-n-news",
+      "rank": 1089,
+      "band": "2",
+      "draft": true
+    },
+    {
+      "word": "motion",
+      "pos": "noun",
+      "sense": "00332776-n",
+      "context": "the reflex motion of his eyebrows revealed his surprise",
+      "meaning": "a change of position that does not entail a change of location",
+      "distractors": [
+        "a major change in attitude or principle or point of view",
+        "a change from private property to public property owned by the community"
+      ],
+      "evidence": [
+        {
+          "sense": "00164227-n",
+          "shared_parent": "00191991-n",
+          "topic": "change",
+          "candidate": "about-face",
+          "shared_words": [
+            "change"
+          ],
+          "contrast": [
+            "attitude",
+            "major",
+            "point",
+            "principle",
+            "view"
+          ],
+          "key_features": [
+            "does",
+            "entail",
+            "location",
+            "position"
+          ]
+        },
+        {
+          "sense": "01155634-n",
+          "shared_parent": "00191991-n",
+          "topic": "change",
+          "candidate": "communization",
+          "shared_words": [
+            "change"
+          ],
+          "contrast": [
+            "community",
+            "owned",
+            "private",
+            "property",
+            "public"
+          ],
+          "key_features": [
+            "does",
+            "entail",
+            "location",
+            "position"
+          ]
+        }
+      ],
+      "hint": "How does the sentence narrow down 'change'?",
+      "id": "en-oewn-00332776-n-motion",
+      "rank": 1237,
+      "band": "2",
+      "draft": true
+    },
+    {
+      "word": "enemy",
+      "pos": "noun",
+      "sense": "07963437-n",
+      "context": "he viewed lawyers as the real enemy",
+      "meaning": "any hostile group of people",
+      "distractors": [
+        "people who are still living",
+        "people who are no longer living"
+      ],
+      "evidence": [
+        {
+          "sense": "07962404-n",
+          "shared_parent": "07958392-n",
+          "topic": "people",
+          "candidate": "living",
+          "shared_words": [
+            "people"
+          ],
+          "contrast": [
+            "living",
+            "still"
+          ],
+          "key_features": [
+            "group",
+            "hostile"
+          ]
+        },
+        {
+          "sense": "07962243-n",
+          "shared_parent": "07958392-n",
+          "topic": "people",
+          "candidate": "dead",
+          "shared_words": [
+            "people"
+          ],
+          "contrast": [
+            "living",
+            "longer",
+            "no"
+          ],
+          "key_features": [
+            "group",
+            "hostile"
+          ]
+        }
+      ],
+      "hint": "How does the sentence narrow down 'people'?",
+      "id": "en-oewn-07963437-n-enemy",
+      "rank": 1320,
+      "band": "2",
+      "draft": true
+    },
+    {
+      "word": "bill",
+      "pos": "noun",
+      "sense": "02842193-n",
+      "context": "he used a bill to prune branches off of the tree",
+      "meaning": "a cutting tool with a sharp edge",
+      "distractors": [
+        "a hand tool for cutting pipe",
+        "a hand tool for removing weeds"
+      ],
+      "evidence": [
+        {
+          "sense": "03952352-n",
+          "shared_parent": "03494245-n",
+          "topic": "hand tool",
+          "candidate": "pipe cutter",
+          "shared_words": [
+            "tool"
+          ],
+          "contrast": [
+            "hand",
+            "pipe"
+          ],
+          "key_features": [
+            "edge",
+            "sharp"
+          ]
+        },
+        {
+          "sense": "04577702-n",
+          "shared_parent": "03494245-n",
+          "topic": "hand tool",
+          "candidate": "weeder",
+          "shared_words": [
+            "tool"
+          ],
+          "contrast": [
+            "hand",
+            "removing",
+            "weeds"
+          ],
+          "key_features": [
+            "cutting",
+            "edge",
+            "sharp"
+          ]
+        }
+      ],
+      "hint": "How does the sentence narrow down 'tool'?",
+      "id": "en-oewn-02842193-n-bill",
+      "rank": 1043,
+      "band": "2",
+      "draft": true
+    },
+    {
+      "word": "reaction",
+      "pos": "noun",
+      "sense": "05925922-n",
+      "context": "his reaction to the news was to start planning what to do",
+      "meaning": "an idea evoked by some experience",
+      "distractors": [
+        "a contrived or fantastic idea",
+        "an odd or fanciful or capricious idea"
+      ],
+      "evidence": [
+        {
+          "sense": "05921754-n",
+          "shared_parent": "05842164-n",
+          "topic": "idea",
+          "candidate": "figment",
+          "shared_words": [
+            "idea"
+          ],
+          "contrast": [
+            "contrived",
+            "fantastic"
+          ],
+          "key_features": [
+            "evoked",
+            "experience"
+          ]
+        },
+        {
+          "sense": "05928143-n",
+          "shared_parent": "05842164-n",
+          "topic": "idea",
+          "candidate": "notion",
+          "shared_words": [
+            "idea"
+          ],
+          "contrast": [
+            "capricious",
+            "fanciful",
+            "odd"
+          ],
+          "key_features": [
+            "evoked",
+            "experience"
+          ]
+        }
+      ],
+      "hint": "How does the sentence narrow down 'idea'?",
+      "id": "en-oewn-05925922-n-reaction",
+      "rank": 1274,
+      "band": "2",
+      "draft": true
+    },
+    {
+      "word": "lay",
+      "pos": "verb",
+      "sense": "01547474-v",
+      "context": "lay the books on the table",
+      "meaning": "put in a horizontal position",
+      "distractors": [
+        "put into an upright position",
+        "place into another position"
+      ],
+      "evidence": [
+        {
+          "sense": "01549550-v",
+          "shared_parent": "01496967-v",
+          "topic": "put",
+          "candidate": "stand",
+          "shared_words": [
+            "position"
+          ],
+          "contrast": [
+            "upright"
+          ],
+          "key_features": [
+            "horizontal"
+          ]
+        },
+        {
+          "sense": "01501645-v",
+          "shared_parent": "01496967-v",
+          "topic": "put",
+          "candidate": "reposition",
+          "shared_words": [
+            "position"
+          ],
+          "contrast": [
+            "another",
+            "place"
+          ],
+          "key_features": [
+            "horizontal",
+            "put"
+          ]
+        }
+      ],
+      "hint": "How does the sentence narrow down 'position'?",
+      "id": "en-oewn-01547474-v-lay",
+      "rank": 1066,
+      "band": "2",
+      "draft": true
+    },
+    {
+      "word": "drive",
+      "pos": "noun",
+      "sense": "04842955-n",
+      "context": "his drive and energy exhausted his co-workers",
+      "meaning": "the trait of being highly motivated",
+      "distractors": [
+        "the trait of being easily persuaded",
+        "the trait of not trusting others"
+      ],
+      "evidence": [
+        {
+          "sense": "04912365-n",
+          "shared_parent": "04623416-n",
+          "topic": "trait",
+          "candidate": "tractability",
+          "shared_words": [
+            "trait"
+          ],
+          "contrast": [
+            "easily",
+            "persuaded"
+          ],
+          "key_features": [
+            "highly",
+            "motivated"
+          ]
+        },
+        {
+          "sense": "04902968-n",
+          "shared_parent": "04623416-n",
+          "topic": "trait",
+          "candidate": "distrust",
+          "shared_words": [
+            "trait"
+          ],
+          "contrast": [
+            "others",
+            "trusting"
+          ],
+          "key_features": [
+            "highly",
+            "motivated"
+          ]
+        }
+      ],
+      "hint": "How does the sentence narrow down 'trait'?",
+      "id": "en-oewn-04842955-n-drive",
+      "rank": 1647,
+      "band": "2",
+      "draft": true
+    },
+    {
+      "word": "staff",
+      "pos": "noun",
+      "sense": "08456947-n",
+      "context": "the hospital has an excellent nursing staff",
+      "meaning": "personnel who assist their superior in carrying out an assigned task",
+      "distractors": [
+        "personnel having overall planning and direction responsibilities",
+        "personnel having direct job performance responsibilities"
+      ],
+      "evidence": [
+        {
+          "sense": "08457491-n",
+          "shared_parent": "08224937-n",
+          "topic": "force",
+          "candidate": "management personnel",
+          "shared_words": [
+            "personnel"
+          ],
+          "contrast": [
+            "direction",
+            "having",
+            "overall",
+            "planning",
+            "responsibilities"
+          ],
+          "key_features": [
+            "assigned",
+            "assist",
+            "carrying",
+            "out",
+            "superior",
+            "task",
+            "their"
+          ]
+        },
+        {
+          "sense": "08457374-n",
+          "shared_parent": "08224937-n",
+          "topic": "force",
+          "candidate": "line personnel",
+          "shared_words": [
+            "personnel"
+          ],
+          "contrast": [
+            "direct",
+            "having",
+            "job",
+            "performance",
+            "responsibilities"
+          ],
+          "key_features": [
+            "assigned",
+            "assist",
+            "carrying",
+            "out",
+            "superior",
+            "task",
+            "their"
+          ]
+        }
+      ],
+      "hint": "How does the sentence narrow down 'personnel'?",
+      "id": "en-oewn-08456947-n-staff",
+      "rank": 1047,
+      "band": "2",
+      "draft": true
+    },
+    {
+      "word": "crisis",
+      "pos": "noun",
+      "sense": "13956593-n",
+      "context": "they went bankrupt during the economic crisis",
+      "meaning": "an unstable situation of extreme danger or difficulty",
+      "distractors": [
+        "a situation in which no one can emerge as a clear winner",
+        "a bad or difficult situation or state of affairs"
+      ],
+      "evidence": [
+        {
+          "sense": "13959590-n",
+          "shared_parent": "14434647-n",
+          "topic": "situation",
+          "candidate": "Mexican standoff",
+          "shared_words": [
+            "situation"
+          ],
+          "contrast": [
+            "clear",
+            "emerge",
+            "no",
+            "one",
+            "winner"
+          ],
+          "key_features": [
+            "danger",
+            "difficulty",
+            "extreme",
+            "unstable"
+          ]
+        },
+        {
+          "sense": "13959972-n",
+          "shared_parent": "14434647-n",
+          "topic": "situation",
+          "candidate": "pass",
+          "shared_words": [
+            "situation"
+          ],
+          "contrast": [
+            "affairs",
+            "bad",
+            "difficult",
+            "state"
+          ],
+          "key_features": [
+            "danger",
+            "difficulty",
+            "extreme",
+            "unstable"
+          ]
+        }
+      ],
+      "hint": "How does the sentence narrow down 'situation'?",
+      "id": "en-oewn-13956593-n-crisis",
+      "rank": 1949,
+      "band": "2",
+      "draft": true
+    },
+    {
+      "word": "cover",
+      "pos": "verb",
+      "sense": "02400142-v",
+      "context": "Count the cash in the drawer twice just to cover yourself",
+      "meaning": "to take an action to protect against future problems",
+      "distractors": [
+        "protect against a challenge or attack",
+        "protect, hide, or conceal from danger or harm"
+      ],
+      "evidence": [
+        {
+          "sense": "01132302-v",
+          "shared_parent": "01130619-v",
+          "topic": "protect",
+          "candidate": "defend",
+          "shared_words": [
+            "protect"
+          ],
+          "contrast": [
+            "attack",
+            "challenge"
+          ],
+          "key_features": [
+            "action",
+            "future",
+            "problems",
+            "take"
+          ]
+        },
+        {
+          "sense": "01132595-v",
+          "shared_parent": "01130619-v",
+          "topic": "protect",
+          "candidate": "shield",
+          "shared_words": [
+            "protect"
+          ],
+          "contrast": [
+            "conceal",
+            "danger",
+            "harm",
+            "hide"
+          ],
+          "key_features": [
+            "action",
+            "against",
+            "future",
+            "problems",
+            "take"
+          ]
+        }
+      ],
+      "hint": "How does the sentence narrow down 'protect'?",
+      "id": "en-oewn-02400142-v-cover",
+      "rank": 1367,
+      "band": "2",
+      "draft": true
+    },
+    {
+      "word": "estimate",
+      "pos": "noun",
+      "sense": "06796455-n",
+      "context": "he got an estimate from the car repair shop",
+      "meaning": "a statement indicating the likely cost of some job",
+      "distractors": [
+        "a statement that represents something in words",
+        "a statement made with careful qualifications"
+      ],
+      "evidence": [
+        {
+          "sense": "06737512-n",
+          "shared_parent": "06735202-n",
+          "topic": "statement",
+          "candidate": "description",
+          "shared_words": [
+            "statement"
+          ],
+          "contrast": [
+            "represents",
+            "words"
+          ],
+          "key_features": [
+            "cost",
+            "indicating",
+            "job",
+            "likely"
+          ]
+        },
+        {
+          "sense": "06775313-n",
+          "shared_parent": "06735202-n",
+          "topic": "statement",
+          "candidate": "cautious statement",
+          "shared_words": [
+            "statement"
+          ],
+          "contrast": [
+            "careful",
+            "made",
+            "qualifications"
+          ],
+          "key_features": [
+            "cost",
+            "indicating",
+            "job",
+            "likely"
+          ]
+        }
+      ],
+      "hint": "How does the sentence narrow down 'statement'?",
+      "id": "en-oewn-06796455-n-estimate",
+      "rank": 2459,
+      "band": "3",
+      "draft": true
+    },
+    {
+      "word": "screen",
+      "pos": "noun",
+      "sense": "04159023-n",
+      "context": "a screen of trees afforded privacy",
+      "meaning": "a covering that serves to conceal or shelter something",
+      "distractors": [
+        "a covering to disguise or conceal the face",
+        "the part of a glove that provides a covering for the thumb"
+      ],
+      "evidence": [
+        {
+          "sense": "03730361-n",
+          "shared_parent": "03127399-n",
+          "topic": "covering",
+          "candidate": "mask",
+          "shared_words": [
+            "covering"
+          ],
+          "contrast": [
+            "disguise",
+            "face"
+          ],
+          "key_features": [
+            "serves",
+            "shelter"
+          ]
+        },
+        {
+          "sense": "04438030-n",
+          "shared_parent": "03127399-n",
+          "topic": "covering",
+          "candidate": "thumb",
+          "shared_words": [
+            "covering"
+          ],
+          "contrast": [
+            "glove",
+            "part",
+            "provides",
+            "thumb"
+          ],
+          "key_features": [
+            "conceal",
+            "serves",
+            "shelter"
+          ]
+        }
+      ],
+      "hint": "How does the sentence narrow down 'covering'?",
+      "id": "en-oewn-04159023-n-screen",
+      "rank": 2577,
+      "band": "3",
+      "draft": true
+    },
+    {
+      "word": "notion",
+      "pos": "noun",
+      "sense": "05928143-n",
+      "context": "the theatrical notion of disguise is associated with disaster in his stories",
+      "meaning": "an odd or fanciful or capricious idea",
+      "distractors": [
+        "an idea evoked by some experience",
+        "a fundamental or central idea"
+      ],
+      "evidence": [
+        {
+          "sense": "05925922-n",
+          "shared_parent": "05842164-n",
+          "topic": "idea",
+          "candidate": "reaction",
+          "shared_words": [
+            "idea"
+          ],
+          "contrast": [
+            "evoked",
+            "experience"
+          ],
+          "key_features": [
+            "capricious",
+            "fanciful",
+            "odd"
+          ]
+        },
+        {
+          "sense": "05934681-n",
+          "shared_parent": "05842164-n",
+          "topic": "idea",
+          "candidate": "keynote",
+          "shared_words": [
+            "idea"
+          ],
+          "contrast": [
+            "central",
+            "fundamental"
+          ],
+          "key_features": [
+            "capricious",
+            "fanciful",
+            "odd"
+          ]
+        }
+      ],
+      "hint": "How does the sentence narrow down 'idea'?",
+      "id": "en-oewn-05928143-n-notion",
+      "rank": 2223,
+      "band": "3",
+      "draft": true
+    },
+    {
+      "word": "gospel",
+      "pos": "noun",
+      "sense": "05971119-n",
+      "context": "Newton's writings were gospel for those who followed",
+      "meaning": "a doctrine that is believed to be of great importance",
+      "distractors": [
+        "the doctrine that calls for the abolition of slavery",
+        "a doctrine or code of beliefs accepted as authoritative"
+      ],
+      "evidence": [
+        {
+          "sense": "05967075-n",
+          "shared_parent": "05952149-n",
+          "topic": "doctrine",
+          "candidate": "abolitionism",
+          "shared_words": [
+            "doctrine"
+          ],
+          "contrast": [
+            "abolition",
+            "calls",
+            "slavery"
+          ],
+          "key_features": [
+            "believed",
+            "great",
+            "importance"
+          ]
+        },
+        {
+          "sense": "05969331-n",
+          "shared_parent": "05952149-n",
+          "topic": "doctrine",
+          "candidate": "dogma",
+          "shared_words": [
+            "doctrine"
+          ],
+          "contrast": [
+            "accepted",
+            "authoritative",
+            "beliefs",
+            "code"
+          ],
+          "key_features": [
+            "believed",
+            "great",
+            "importance"
+          ]
+        }
+      ],
+      "hint": "How does the sentence narrow down 'doctrine'?",
+      "id": "en-oewn-05971119-n-gospel",
+      "rank": 2921,
+      "band": "3",
+      "draft": true
+    },
+    {
+      "word": "impression",
+      "pos": "noun",
+      "sense": "05925333-n",
+      "context": "his impression of her was favorable",
+      "meaning": "a vague idea in which some confidence is placed",
+      "distractors": [
+        "an idea or conclusion having general application",
+        "the central idea that is expanded in a document or discourse"
+      ],
+      "evidence": [
+        {
+          "sense": "05921869-n",
+          "shared_parent": "05842164-n",
+          "topic": "idea",
+          "candidate": "generalization",
+          "shared_words": [
+            "idea"
+          ],
+          "contrast": [
+            "application",
+            "conclusion",
+            "general",
+            "having"
+          ],
+          "key_features": [
+            "confidence",
+            "placed",
+            "vague"
+          ]
+        },
+        {
+          "sense": "05928753-n",
+          "shared_parent": "05842164-n",
+          "topic": "idea",
+          "candidate": "burden",
+          "shared_words": [
+            "idea"
+          ],
+          "contrast": [
+            "central",
+            "discourse",
+            "document",
+            "expanded"
+          ],
+          "key_features": [
+            "confidence",
+            "placed",
+            "vague"
+          ]
+        }
+      ],
+      "hint": "How does the sentence narrow down 'idea'?",
+      "id": "en-oewn-05925333-n-impression",
+      "rank": 2433,
+      "band": "3",
+      "draft": true
+    },
+    {
+      "word": "expansion",
+      "pos": "noun",
+      "sense": "13806578-n",
+      "context": "the expansion of (a+b)^2 is a^2 + 2ab + b^2",
+      "meaning": "a function expressed as a sum or product of terms",
+      "distractors": [
+        "a mathematical function that is the sum of a number of terms",
+        "a mathematical function that is an onto mapping."
+      ],
+      "evidence": [
+        {
+          "sense": "05870439-n",
+          "shared_parent": "13806028-n",
+          "topic": "function",
+          "candidate": "polynomial",
+          "shared_words": [
+            "function"
+          ],
+          "contrast": [
+            "mathematical",
+            "number"
+          ],
+          "key_features": [
+            "expressed",
+            "product"
+          ]
+        },
+        {
+          "sense": "92438977-n",
+          "shared_parent": "13806028-n",
+          "topic": "function",
+          "candidate": "surjective function",
+          "shared_words": [
+            "function"
+          ],
+          "contrast": [
+            "mapping",
+            "mathematical",
+            "onto"
+          ],
+          "key_features": [
+            "expressed",
+            "product",
+            "sum",
+            "terms"
+          ]
+        }
+      ],
+      "hint": "How does the sentence narrow down 'function'?",
+      "id": "en-oewn-13806578-n-expansion",
+      "rank": 2155,
+      "band": "3",
+      "draft": true
+    },
+    {
+      "word": "challenge",
+      "pos": "noun",
+      "sense": "13955981-n",
+      "context": "they reacted irrationally to the challenge of Russian power",
+      "meaning": "a demanding or stimulating situation",
+      "distractors": [
+        "a situation treated as an observable object",
+        "a situation or condition that is complex or confused"
+      ],
+      "evidence": [
+        {
+          "sense": "13960108-n",
+          "shared_parent": "13950416-n",
+          "topic": "situation",
+          "candidate": "picture",
+          "shared_words": [
+            "situation"
+          ],
+          "contrast": [
+            "object",
+            "observable",
+            "treated"
+          ],
+          "key_features": [
+            "demanding",
+            "stimulating"
+          ]
+        },
+        {
+          "sense": "13956254-n",
+          "shared_parent": "13950416-n",
+          "topic": "situation",
+          "candidate": "complication",
+          "shared_words": [
+            "situation"
+          ],
+          "contrast": [
+            "complex",
+            "condition",
+            "confused"
+          ],
+          "key_features": [
+            "demanding",
+            "stimulating"
+          ]
+        }
+      ],
+      "hint": "How does the sentence narrow down 'situation'?",
+      "id": "en-oewn-13955981-n-challenge",
+      "rank": 2343,
+      "band": "3",
+      "draft": true
+    },
+    {
+      "word": "ear",
+      "pos": "noun",
+      "sense": "05711152-n",
+      "context": "he tried to get her ear",
+      "meaning": "attention to what is said",
+      "distractors": [
+        "attention to what is seen",
+        "polite or favorable attention"
+      ],
+      "evidence": [
+        {
+          "sense": "05711254-n",
+          "shared_parent": "05710222-n",
+          "topic": "attention",
+          "candidate": "eye",
+          "shared_words": [
+            "attention"
+          ],
+          "contrast": [
+            "seen"
+          ],
+          "key_features": [
+            "said"
+          ]
+        },
+        {
+          "sense": "05711750-n",
+          "shared_parent": "05710222-n",
+          "topic": "attention",
+          "candidate": "notice",
+          "shared_words": [
+            "attention"
+          ],
+          "contrast": [
+            "favorable",
+            "polite"
+          ],
+          "key_features": [
+            "said",
+            "what"
+          ]
+        }
+      ],
+      "hint": "How does the sentence narrow down 'attention'?",
+      "id": "en-oewn-05711152-n-ear",
+      "rank": 2757,
+      "band": "3",
+      "draft": true
+    },
+    {
+      "word": "mention",
+      "pos": "noun",
+      "sense": "06778981-n",
+      "context": "there was no mention of it",
+      "meaning": "a remark that calls attention to something or someone",
+      "distractors": [
+        "a remark expressing careful consideration",
+        "a striking or amusing or caustic remark"
+      ],
+      "evidence": [
+        {
+          "sense": "06779826-n",
+          "shared_parent": "06777755-n",
+          "topic": "remark",
+          "candidate": "observation",
+          "shared_words": [
+            "remark"
+          ],
+          "contrast": [
+            "careful",
+            "consideration",
+            "expressing"
+          ],
+          "key_features": [
+            "attention",
+            "calls"
+          ]
+        },
+        {
+          "sense": "07297400-n",
+          "shared_parent": "06777755-n",
+          "topic": "remark",
+          "candidate": "zinger",
+          "shared_words": [
+            "remark"
+          ],
+          "contrast": [
+            "amusing",
+            "caustic",
+            "striking"
+          ],
+          "key_features": [
+            "attention",
+            "calls"
+          ]
+        }
+      ],
+      "hint": "How does the sentence narrow down 'remark'?",
+      "id": "en-oewn-06778981-n-mention",
+      "rank": 2195,
+      "band": "3",
+      "draft": true
+    },
+    {
+      "word": "corner",
+      "pos": "noun",
+      "sense": "08561994-n",
+      "context": "the southeastern corner of the Mediterranean",
+      "meaning": "a place off to the side of an area",
+      "distractors": [
+        "the place where some action occurs",
+        "a place where trouble exists or occurs regularly"
+      ],
+      "evidence": [
+        {
+          "sense": "08663538-n",
+          "shared_parent": "08514304-n",
+          "topic": "area",
+          "candidate": "scene",
+          "shared_words": [
+            "place"
+          ],
+          "contrast": [
+            "action",
+            "occurs"
+          ],
+          "key_features": [
+            "area",
+            "off",
+            "side"
+          ]
+        },
+        {
+          "sense": "08678565-n",
+          "shared_parent": "08514304-n",
+          "topic": "area",
+          "candidate": "trouble spot",
+          "shared_words": [
+            "place"
+          ],
+          "contrast": [
+            "exists",
+            "occurs",
+            "regularly",
+            "trouble"
+          ],
+          "key_features": [
+            "area",
+            "off",
+            "side"
+          ]
+        }
+      ],
+      "hint": "How does the sentence narrow down 'place'?",
+      "id": "en-oewn-08561994-n-corner",
+      "rank": 2139,
+      "band": "3",
+      "draft": true
+    },
+    {
+      "word": "involvement",
+      "pos": "noun",
+      "sense": "13815716-n",
+      "context": "there was additional involvement of the liver and spleen",
+      "meaning": "a connection of inclusion or containment",
+      "distractors": [
+        "a connection allowing access between persons or places",
+        "a connection based on kinship or marriage or common interest"
+      ],
+      "evidence": [
+        {
+          "sense": "13815054-n",
+          "shared_parent": "13813601-n",
+          "topic": "connection",
+          "candidate": "communication",
+          "shared_words": [
+            "connection"
+          ],
+          "contrast": [
+            "access",
+            "allowing",
+            "between",
+            "persons",
+            "places"
+          ],
+          "key_features": [
+            "containment",
+            "inclusion"
+          ]
+        },
+        {
+          "sense": "13814395-n",
+          "shared_parent": "13813601-n",
+          "topic": "connection",
+          "candidate": "alliance",
+          "shared_words": [
+            "connection"
+          ],
+          "contrast": [
+            "based",
+            "common",
+            "interest",
+            "kinship",
+            "marriage"
+          ],
+          "key_features": [
+            "containment",
+            "inclusion"
+          ]
+        }
+      ],
+      "hint": "How does the sentence narrow down 'connection'?",
+      "id": "en-oewn-13815716-n-involvement",
+      "rank": 3174,
+      "band": "4",
+      "draft": true
+    },
+    {
+      "word": "affection",
+      "pos": "noun",
+      "sense": "07560035-n",
+      "context": "he had trouble expressing the affection he felt",
+      "meaning": "a positive feeling of liking",
+      "distractors": [
+        "a feeling of lack of concern",
+        "a strong feeling or emotion"
+      ],
+      "evidence": [
+        {
+          "sense": "07520777-n",
+          "shared_parent": "00026390-n",
+          "topic": "feeling",
+          "candidate": "unconcern",
+          "shared_words": [
+            "feeling"
+          ],
+          "contrast": [
+            "concern",
+            "lack"
+          ],
+          "key_features": [
+            "liking",
+            "positive"
+          ]
+        },
+        {
+          "sense": "07496036-n",
+          "shared_parent": "00026390-n",
+          "topic": "feeling",
+          "candidate": "passion",
+          "shared_words": [
+            "feeling"
+          ],
+          "contrast": [
+            "emotion",
+            "strong"
+          ],
+          "key_features": [
+            "liking",
+            "positive"
+          ]
+        }
+      ],
+      "hint": "How does the sentence narrow down 'feeling'?",
+      "id": "en-oewn-07560035-n-affection",
+      "rank": 3791,
+      "band": "4",
+      "draft": true
+    },
+    {
+      "word": "fortune",
+      "pos": "noun",
+      "sense": "11438574-n",
+      "context": "it was as if fortune guided his hand",
+      "meaning": "an unknown and unpredictable phenomenon that leads to a favorable outcome",
+      "distractors": [
+        "a phenomenon that follows and is caused by some previous phenomenon",
+        "a periodically recurring phenomenon that alternately increases and decreases some quantity"
+      ],
+      "evidence": [
+        {
+          "sense": "11430739-n",
+          "shared_parent": "00034512-n",
+          "topic": "phenomenon",
+          "candidate": "consequence",
+          "shared_words": [
+            "phenomenon"
+          ],
+          "contrast": [
+            "caused",
+            "follows",
+            "previous"
+          ],
+          "key_features": [
+            "favorable",
+            "leads",
+            "outcome",
+            "unknown",
+            "unpredictable"
+          ]
+        },
+        {
+          "sense": "11549746-n",
+          "shared_parent": "00034512-n",
+          "topic": "phenomenon",
+          "candidate": "pulsation",
+          "shared_words": [
+            "phenomenon"
+          ],
+          "contrast": [
+            "alternately",
+            "decreases",
+            "increases",
+            "periodically",
+            "quantity",
+            "recurring"
+          ],
+          "key_features": [
+            "favorable",
+            "leads",
+            "outcome",
+            "unknown",
+            "unpredictable"
+          ]
+        }
+      ],
+      "hint": "How does the sentence narrow down 'phenomenon'?",
+      "id": "en-oewn-11438574-n-fortune",
+      "rank": 3119,
+      "band": "4",
+      "draft": true
+    },
+    {
+      "word": "pool",
+      "pos": "noun",
+      "sense": "08498380-n",
+      "context": "when he was first hired he was assigned to the pool",
+      "meaning": "an organization of people or resources that can be shared",
+      "distractors": [
+        "a formal organization of people or groups of people",
+        "the organization of people at different ranks in an administrative body"
+      ],
+      "evidence": [
+        {
+          "sense": "08066153-n",
+          "shared_parent": "08024893-n",
+          "topic": "organization",
+          "candidate": "association",
+          "shared_words": [
+            "organization",
+            "people"
+          ],
+          "contrast": [
+            "formal",
+            "groups"
+          ],
+          "key_features": [
+            "resources",
+            "shared"
+          ]
+        },
+        {
+          "sense": "08392782-n",
+          "shared_parent": "08024893-n",
+          "topic": "organization",
+          "candidate": "hierarchy",
+          "shared_words": [
+            "organization",
+            "people"
+          ],
+          "contrast": [
+            "administrative",
+            "body",
+            "different",
+            "ranks"
+          ],
+          "key_features": [
+            "resources",
+            "shared"
+          ]
+        }
+      ],
+      "hint": "How does the sentence narrow down 'organization'?",
+      "id": "en-oewn-08498380-n-pool",
+      "rank": 3757,
+      "band": "4",
+      "draft": true
+    },
+    {
+      "word": "cultivation",
+      "pos": "noun",
+      "sense": "13475491-n",
+      "context": "the cultivation of bees for honey",
+      "meaning": "the process of fostering the growth of something",
+      "distractors": [
+        "the process of growth in plants",
+        "the developmental process of forming tooth enamel"
+      ],
+      "evidence": [
+        {
+          "sense": "13594260-n",
+          "shared_parent": "13510240-n",
+          "topic": "growth",
+          "candidate": "vegetation",
+          "shared_words": [
+            "process"
+          ],
+          "contrast": [
+            "plants"
+          ],
+          "key_features": [
+            "fostering"
+          ]
+        },
+        {
+          "sense": "13450953-n",
+          "shared_parent": "13510240-n",
+          "topic": "growth",
+          "candidate": "amelogenesis",
+          "shared_words": [
+            "process"
+          ],
+          "contrast": [
+            "developmental",
+            "enamel",
+            "forming",
+            "tooth"
+          ],
+          "key_features": [
+            "fostering",
+            "growth"
+          ]
+        }
+      ],
+      "hint": "How does the sentence narrow down 'process'?",
+      "id": "en-oewn-13475491-n-cultivation",
+      "rank": 4503,
+      "band": "4",
+      "draft": true
+    },
+    {
+      "word": "replace",
+      "pos": "verb",
+      "sense": "01311041-v",
+      "context": "replace the book on the shelf after you have finished reading it",
+      "meaning": "put something back where it belongs",
+      "distractors": [
+        "place or put in a particular order",
+        "put into a proper or systematic order"
+      ],
+      "evidence": [
+        {
+          "sense": "01499136-v",
+          "shared_parent": "01496967-v",
+          "topic": "put",
+          "candidate": "dispose",
+          "shared_words": [
+            "put"
+          ],
+          "contrast": [
+            "order",
+            "particular",
+            "place"
+          ],
+          "key_features": [
+            "back",
+            "belongs"
+          ]
+        },
+        {
+          "sense": "01466592-v",
+          "shared_parent": "01496967-v",
+          "topic": "put",
+          "candidate": "arrange",
+          "shared_words": [
+            "put"
+          ],
+          "contrast": [
+            "order",
+            "proper",
+            "systematic"
+          ],
+          "key_features": [
+            "back",
+            "belongs"
+          ]
+        }
+      ],
+      "hint": "How does the sentence narrow down 'put'?",
+      "id": "en-oewn-01311041-v-replace",
+      "rank": 3961,
+      "band": "4",
+      "draft": true
+    },
+    {
+      "word": "accounting",
+      "pos": "noun",
+      "sense": "06752258-n",
+      "context": "he was unable to give a clear accounting for his actions",
+      "meaning": "a convincing explanation that reveals basic causes",
+      "distractors": [
+        "a detailed explanation of the meaning of something",
+        "a statement in explanation of some action or belief"
+      ],
+      "evidence": [
+        {
+          "sense": "06756057-n",
+          "shared_parent": "06751030-n",
+          "topic": "explanation",
+          "candidate": "explication",
+          "shared_words": [
+            "explanation"
+          ],
+          "contrast": [
+            "detailed",
+            "meaning"
+          ],
+          "key_features": [
+            "basic",
+            "causes",
+            "convincing",
+            "reveals"
+          ]
+        },
+        {
+          "sense": "06752932-n",
+          "shared_parent": "06751030-n",
+          "topic": "explanation",
+          "candidate": "justification",
+          "shared_words": [
+            "explanation"
+          ],
+          "contrast": [
+            "action",
+            "belief",
+            "statement"
+          ],
+          "key_features": [
+            "basic",
+            "causes",
+            "convincing",
+            "reveals"
+          ]
+        }
+      ],
+      "hint": "How does the sentence narrow down 'explanation'?",
+      "id": "en-oewn-06752258-n-accounting",
+      "rank": 3069,
+      "band": "4",
+      "draft": true
+    },
+    {
+      "word": "unemployment",
+      "pos": "noun",
+      "sense": "13991755-n",
+      "context": "the rate of unemployment is an indicator of the health of an economy",
+      "meaning": "the state of being unemployed or not having a job",
+      "distractors": [
+        "a wild primitive state untouched by civilization",
+        "the state of being obligated to do or pay something"
+      ],
+      "evidence": [
+        {
+          "sense": "13962386-n",
+          "shared_parent": "00024900-n",
+          "topic": "state",
+          "candidate": "wild",
+          "shared_words": [
+            "state"
+          ],
+          "contrast": [
+            "civilization",
+            "primitive",
+            "untouched",
+            "wild"
+          ],
+          "key_features": [
+            "having",
+            "job",
+            "unemployed"
+          ]
+        },
+        {
+          "sense": "14513694-n",
+          "shared_parent": "00024900-n",
+          "topic": "state",
+          "candidate": "obligation",
+          "shared_words": [
+            "state"
+          ],
+          "contrast": [
+            "do",
+            "obligated",
+            "pay"
+          ],
+          "key_features": [
+            "having",
+            "job",
+            "unemployed"
+          ]
+        }
+      ],
+      "hint": "How does the sentence narrow down 'state'?",
+      "id": "en-oewn-13991755-n-unemployment",
+      "rank": 3696,
+      "band": "4",
+      "draft": true
+    },
+    {
+      "word": "thrust",
+      "pos": "noun",
+      "sense": "11518603-n",
+      "context": "the thrust of the jet engines",
+      "meaning": "the force used in pushing",
+      "distractors": [
+        "the force used in pulling",
+        "a force that moves something along"
+      ],
+      "evidence": [
+        {
+          "sense": "11518440-n",
+          "shared_parent": "11479041-n",
+          "topic": "force",
+          "candidate": "pull",
+          "shared_words": [
+            "force"
+          ],
+          "contrast": [
+            "pulling"
+          ],
+          "key_features": [
+            "pushing"
+          ]
+        },
+        {
+          "sense": "11467947-n",
+          "shared_parent": "11479041-n",
+          "topic": "force",
+          "candidate": "drift",
+          "shared_words": [
+            "force"
+          ],
+          "contrast": [
+            "along",
+            "moves"
+          ],
+          "key_features": [
+            "pushing",
+            "used"
+          ]
+        }
+      ],
+      "hint": "How does the sentence narrow down 'force'?",
+      "id": "en-oewn-11518603-n-thrust",
+      "rank": 4882,
+      "band": "4",
+      "draft": true
+    },
+    {
+      "word": "rear",
+      "pos": "noun",
+      "sense": "08647083-n",
+      "context": "his room was toward the rear of the hotel",
+      "meaning": "the side of an object that is opposite its front",
+      "distractors": [
+        "the side of something that is sheltered from the wind",
+        "the highest or uppermost side of anything"
+      ],
+      "evidence": [
+        {
+          "sense": "08609908-n",
+          "shared_parent": "08527687-n",
+          "topic": "side",
+          "candidate": "lee",
+          "shared_words": [
+            "side"
+          ],
+          "contrast": [
+            "sheltered",
+            "wind"
+          ],
+          "key_features": [
+            "front",
+            "its",
+            "object",
+            "opposite"
+          ]
+        },
+        {
+          "sense": "08681092-n",
+          "shared_parent": "08527687-n",
+          "topic": "side",
+          "candidate": "top",
+          "shared_words": [
+            "side"
+          ],
+          "contrast": [
+            "anything",
+            "highest",
+            "uppermost"
+          ],
+          "key_features": [
+            "front",
+            "its",
+            "object",
+            "opposite"
+          ]
+        }
+      ],
+      "hint": "How does the sentence narrow down 'side'?",
+      "id": "en-oewn-08647083-n-rear",
+      "rank": 3613,
+      "band": "4",
+      "draft": true
+    },
+    {
+      "word": "contingent",
+      "pos": "noun",
+      "sense": "07992867-n",
+      "context": "each nation sent a contingent of athletes to the Olympics",
+      "meaning": "a gathering of persons representative of some larger group",
+      "distractors": [
+        "a group of persons who are gathered together for a common purpose",
+        "the group following and attending to some important person"
+      ],
+      "evidence": [
+        {
+          "sense": "08180691-n",
+          "shared_parent": "07991473-n",
+          "topic": "gathering",
+          "candidate": "assembly",
+          "shared_words": [
+            "group"
+          ],
+          "contrast": [
+            "common",
+            "gathered",
+            "purpose",
+            "together"
+          ],
+          "key_features": [
+            "gathering",
+            "larger",
+            "representative"
+          ]
+        },
+        {
+          "sense": "08446124-n",
+          "shared_parent": "07991473-n",
+          "topic": "gathering",
+          "candidate": "cortege",
+          "shared_words": [
+            "group"
+          ],
+          "contrast": [
+            "attending",
+            "following",
+            "important",
+            "person"
+          ],
+          "key_features": [
+            "gathering",
+            "larger",
+            "persons",
+            "representative"
+          ]
+        }
+      ],
+      "hint": "How does the sentence narrow down 'group'?",
+      "id": "en-oewn-07992867-n-contingent",
+      "rank": 7309,
+      "band": "5",
+      "draft": true
+    },
+    {
+      "word": "caretaker",
+      "pos": "noun",
+      "sense": "09915354-n",
+      "context": "he acted as a caretaker until a new president could be elected",
+      "meaning": "an official who performs the duties of an office temporarily",
+      "distractors": [
+        "an official who remains in office after their term",
+        "a minor parish official who serves a ceremonial function"
+      ],
+      "evidence": [
+        {
+          "sense": "10200422-n",
+          "shared_parent": "10392072-n",
+          "topic": "official",
+          "candidate": "holdover",
+          "shared_words": [
+            "official"
+          ],
+          "contrast": [
+            "after",
+            "remains",
+            "term",
+            "their"
+          ],
+          "key_features": [
+            "duties",
+            "performs",
+            "temporarily"
+          ]
+        },
+        {
+          "sense": "09864178-n",
+          "shared_parent": "10392072-n",
+          "topic": "official",
+          "candidate": "beadle",
+          "shared_words": [
+            "official"
+          ],
+          "contrast": [
+            "ceremonial",
+            "function",
+            "minor",
+            "parish",
+            "serves"
+          ],
+          "key_features": [
+            "duties",
+            "office",
+            "performs",
+            "temporarily"
+          ]
+        }
+      ],
+      "hint": "How does the sentence narrow down 'official'?",
+      "id": "en-oewn-09915354-n-caretaker",
+      "rank": 24719,
+      "band": "5",
+      "draft": true
+    },
+    {
+      "word": "panhandle",
+      "pos": "noun",
+      "sense": "08631932-n",
+      "context": "Wheeling is located in the northern panhandle of West Virginia",
+      "meaning": "a relatively narrow strip of land projecting from some larger area",
+      "distractors": [
+        "the geographical area under the jurisdiction of a sovereign state",
+        "a geographical area politically controlled by a distant country"
+      ],
+      "evidence": [
+        {
+          "sense": "08510074-n",
+          "shared_parent": "08591861-n",
+          "topic": "geographical area",
+          "candidate": "territory",
+          "shared_words": [
+            "area"
+          ],
+          "contrast": [
+            "geographical",
+            "jurisdiction",
+            "sovereign",
+            "state",
+            "under"
+          ],
+          "key_features": [
+            "land",
+            "larger",
+            "narrow",
+            "projecting",
+            "relatively",
+            "strip"
+          ]
+        },
+        {
+          "sense": "08516868-n",
+          "shared_parent": "08591861-n",
+          "topic": "geographical area",
+          "candidate": "colony",
+          "shared_words": [
+            "area"
+          ],
+          "contrast": [
+            "controlled",
+            "country",
+            "distant",
+            "geographical",
+            "politically"
+          ],
+          "key_features": [
+            "land",
+            "larger",
+            "narrow",
+            "projecting",
+            "relatively",
+            "strip"
+          ]
+        }
+      ],
+      "hint": "How does the sentence narrow down 'area'?",
+      "id": "en-oewn-08631932-n-panhandle",
+      "rank": 42730,
+      "band": "5",
+      "draft": true
+    },
+    {
+      "word": "snap",
+      "pos": "noun",
+      "sense": "07396023-n",
+      "context": "he can hear the snap of a twig",
+      "meaning": "a sudden sharp noise",
+      "distractors": [
+        "a sudden very loud noise",
+        "the noise made by a bell"
+      ],
+      "evidence": [
+        {
+          "sense": "07390857-n",
+          "shared_parent": "07402109-n",
+          "topic": "noise",
+          "candidate": "bang",
+          "shared_words": [
+            "noise"
+          ],
+          "contrast": [
+            "loud"
+          ],
+          "key_features": [
+            "sharp"
+          ]
+        },
+        {
+          "sense": "07398216-n",
+          "shared_parent": "07402109-n",
+          "topic": "noise",
+          "candidate": "ding-dong",
+          "shared_words": [
+            "noise"
+          ],
+          "contrast": [
+            "bell",
+            "made"
+          ],
+          "key_features": [
+            "sharp",
+            "sudden"
+          ]
+        }
+      ],
+      "hint": "How does the sentence narrow down 'noise'?",
+      "id": "en-oewn-07396023-n-snap",
+      "rank": 11502,
+      "band": "5",
+      "draft": true
+    },
+    {
+      "word": "skinny",
+      "pos": "noun",
+      "sense": "07233513-n",
+      "context": "he wanted the inside skinny on the new partner",
+      "meaning": "confidential information about a topic or person",
+      "distractors": [
+        "information about recent and important events",
+        "information known only to a special group"
+      ],
+      "evidence": [
+        {
+          "sense": "06654787-n",
+          "shared_parent": "06646883-n",
+          "topic": "information",
+          "candidate": "news",
+          "shared_words": [
+            "information"
+          ],
+          "contrast": [
+            "events",
+            "important",
+            "recent"
+          ],
+          "key_features": [
+            "confidential",
+            "person",
+            "topic"
+          ]
+        },
+        {
+          "sense": "06685698-n",
+          "shared_parent": "06646883-n",
+          "topic": "information",
+          "candidate": "secret",
+          "shared_words": [
+            "information"
+          ],
+          "contrast": [
+            "group",
+            "known",
+            "only",
+            "special"
+          ],
+          "key_features": [
+            "confidential",
+            "person",
+            "topic"
+          ]
+        }
+      ],
+      "hint": "How does the sentence narrow down 'information'?",
+      "id": "en-oewn-07233513-n-skinny",
+      "rank": 21332,
+      "band": "5",
+      "draft": true
+    },
+    {
+      "word": "doomed",
+      "pos": "noun",
+      "sense": "07963280-n",
+      "context": "the agony of the doomed was in his voice",
+      "meaning": "people who are destined to die soon",
+      "distractors": [
+        "people who are fearful and cautious",
+        "people viewed as members of a group"
+      ],
+      "evidence": [
+        {
+          "sense": "07961176-n",
+          "shared_parent": "07958392-n",
+          "topic": "people",
+          "candidate": "timid",
+          "shared_words": [
+            "people"
+          ],
+          "contrast": [
+            "cautious",
+            "fearful"
+          ],
+          "key_features": [
+            "destined",
+            "die",
+            "soon"
+          ]
+        },
+        {
+          "sense": "07960894-n",
+          "shared_parent": "07958392-n",
+          "topic": "people",
+          "candidate": "blood",
+          "shared_words": [
+            "people"
+          ],
+          "contrast": [
+            "group",
+            "members",
+            "viewed"
+          ],
+          "key_features": [
+            "destined",
+            "die",
+            "soon"
+          ]
+        }
+      ],
+      "hint": "How does the sentence narrow down 'people'?",
+      "id": "en-oewn-07963280-n-doomed",
+      "rank": 10118,
+      "band": "5",
+      "draft": true
+    },
+    {
+      "word": "fellowship",
+      "pos": "noun",
+      "sense": "08244837-n",
+      "context": "the church welcomed new members into its fellowship",
+      "meaning": "an association of people who share common beliefs or activities",
+      "distractors": [
+        "an association of people to promote the welfare of senior citizens",
+        "a formal association of people with similar interests"
+      ],
+      "evidence": [
+        {
+          "sense": "08504159-n",
+          "shared_parent": "08066153-n",
+          "topic": "association",
+          "candidate": "Association for the Advancement of Retired Persons",
+          "shared_words": [
+            "association",
+            "people"
+          ],
+          "contrast": [
+            "citizens",
+            "promote",
+            "senior",
+            "welfare"
+          ],
+          "key_features": [
+            "activities",
+            "beliefs",
+            "common",
+            "share"
+          ]
+        },
+        {
+          "sense": "08244135-n",
+          "shared_parent": "08066153-n",
+          "topic": "association",
+          "candidate": "club",
+          "shared_words": [
+            "association",
+            "people"
+          ],
+          "contrast": [
+            "formal",
+            "interests",
+            "similar"
+          ],
+          "key_features": [
+            "activities",
+            "beliefs",
+            "common",
+            "share"
+          ]
+        }
+      ],
+      "hint": "How does the sentence narrow down 'association'?",
+      "id": "en-oewn-08244837-n-fellowship",
+      "rank": 7527,
+      "band": "5",
+      "draft": true
+    },
+    {
+      "word": "fix",
+      "pos": "verb",
+      "sense": "01668067-v",
+      "context": "fix breakfast for the guests, please",
+      "meaning": "prepare for eating by applying heat",
+      "distractors": [
+        "prepare with dry heat in an oven",
+        "prepare according to a formula"
+      ],
+      "evidence": [
+        {
+          "sense": "01667644-v",
+          "shared_parent": "01656555-v",
+          "topic": "create from raw material",
+          "candidate": "bake",
+          "shared_words": [
+            "prepare"
+          ],
+          "contrast": [
+            "dry",
+            "oven"
+          ],
+          "key_features": [
+            "applying",
+            "eating"
+          ]
+        },
+        {
+          "sense": "01636715-v",
+          "shared_parent": "01656555-v",
+          "topic": "create from raw material",
+          "candidate": "formulate",
+          "shared_words": [
+            "prepare"
+          ],
+          "contrast": [
+            "according",
+            "formula"
+          ],
+          "key_features": [
+            "applying",
+            "eating",
+            "heat"
+          ]
+        }
+      ],
+      "hint": "How does the sentence narrow down 'prepare'?",
+      "id": "en-oewn-01668067-v-fix",
+      "rank": 5098,
+      "band": "5",
+      "draft": true
+    },
+    {
+      "word": "myriad",
+      "pos": "noun",
+      "sense": "13798938-n",
+      "context": "he faced a myriad of details",
+      "meaning": "a large indefinite number",
+      "distractors": [
+        "a large number or amount",
+        "a large indefinite quantity"
+      ],
+      "evidence": [
+        {
+          "sense": "13799721-n",
+          "shared_parent": "13779864-n",
+          "topic": "large indefinite quantity",
+          "candidate": "tons",
+          "shared_words": [
+            "big"
+          ],
+          "contrast": [
+            "amount"
+          ],
+          "key_features": [
+            "indefinite"
+          ]
+        },
+        {
+          "sense": "13797293-n",
+          "shared_parent": "13779864-n",
+          "topic": "large indefinite quantity",
+          "candidate": "battalion",
+          "shared_words": [
+            "big"
+          ],
+          "contrast": [
+            "quantity"
+          ],
+          "key_features": [
+            "number"
+          ]
+        }
+      ],
+      "hint": "How does the sentence narrow down 'large'?",
+      "id": "en-oewn-13798938-n-myriad",
+      "rank": 14666,
+      "band": "5",
+      "draft": true
+    },
+    {
+      "word": "muster",
+      "pos": "verb",
+      "sense": "01384203-v",
+      "context": "muster the courage to do something",
+      "meaning": "gather or bring together",
+      "distractors": [
+        "gather oysters, dig oysters",
+        "gather into a club-like mass"
+      ],
+      "evidence": [
+        {
+          "sense": "01386165-v",
+          "shared_parent": "01383303-v",
+          "topic": "gather",
+          "candidate": "oyster",
+          "shared_words": [
+            "gather"
+          ],
+          "contrast": [
+            "dig",
+            "oysters"
+          ],
+          "key_features": [
+            "bring",
+            "together"
+          ]
+        },
+        {
+          "sense": "01322981-v",
+          "shared_parent": "01383303-v",
+          "topic": "gather",
+          "candidate": "club",
+          "shared_words": [
+            "gather"
+          ],
+          "contrast": [
+            "club",
+            "like",
+            "mass"
+          ],
+          "key_features": [
+            "bring",
+            "together"
+          ]
+        }
+      ],
+      "hint": "How does the sentence narrow down 'gather'?",
+      "id": "en-oewn-01384203-v-muster",
+      "rank": 15205,
+      "band": "5",
+      "draft": true
+    }
+  ],
+  "rejected": {
+    "grammar cue": 151,
+    "unsuitable definition": 1681,
+    "wording cue": 28,
+    "weak topic match": 667,
+    "length cue": 217,
+    "insufficient contrast": 24,
+    "meaning overlap": 32,
+    "shared sense or lemma": 25,
+    "related meanings": 1
+  },
+  "controls": [
+    {
+      "id": "water",
+      "word": "water",
+      "pos": "noun",
+      "sense": "14869913-n",
+      "context": "She filled the kettle with water.",
+      "hint": "Think about what comes from a tap.",
+      "meaning": "the clear liquid we drink",
+      "distractors": [
+        "a warm gas rising from a pot",
+        "a fine powder used for baking"
+      ],
+      "rank": 169,
+      "band": "1",
+      "origin": "authored",
+      "draft": true
+    },
+    {
+      "id": "island",
+      "word": "island",
+      "pos": "noun",
+      "sense": "09339360-n",
+      "context": "We spent a week on the island.",
+      "hint": "You could sail all the way around it.",
+      "meaning": "a piece of land surrounded by water",
+      "distractors": [
+        "a stretch of land connecting two coasts",
+        "a sheltered stretch of water beside a coast"
+      ],
+      "rank": 1031,
+      "band": "2",
+      "origin": "authored",
+      "draft": true
+    },
+    {
+      "id": "avoid",
+      "word": "avoid",
+      "pos": "verb",
+      "sense": "00813037-v",
+      "context": "I took a different route to avoid the crowds.",
+      "hint": "Think about keeping your distance.",
+      "meaning": "to stay away from something",
+      "distractors": [
+        "to make your way through something",
+        "to wait for something to leave"
+      ],
+      "rank": 1375,
+      "band": "2",
+      "origin": "authored",
+      "draft": true
+    },
+    {
+      "id": "bridge",
+      "word": "bridge",
+      "pos": "noun",
+      "sense": "02901994-n",
+      "context": "They walked across the bridge at dawn.",
+      "hint": "Think about the river below.",
+      "meaning": "a structure that carries a route over a gap",
+      "distractors": [
+        "a passage dug through rock",
+        "a barrier that holds back water"
+      ],
+      "rank": 2105,
+      "band": "3",
+      "origin": "authored",
+      "draft": true
+    },
+    {
+      "id": "protect",
+      "word": "protect",
+      "pos": "verb",
+      "sense": "01130619-v",
+      "context": "These covers protect the chairs.",
+      "hint": "Think about scratches and spills.",
+      "meaning": "to keep something safe from harm",
+      "distractors": [
+        "to make something easier to carry",
+        "to change how something looks"
+      ],
+      "rank": 2136,
+      "band": "3",
+      "origin": "authored",
+      "draft": true
+    },
+    {
+      "id": "shadow",
+      "word": "shadow",
+      "pos": "noun",
+      "sense": "14008429-n",
+      "context": "The tree cast a shadow across the path.",
+      "hint": "Think about blocking sunlight.",
+      "meaning": "a dark shape made when light is blocked",
+      "distractors": [
+        "a bright image reflected by glass",
+        "a mark left by a falling object"
+      ],
+      "rank": 3444,
+      "band": "4",
+      "origin": "authored",
+      "draft": true
+    },
+    {
+      "id": "repair",
+      "word": "repair",
+      "pos": "verb",
+      "sense": "00261534-v",
+      "context": "We need to repair the gate.",
+      "hint": "Think about a broken hinge.",
+      "meaning": "to fix something damaged",
+      "distractors": [
+        "to move something to a new place",
+        "to take something apart for storage"
+      ],
+      "rank": 3829,
+      "band": "4",
+      "origin": "authored",
+      "draft": true
+    },
+    {
+      "id": "postpone",
+      "word": "postpone",
+      "pos": "verb",
+      "sense": "02648898-v",
+      "context": "We had to postpone the meeting.",
+      "hint": "Think about changing a date on a calendar.",
+      "meaning": "to move an event to a later time",
+      "distractors": [
+        "to end an event before it finishes",
+        "to arrange an event at short notice"
+      ],
+      "rank": 15727,
+      "band": "5",
+      "origin": "authored",
+      "draft": true
+    },
+    {
+      "id": "control-eager",
+      "word": "eager",
+      "pos": "adjective",
+      "sense": "00814485-a",
+      "context": "They were eager to start the project.",
+      "hint": "Think about looking forward to something.",
+      "meaning": "keen to do something",
+      "distractors": [
+        "strongly wanting to do something",
+        "unsure how to begin something"
+      ],
+      "rank": 4772,
+      "band": "4",
+      "origin": "flaw",
+      "draft": true
+    },
+    {
+      "id": "control-narrow",
+      "word": "narrow",
+      "pos": "adjective",
+      "sense": "02572618-a",
+      "context": "They walked down a narrow lane.",
+      "hint": "Consider the distance from side to side.",
+      "meaning": "having little width",
+      "distractors": [
+        "having little space from side to side",
+        "having a steep slope"
+      ],
+      "rank": 1944,
+      "band": "2",
+      "origin": "flaw",
+      "draft": true
+    },
+    {
+      "word": "light",
+      "id": "control-light",
+      "pos": "adjective",
+      "sense": "01189951-a",
+      "context": "The bag was light.",
+      "hint": "Consider lifting the bag.",
+      "meaning": "having little weight",
+      "draft": true,
+      "origin": "flaw",
+      "distractors": [
+        "having a pale colour",
+        "having a rough surface"
+      ]
+    }
+  ],
+  "authored_version": "en-pilot-1",
+  "authored_source": "Vocabulary Machine original pilot items, AI editorial review only. OEWN sense identifiers."
+}

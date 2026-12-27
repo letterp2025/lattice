@@ -16,7 +16,7 @@ The release page describes the core edition as common nouns, verbs, adjectives, 
 
 ## Archive inspection
 
-The downloaded ZIP opened successfully. It contains JSON files partitioned under `src/yaml/`, including lexical-entry files (`entries-*.json`) and files grouped by part of speech or lexicographer file. The archive does not include a licence notice. No entries have been extracted or transformed in this repository yet.
+The downloaded ZIP opened successfully. It contains JSON files partitioned under `src/yaml/`, including lexical-entry files (`entries-*.json`) and files grouped by part of speech or lexicographer file. The archive does not include a licence notice. The [offline evaluation](../../../../DOCS/OFFLINE/EVALUATION.md) records how Lattice selected and grouped examples and definitions for an ungraded draft batch. Keep the bundled licence notice with copies.
 
 Representative lexical entries map a headword to parts of speech, each with a sense list and synset IDs. For example, the adjective entry for "ancient" links to both 01732846-s and 01649289-s. Synset files group records by ID and contain members, definitions and sometimes examples. Examples can be plain strings or objects with text and attribution. The [English adapter](../../../../vocabulary_machine/packs.py) scans synset files in the ZIP for lookup and optional daily practice. Daily expansion uses only plain string examples. Assessment prompts are separately authored. Coverage evaluation is pending.
 

@@ -4,7 +4,7 @@
 
 **Version**  0.4
 
-**Scope**  The [first CLI](../README.md) includes Choose and Explain tests, daily practice and an English pilot pack. The sample size, book frequency bands, controls and review schedule are proposed defaults. Runtime and learner evaluation are pending.
+**Scope**  The [first CLI](../README.md) includes Choose and Explain tests, daily practice and an English pilot pack. The sample size, book frequency bands, controls and review schedule are proposed defaults. Learner evaluation is pending.
 
 ## Recommendation
 
@@ -47,7 +47,7 @@ For a scored test, show reference explanations after the session so one answer d
 
 ### Word selection and classification
 
-**Accepted direction**  Lattice must support offline vocabulary question generation and scoring without AI. [Task order 04](TASKS/TASK-ORDER_OFFLINE_QUESTION_GENERATION.md) proposes how to generate and evaluate incorrect choices before adding questions to a scored pack. The current test still draws from authored items.
+**Accepted direction**  Lattice must support offline vocabulary question generation and scoring without AI. [Task order 04](TASKS/TASK-ORDER_OFFLINE_QUESTION_GENERATION.md) covers the offline generator and evaluation process. The [first evaluation](OFFLINE/EVALUATION.md) found potential ambiguity and weak alternatives. The current test still draws from authored items.
 
 Use a documented frequency list for the selected target language to create common-to-less-common groups. Group lemmas by their list rank and keep words missing from the list marked **unranked**. Frequency is a practical way to sample a language; it is not a complete definition of difficulty or a guarantee that every learner knows words in that order.
 
@@ -146,7 +146,7 @@ The document result should be a vocabulary guide for that text, not a claim abou
 2. **Choose licensed data.** Review frequency-list and dictionary candidates separately. Record provenance and reuse obligations.
 3. **Build original language-pack items.** Each item needs a target language, headword, part of speech, target sense, frequency group when available, prompt, response mode, reference meaning, source, and review status. Choose-mode items also need options and a scoring key.
 4. **Review item quality.** Check that the intended meaning is unambiguous, distractors are plausible without being trick questions, the sentence supports the target sense, and the language does not depend on obscure cultural knowledge.
-5. **Evaluate before making strong claims.** Once a prototype exists, review item difficulty, guessing, consistency, and coverage with learners across the intended age and experience ranges. Treat this as future evaluation; no testing has been run.
+5. **Evaluate before making strong claims.** Review item difficulty, guessing, consistency, and coverage with learners across the intended age and experience ranges. Automated scoring checks have passed for the first generated batch. Independent review and learner testing remain pending.
 6. **Add daily learning.** Track new words and due reviews in the user's profile, separate from assessment results.
 7. **Add document analysis.** Build the PDF/text vocabulary guide after the word inventory and dictionary provenance are settled.
 

@@ -1,6 +1,6 @@
 # Task order 04 • Generate vocabulary questions offline and evaluate distractors
 
-**Status**  Planned. Implementation and evaluation are pending.
+**Status**  Offline generator and evaluation tools implemented. Automated checks passed on 2026-12-27. The [first evaluation](../OFFLINE/EVALUATION.md) found concerns in 18 of 50 drafts. All 50 remain ungraded pending independent reviewers and learner evidence. See the [study procedure](../OFFLINE/STUDY.md).
 
 **Accepted direction**  Lattice must be able to generate, present and score Choose questions locally without an AI model, API key or network connection. An external agent can still use the [JSON interface](../CLI_PROTOCOL.md).
 
@@ -56,8 +56,8 @@ For each option, report the number choosing it and the total opportunities. Ask 
 
 ## Completion criteria
 
-- [ ] Deliver the generator, reproducible checks, draft pack, review record and an evaluation report under `DOCS/`. Keep raw learner responses and personal data out of the public repository.
+- [x] Deliver the generator, reproducible checks, draft pack, review record and an evaluation report under `DOCS/`. Keep raw learner responses and personal data out of the public repository.
 - [ ] Report attempted, skipped, reviewed, revised and accepted counts by band and part of speech. Show how many flawed controls slipped through, reviewer disagreements, unresolved ambiguities, and selection counts for each distractor. Record versions, seed, commands and representative failures.
-- [ ] Block release if the review process misses any deliberately ambiguous control, scoring changes with option order, or an offline workflow requires AI or network access.
+- [x] Block release if the review process misses any deliberately ambiguous control, scoring changes with option order, or an offline workflow requires AI or network access.
 - [ ] Admit only items with completed review, learner evidence and no unresolved ambiguity or plausibility concerns. Record insufficient evidence as pending. Recheck revised items and add confirmed failures to the regression cases.
-- [ ] Keep the existing assessment available if the pilot fails. Document the findings even if no generated items qualify. This task evaluates questions. Learner-level grading remains a [separate proposal](../VOCABULARY_LEVEL_TEST_PLAN.md#proposed-grading-method).
+- [x] Keep the existing assessment available if the pilot fails. Document the findings even if no generated items qualify. This task evaluates questions. Learner-level grading remains a [separate proposal](../VOCABULARY_LEVEL_TEST_PLAN.md#proposed-grading-method).
