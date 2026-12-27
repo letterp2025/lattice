@@ -79,15 +79,17 @@ Store source and licence information for every imported dataset and question ite
 
 The 136,018 figure is not the totality of English. It is the OEWN 2026 core release's count under that project's “Words” measure. OEWN's core edition contains common nouns, verbs, adjectives, and adverbs; the larger “plus” edition adds curated proper names. English also includes other parts of speech, phrases, regional and technical vocabulary, historical terms, inflected forms, and new usage. No one database count settles the total because sources and counting rules differ.
 
-Publisher counts support that distinction:
+#### Oxford publisher research (checked 2026-12-27)
+
+Oxford’s figures are useful reference points, but they describe Oxford products with different coverage and counting units:
 
 | Source | Published figure | What is counted |
 |---|---|---|
-| [Oxford English Dictionary (OED), Oxford University Press](https://corp.oup.com/oxford-word-of-the-year-2026-press-kit/) | Nearly 850,000 “words or senses”; OUP also describes the OED as containing 500,000+ entries. | A historical dictionary spanning more than 1,000 years. OUP's different figures use different labels, so neither should be read as a simple count of distinct current headwords. |
-| [Oxford Languages English dictionary](https://languages.oup.com/google-dictionary-en/) | 350,000+ words and phrases. | A current English dictionary covering multiple English varieties. |
+| [Oxford English Dictionary (OED), Oxford University Press](https://corp.oup.com/oxford-word-of-the-year-2026-press-kit/) | Nearly 850,000 “words or senses.” OUP separately describes the OED as containing 500,000+ entries. | The OED is historical and covers more than 1,000 years. Its measures include words, senses, and entries, so these figures are not a count of distinct current headwords. OUP says it adds or updates around 15,000 definitions each year. |
+| [Oxford Languages English dictionary](https://languages.oup.com/google-dictionary-en/) | 350,000+ words and phrases. | A current English dictionary covering varieties from across the English-speaking world. |
 | [Oxford Languages word lists](https://languages.oup.com/products/word-lists/) | 480,000+ words. | Main, variant, and inflected forms currently in use from British and American English datasets. |
 
-These publisher figures are not directly comparable with OEWN's “Words” count: their products count different things and have different coverage. They show why a dictionary's size should be described with its source and counting rule, rather than presented as the total number of English words.
+**Finding:** These Oxford figures are not directly comparable with OEWN's “Words” count: their products count different things and have different coverage. They show why a dictionary's size should be described with its source and counting rule, rather than presented as the total number of English words.
 
 **AI suggestion:** Keep the app's inventory count precise in its wording, for example: “This OEWN 2026 core dataset contains 136,018 word entries and 107,535 synsets.” Avoid describing that as “the total number of English words.” Keep the separate frequency list responsible for test sampling. If OEWN's coverage proves too narrow during inspection, Wiktionary/Kaikki can be considered as a separately licensed supplement.
 
