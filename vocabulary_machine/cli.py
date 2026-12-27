@@ -9,7 +9,7 @@ from collections import Counter
 from datetime import date
 from functools import partial
 
-from . import automation, packs, profile, session, terminal
+from . import automation, packs, profile, reports, session, terminal
 
 
 def positive(value):
@@ -37,6 +37,8 @@ def parser():
     for name in ("show", "export", "remove"):
         command = actions.add_parser(name)
         command.add_argument("id")
+        if name == "show":
+            command.add_argument("--details", action="store_true", help="Include all answers and references.")
         if name == "export":
             command.add_argument("destination")
         if name == "remove":
@@ -51,6 +53,8 @@ def parser():
     test = commands.add_parser("test", help="Take a test or exchange a JSON test session.")
     test.add_argument("action", nargs="?", choices=("start", "submit", "rate"))
     test.add_argument("--mode", choices=("explain", "choose"))
+    test.add_argument("--continue", dest="previous", metavar="RUN_ID",
+                      help="Continue a saved human test by ID or use latest.")
     test.add_argument("--interface", choices=("json",))
     test.add_argument("--respondent", choices=("ai", "human"))
     test.add_argument("--session", help="Original public question file for submit or rate.")
@@ -99,11 +103,11 @@ def results(root, data, args):
             print(r["id"], r["completed"][:10], r["respondent"], r["language"], r["kind"],
                   r["mode"], r["summary"]["total"], "words")
         return
-    if not any(r["id"] == args.id for r in data["runs"]):
-        raise ValueError("Unknown run ID. See vocab results list.")
-    record = profile.read(profile.result_path(root, args.id))
+    if args.action == "remove" and args.id == "latest":
+        raise ValueError("Removal requires the full run ID.")
+    record = profile.load_result(root, data, args.id)
     if args.action == "show":
-        terminal.report(record)
+        reports.print_report(record, args.details)
     elif args.action == "export":
         automation.output(record, args.destination)
         print(f"Saved {args.destination}")
@@ -112,9 +116,9 @@ def results(root, data, args):
         print(f"Removed {args.id}")
 
 
-def prepare(args, root, settings, automated):
+def prepare(args, root, data, automated, pack, ranks):
+    settings = data["settings"]
     learning = args.command == "learn"
-    pack, ranks = packs.load(args.pack)
     items = list(pack["items"])
     state = None
     if learning:
@@ -135,6 +139,11 @@ def prepare(args, root, settings, automated):
                 print("For more words after the pilot bank, use learn today --dictionary.")
             return None
     else:
+        if args.previous:
+            previous = profile.load_result(root, data, args.previous)
+            seen = profile.series_items(root, data, previous)
+            fresh = session.remaining(pack, previous, seen)
+            return session.follow_up(pack, previous, fresh, args.count or settings["test_count"])
         mode = args.mode or "choose"
         if mode == "choose" and args.response_language:
             raise ValueError("--response-language applies to explanations.")
@@ -143,7 +152,40 @@ def prepare(args, root, settings, automated):
         if not questions or (args.count and len(questions) < count):
             raise ValueError(f"Only {len(questions)} items available for this selection.")
     respondent = (args.respondent or "ai") if automated else "human"
-    return session.create(pack, questions, mode, respondent, args.response_language, state)
+    run = session.create(pack, questions, mode, respondent, args.response_language, state)
+    if not learning and args.band:
+        run["band_filter"] = args.band
+    return run
+
+
+def play(root, data, pack, run_data, plain, count):
+    while True:
+        record = session.finish(run_data, *terminal.collect(run_data, plain))
+        with profile.lock(root):
+            profile.recover(root)
+            current = profile.manifest(root)
+            if current["profile_id"] != data["profile_id"]:
+                raise ValueError("The profile at this location changed during the session.")
+            if record["kind"] == "learn":
+                before, after = ([r["id"] for r in m["runs"] if r["kind"] == "learn"
+                                  and r["language"] == record["language"]] for m in (data, current))
+                if before != after:
+                    raise ValueError("Learning progress changed in another window. Restart today's session.")
+                fresh = None
+            else:
+                seen = profile.series_items(root, current, record)
+                this_round = {q["item_id"] for q in record["questions"]}
+                if seen & this_round:
+                    raise ValueError("Another window completed these questions. Continue the latest round.")
+                fresh = session.remaining(pack, record, seen | this_round)
+            profile.commit(root, record)
+        # Saving precedes review. No profile lock is held while waiting for input.
+        more = terminal.result_actions(record, plain, None if fresh is None else len(fresh))
+        print(f"Run ID  {record['id']}")
+        print(f"Saved   {profile.result_path(root, record['id'])}")
+        if not more:
+            return
+        run_data = session.follow_up(pack, record, fresh, count)
 
 
 def run(args, automated):
@@ -154,6 +196,8 @@ def run(args, automated):
         return
     interactive = not automated and sys.stdin.isatty() and sys.stdout.isatty()
     if args.command == "test":
+        if args.previous and (automated or args.mode or args.band or args.response_language):
+            raise ValueError("--continue inherits the human test's mode, band and response language.")
         if not automated and any((args.interface, args.respondent, args.session, args.answers, args.output)):
             raise ValueError("For JSON use test start, test submit or test rate.")
         if automated and args.plain:
@@ -170,7 +214,7 @@ def run(args, automated):
              or size.columns < 60 or size.lines < 18)
     prompt = partial(terminal.profile_prompt, use_plain=plain) if interactive else None
     root = profile.select(args.profile, prompt)
-    if interactive and args.command == "test" and not args.mode:
+    if interactive and args.command == "test" and not args.mode and not args.previous:
         args.mode = terminal.test_mode(plain)
     with profile.lock(root):
         profile.recover(root)
@@ -184,25 +228,13 @@ def run(args, automated):
             return automation.submit(root, args)
         if not automated and not interactive:
             raise ValueError("Use an interactive terminal or vocab test start --interface json.")
-        session_data = prepare(args, root, data["settings"], automated)
+        pack, ranks = packs.load(args.pack)
+        session_data = prepare(args, root, data, automated, pack, ranks)
         if not session_data:
             return
         if automated:
             return automation.start(root, session_data, args.output)
-    record = session.finish(session_data, *terminal.collect(session_data, plain))
-    with profile.lock(root):
-        profile.recover(root)
-        current = profile.manifest(root)
-        if current["profile_id"] != data["profile_id"]:
-            raise ValueError("The profile at this location changed during the session.")
-        if record["kind"] == "learn":
-            before, after = ([r["id"] for r in m["runs"] if r["kind"] == "learn"
-                              and r["language"] == record["language"]] for m in (data, current))
-            if before != after:
-                raise ValueError("Learning progress changed in another window. Restart today's session.")
-        profile.commit(root, record)
-    terminal.report(record)
-    print(f"Saved  {profile.result_path(root, record['id'])}")
+    play(root, data, pack, session_data, plain, args.count or data["settings"]["test_count"])
 
 
 def main():

@@ -119,6 +119,27 @@ def result_path(root, run_id):
     return root / "results" / (identifier(run_id) + ".json")
 
 
+def load_result(root, data, run_id):
+    if run_id == "latest":
+        if not data["runs"]:
+            raise ValueError("No completed runs yet.")
+        run_id = data["runs"][-1]["id"]
+    if not any(entry["id"] == run_id for entry in data["runs"]):
+        raise ValueError("Unknown run ID. See vocab results list.")
+    return read(result_path(root, run_id))
+
+
+def series_items(root, data, previous):
+    """Include sibling rounds when the same saved run is continued twice."""
+    first = previous.get("series_id", previous["id"])
+    seen = set()
+    for entry in data["runs"]:
+        if entry.get("series_id", entry["id"]) == first:
+            record = previous if entry["id"] == previous["id"] else read(result_path(root, entry["id"]))
+            seen.update(q["item_id"] for q in record["questions"])
+    return seen
+
+
 def progress(root, language):
     path = root / "learning" / f"{language}.json"
     return read(path) if path.exists() else {}
@@ -142,6 +163,8 @@ def recover(root):
         runs.append({k: record[k] for k in (
             "id", "kind", "completed", "respondent", "language", "mode", "summary"
         )})
+        if "series_id" in record:
+            runs[-1]["series_id"] = record["series_id"]
     data["runs"] = runs
     language = change.get("learning")
     if language:

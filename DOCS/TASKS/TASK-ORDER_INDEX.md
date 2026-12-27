@@ -3,3 +3,5 @@
 | Task order | Status | Purpose |
 |---|---|---|
 | [Vocabulary library and CLI self-test plan](TASK-ORDER_VOCABULARY_LIBRARY_AND_CLI_SELF_TEST.md) | Local prototype implemented, evaluation pending | Provide a [language-neutral CLI](../../README.md) with human terminal interaction, JSON access for external AI agents, daily learning, and per-run records stored under a user profile. |
+| [02 • Readable results](TASK-ORDER_READABLE_RESULTS.md) | Implemented, runtime review pending | Summarize saved results and review individual responses. |
+| [03 • Follow-up rounds](TASK-ORDER_FOLLOW_UP_ROUNDS.md) | Implemented, grading method proposed | Continue a human test with fresh questions and document a grading proposal. |

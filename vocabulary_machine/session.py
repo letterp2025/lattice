@@ -48,6 +48,44 @@ def create(pack, items, mode, respondent, response_language, state=None):
     }
 
 
+def remaining(pack, previous, seen):
+    if previous["kind"] != "test" or previous["respondent"] != "human":
+        raise ValueError("Only completed human tests can be continued.")
+    if (pack["language"] != previous["language"] or
+            any(pack[key] != previous["data"][key] for key in ("version", "dictionary", "frequency"))):
+        raise ValueError("Select the original language pack and data versions with --pack.")
+    band = previous.get("band_filter")
+    return [item for item in pack["items"]
+            if item["id"] not in seen and (not band or item["band"] == band)]
+
+
+def follow_up(pack, previous, fresh, count):
+    """Steer sampling by the last round. Frequency is only a sampling guide."""
+    count = min(count, len(fresh))
+    if not count:
+        raise ValueError("No fresh questions left in this selection.")
+    if previous["mode"] == "explain":
+        items = packs.sample(fresh, count, None)
+    else:
+        gaps = {band for band, row in previous["summary"]["bands"].items()
+                if row["incorrect"] or row["not_sure"]}
+        if gaps:
+            focus = [item for item in fresh if item["band"] in gaps]
+            items = packs.sample(focus, (count + 1) // 2, None)
+        else:
+            # Explore the least frequent available forms first after a perfect round.
+            ranked = [item for item in fresh if item["rank"] is not None]
+            items = sorted(ranked, key=lambda item: item["rank"], reverse=True)[:count]
+        taken = {item["id"] for item in items}
+        other = [item for item in fresh if item["id"] not in taken]
+        items.extend(packs.sample(other, count - len(items), None))
+        random.shuffle(items)
+    run = create(pack, items, previous["mode"], "human", previous["response_language"])
+    run.update(series_id=previous.get("series_id", previous["id"]), parent_id=previous["id"],
+               band_filter=previous.get("band_filter"))
+    return run
+
+
 def public(session):
     """Allowlist fields so an exported prompt never includes the scoring key."""
     metadata = ("schema", "id", "kind", "mode", "respondent", "language", "response_language", "data")

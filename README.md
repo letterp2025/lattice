@@ -30,8 +30,8 @@ vocab lookup bridge
 Without a mode, the terminal asks which way you want to answer. The default sample is ten different items drawn in rounds across available bands. Selecting one band limits the sample to that band. An explicit count must fit the available pool.
 
 - **Explain** lets you write an answer for each word. After the last answer, compare each explanation with the reference and rate it. The response language defaults to the pack language. A different tag records which language you used. The CLI does no translation or grading.
-- **Choose** gives three meanings and a **Not sure** option. Results include correct, incorrect and uncertain counts by band, followed by the answers and reference meanings.
-- **Hints** count as assistance even after you hide them. There is no point penalty. The JSON summary includes separate counts with and without help.
+- **Choose** gives three meanings and a **Not sure** option. Accuracy divides correct choices by all sampled questions, including uncertain responses. The result shows the size of each sample alongside its frequency band.
+- **Hints** are recorded when opened, even if you hide them. The summary separates correct answers by whether the hint was opened. A dash means there were no responses in that group. Opening a hint has no point penalty and by itself does not put a word on the revisit list.
 
 | Action | Mouse | Keyboard |
 |---|---|---|
@@ -45,6 +45,30 @@ Without a mode, the terminal asks which way you want to answer. The default samp
 | Leave without completing | | Ctrl+C |
 
 Mouse handling depends on the terminal. Use `--plain` for simple prompts. Enter a number or an explanation and press Enter to submit. Type `/hint` to print a hint. Small terminals automatically use plain prompts.
+
+## Review or continue
+
+Each round is saved before its result appears. The summary covers the current round. Explain and daily practice show self-ratings. Choose shows the correct fraction for each band. A perfect sample leaves the upper limit of recognition unknown.
+
+| Action | Shortcut | What happens |
+|---|---|---|
+| Review | R | See missed or uncertain responses first, then the rest. A matching choice and reference appear once. |
+| Previous or next | Left or Right | Move through the answers. |
+| Back | B | Return to the summary. |
+| Continue assessment | C | Start a separate round using fresh questions from the same test series. |
+| Exit | X | Leave the summary in the terminal. |
+
+Plain mode prints all review details together. To read an older result or continue later, substitute its ID for `latest` below. The word `latest` refers to the most recently completed run in the selected profile.
+
+```text
+vocab results show latest
+vocab results show latest --details
+vocab test --continue latest --count 5
+```
+
+Continue is available for human tests with questions remaining. It uses the original mode and response language. Supply the original `--pack` for a custom pack. New tests save an explicit band restriction. Older records lack this setting and can continue across bands. Each follow-up stores its parent and series IDs. The CLI skips item IDs from all retained rounds in that series. Removing a round can make its items available again. A new `vocab test` starts a separate series.
+
+The next round uses the current command's count or the profile default, capped at the remaining pool. After a perfect Choose round it prioritizes the least frequent ranked items available. Otherwise it reserves up to half the round, rounded up, for bands with incorrect or uncertain answers and draws the rest across available bands. Explain continues with balanced sampling. These are proposed sampling rules. Book frequency alone cannot establish question difficulty. See the [grading proposal](DOCS/VOCABULARY_LEVEL_TEST_PLAN.md#proposed-grading-method).
 
 ## Learn every day
 
@@ -68,6 +92,7 @@ vocab profile create "~/MyVocabulary"
 vocab profile open "~/MyVocabulary/profile.json"
 vocab --profile "~/MyVocabulary" results list
 vocab results show RUN_ID
+vocab results show RUN_ID --details
 vocab results export RUN_ID ./saved-run.json
 vocab results remove RUN_ID --yes
 ```

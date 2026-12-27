@@ -199,27 +199,94 @@ def collect(session, use_plain):
     return answers, ratings, hints
 
 
-def report(record):
-    summary = record["summary"]
-    print(f"\n{record['language']} | {record['respondent']} | {record['kind']} | "
-          f"{record['mode']} | {summary['total']} words | {summary['assisted']} with hints")
-    if "outcomes" in summary:
-        def counts(row):
-            return f"{row['correct']} correct, {row['incorrect']} incorrect, {row['not_sure']} not sure"
-        print(counts(summary["outcomes"]))
-        for group, row in summary["bands"].items():
-            print(f"  Band {group} ({row['total']})  {counts(row)}  •  {row['assisted']} with hints")
-    else:
-        print("Self-ratings   " + "   ".join(f"{RATINGS[k]} {v}" for k, v in summary["self_ratings"].items()))
-    if record["kind"] == "learn":
-        print(f"{summary['new']} new words, {summary['reviewed']} reviews")
-    else:
-        print("This result describes only the sampled meanings.")
-    for q, r in zip(record["questions"], record["responses"]):
-        label = r["outcome"].replace("_", " ") if "choice" in r else RATINGS[r["rating"]]
-        answer = q["choices"][r["choice"]] if "choice" in r else r["explanation"]
-        print(f"\n{q['word']}  |  {label}" + ("  |  hint used" if r["hint_used"] else ""))
-        print(f"  You answered  {answer}\n  Reference     {q['meaning']}")
-        if "progress" in r:
-            print(f"  Next review   {r['progress']['due']}")
-    print(f"\nRun ID  {record['id']}")
+def result_actions(record, use_plain, remaining):
+    """The record is already committed. Return True only for an explicit continuation."""
+    from . import reports
+
+    body = reports.summary(record)
+    if remaining == 0:
+        body += "\nNo fresh questions left in this selection."
+    elif remaining:
+        body += f"\n{remaining} fresh questions available in this series."
+    if use_plain:
+        print("\n" + body)
+        while True:
+            more = "[C]ontinue assessment   " if remaining else ""
+            action = input(more + "[R]eview   [Enter] Exit > ").strip().lower()
+            if action in ("c", "continue") and remaining:
+                return True
+            if action in ("r", "review"):
+                reports.print_details(record)
+            elif action in ("", "x", "exit", "q"):
+                return False
+
+    from prompt_toolkit import Application
+    from prompt_toolkit.key_binding import KeyBindings
+    from prompt_toolkit.layout import HSplit, Layout, Window
+    from prompt_toolkit.layout.controls import FormattedTextControl
+    from prompt_toolkit.mouse_events import MouseEventType
+    from prompt_toolkit.widgets import TextArea
+
+    items = reports.review_order(record)
+    index = None
+    keys = KeyBindings()
+    viewer = TextArea(text=body, read_only=True, scrollbar=True, wrap_lines=True)
+    accent = "bold bg:#60d9c7 #102334"
+    idle = "bg:#203448 #f2f5fa"
+
+    def show(position):
+        nonlocal index
+        index = position
+        viewer.text = body if index is None else reports.detail(*items[index])
+
+    def title():
+        heading = "RESULT SAVED" if index is None else f"REVIEW   {index + 1} / {len(items)}"
+        return [("bold #60d9c7", f" VOCABULARY MACHINE     {heading}")]
+
+    def actions():
+        if index is not None:
+            if index > 0:
+                yield "left", "Prev", lambda: show(index - 1)
+            if index + 1 < len(items):
+                yield "right", "Next", lambda: show(index + 1)
+            yield "b", "Back", lambda: show(None)
+        else:
+            if remaining:
+                yield "c", "Continue assessment", lambda: app.exit(result=True)
+            yield "r", "Review", lambda: show(0)
+        yield "x", "Exit", lambda: app.exit(result=False)
+
+    def invoke(key):
+        for shortcut, _, action in actions():
+            if shortcut == key:
+                action()
+                return
+
+    def click(key):
+        def handle(event):
+            if event.event_type == MouseEventType.MOUSE_UP:
+                invoke(key)
+        return handle
+
+    def controls():
+        fragments = []
+        for key, label, _ in actions():
+            shortcut = {"left": "<", "right": ">"}.get(key, key.upper())
+            style = accent if key in ("c", "b") else idle
+            fragments.extend([(style, f" {shortcut} {label} ", click(key)), ("", " ")])
+        return fragments
+
+    for key in ("c", "r", "b", "x", "left", "right"):
+        keys.add(key, eager=True)(lambda event, shortcut=key: invoke(shortcut))
+    keys.add("c-c", eager=True)(lambda event: app.exit(result=False))
+    keys.add("enter", eager=True)(lambda event: invoke("x" if index is None else "b"))
+    layout = HSplit([
+        Window(FormattedTextControl(title), height=1),
+        viewer,
+        Window(FormattedTextControl(controls), height=1),
+    ])
+    app = Application(layout=Layout(layout, focused_element=viewer), key_bindings=keys,
+                      mouse_support=True, full_screen=True)
+    follow_up = app.run()
+    print("\n" + body)
+    return follow_up

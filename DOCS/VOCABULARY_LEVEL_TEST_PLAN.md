@@ -2,7 +2,7 @@
 
 **Status**  Prototype implemented, assessment design proposed
 
-**Version**  0.3
+**Version**  0.4
 
 **Scope**  The [first CLI](../README.md) includes Choose and Explain tests, daily practice and an English pilot pack. The sample size, book frequency bands, controls and review schedule are proposed defaults. Runtime and learner evaluation are pending.
 
@@ -55,17 +55,30 @@ For Choose mode, show performance by frequency group and the number of items ans
 
 Treat a **headword or lemma** as the item being tested. Do not infer that knowing one form proves knowledge of every related form or every meaning. Test data should record target language, part of speech, and sense so homographs are not collapsed into one answer. Frequency groups from different languages are not directly comparable just because they use the same rank cutoffs.
 
-### First result screen
+### Results and follow-up rounds
 
-Proposed result fields:
+The [result screen and follow-up commands](../README.md#review-or-continue) report one round at a time. The selection rule uses observed responses to choose fresh items. It does not estimate ability. Opening a hint tells us only that the hint was displayed. A correct answer with a hint retains full credit in the round summary.
 
-- target language, response mode, test version, and number of sampled items;
-- for Choose mode: correct, incorrect, and “Not sure” counts, plus counts by frequency group when a suitable source and item set exist;
-- for Explain mode: the respondent's explanation and self-rating, clearly labeled as self-assessment rather than automatic grading;
-- a plain explanation that this is a sampled word-meaning result, not an overall language level;
-- an option to review missed and uncertain words.
+### Proposed grading method
 
-Call the result a **word-meaning profile** for the named target language and response mode. A future version may estimate a broader range after the item bank and scoring have been evaluated. Adaptive testing or a single numerical “level” should wait until there are enough calibrated items to support it.
+**AI suggestion, pending evaluation.** Grade evidence of word knowledge by task and frequency band. Keep a short check useful even when the sample cannot support a grade.
+
+1. **Recognition.** For each band, report correct answers over all first attempts without a hint. Keep “Not sure” in that denominator. Show hint-opened results separately. A question with a hint can be replaced with a different unseen question for grading. Give the learner a practice setting in a future version so they can explore the controls outside a graded attempt.
+2. **Explanation.** Show the learner's ratings separately. For a later reviewed score, award 2 for the target sense in the learner's own words, 1 for a related meaning lacking an essential distinction and 0 for a conflicting meaning. For “eager”, wanting to begin captures the sense. Being ready alone leaves out desire. Keep uncertainty visible. Check agreement among reviewers before using this scale.
+3. **Use in context.** In a future task, ask for an original sentence. Review whether it expresses the intended sense and whether the word fits the surrounding words. Record each judgment separately. A correct choice alone supplies no evidence for this task.
+
+For a pilot recognition grade, collect two sets of ten different, reviewed, unhinted items per band on separate occasions. Use a representative sample within each band. Keep targeted follow-ups and practice outside this benchmark. Do not count repeated items as fresh evidence. Keep languages, data versions, human respondents and AI respondents separate.
+
+| Evidence in a band | Proposed description |
+|---|---|
+| Fewer than two complete sets | More evidence needed. Show the observed counts. |
+| At least 8 correct in each set | Consistent recognition on these samples |
+| At least 8 correct in one set only | Mixed recognition. Check again with fresh items. |
+| Below 8 in both sets | Prioritize practice in this band |
+
+These are proposed learning prompts. The cutoffs need learner data and evaluation for guessing, item ambiguity, retention and agreement across forms. The pilot has eight questions per band, so it cannot yet produce these grades. A perfect two-item sample tells us only that both choices were correct. If a second answer is defensible in context, revise or retire that item before grading. Expand the open-ended fifth band before interpreting performance on less frequent words.
+
+The distinction between recognition and productive use follows [Webb, Sasao and Ballance, The updated Vocabulary Levels Test](https://www.victoria.ac.nz/__data/assets/pdf_file/0004/1710697/Webb-Sasao-Ballance-2017.pdf). The proposed counts and cutoffs above are specific to this project.
 
 Keep the first result descriptive rather than age-normed. The test can be available to the full intended audience without claiming that a score means the same thing for every age, education history, or language-learning background.
 
