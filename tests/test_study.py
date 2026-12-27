@@ -3,6 +3,7 @@
 import io
 import itertools
 import json
+import random
 import tempfile
 import unittest
 from contextlib import redirect_stdout
@@ -140,6 +141,39 @@ class Offline(unittest.TestCase):
         for row in check["checks"]:
             row["verdict"] = "pass"
         profile.write(path, check)
+
+    def test_contrast_packets_and_followup_visits(self):
+        self.command("drafts", "generate", self.folder, "--method", "contrasts")
+        pack = profile.read(self.folder / "drafts.json")
+        snapshot = Path(__file__).resolve().parents[1] / "DOCS/OFFLINE/CONTRASTS/drafts.json"
+        self.assertEqual(pack, profile.read(snapshot))
+        self.assertEqual(self.command("drafts", "report", self.folder),
+                         snapshot.with_name("REVIEW.md").read_text(encoding="utf-8"))
+        with self.assertRaisesRegex(ValueError, "ungraded"):
+            packs.load(self.folder / "drafts.json")
+        for slot in ("1", "2"):
+            self.simulate_review(pack, slot)
+        admitted = study.decisions(self.folder, pack)[0]
+        self.assertEqual(len(admitted), 68)
+        previous, rng, used = [], random.Random(72), set()
+        for participant in range(3):
+            sample = study.pilot_sample(admitted, participant, previous, rng)
+            topics = [i["family"] for i in sample if "family" in i]
+            self.assertEqual((len(topics), len(set(topics))), (20, 20))
+            used.update(i["word"] for i in sample)
+            previous.extend(dict(id=i["id"], participant=participant, other="", cue="", reason="",
+                                 hint=False, choice=0) for i in sample)
+            again = study.pilot_sample(admitted, participant, previous, rng)
+            self.assertCountEqual(sample, again)
+        self.assertEqual(len(used), len(admitted))
+        path = self.folder / "check-1.json"
+        checks = profile.read(path)
+        next(c for c in checks["checks"] if c["word"] == "permit")["verdict"] = "hold"
+        profile.write(path, checks)
+        admitted = study.decisions(self.folder, pack)[0]
+        self.assertEqual(len(admitted), 65)
+        self.assertFalse(any(i.get("family") == "rules" for i in admitted))
+        self.assertFalse((self.base / "registry.json").exists())
 
     def test_missed_control_blocks_every_pilot(self):
         self.command("drafts", "generate", self.folder, "--per-band", 1)

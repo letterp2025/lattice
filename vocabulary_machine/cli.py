@@ -59,7 +59,10 @@ def parser():
         action.add_argument("folder", help="Private study folder outside the repository.")
         if name == "generate":
             action.add_argument("--seed", type=int, default=42)
-            action.add_argument("--per-band", type=positive, default=10)
+            action.add_argument("--method", choices=("siblings", "contrasts"), default="siblings",
+                                help="Use dictionary siblings or curated contrast groups.")
+            action.add_argument("--per-band", type=positive,
+                                help="Band cap. Defaults to 10 for siblings and 12 for contrasts.")
             action.add_argument("--development", action="store_true")
         if name == "reveal":
             action.add_argument("--slot", choices=("1", "2"), required=True)

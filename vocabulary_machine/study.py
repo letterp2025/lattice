@@ -9,7 +9,7 @@ from pathlib import Path
 
 from filelock import FileLock
 
-from . import english, packs, profile, terminal
+from . import contrasts, english, packs, profile, terminal
 
 
 SLOTS = ("1", "2")
@@ -52,7 +52,12 @@ def packet(pack, slot):
 def generate(folder, args):
     if folder.exists():
         raise ValueError("Choose a new folder to keep prior evidence intact.")
-    pack = english.generate(args.seed, args.per_band, not args.development)
+    if args.method == "contrasts":
+        pack = contrasts.generate(args.seed, args.per_band or 12, not args.development)
+        if not pack["items"]:
+            raise ValueError("No complete contrast groups fit. Try a larger band cap.")
+    else:
+        pack = english.generate(args.seed, args.per_band or 10, not args.development)
     authored = packs.load()[0]
     pack.update(controls=english.controls(authored), authored_version=authored["version"],
                 authored_source=authored["source"])
@@ -100,13 +105,13 @@ def reveal(folder, pack, slot):
     if path.exists() and profile.read(path) != locked:
         raise ValueError("Initial judgments are locked.")
     profile.write(path, locked)
-    profile.write(destination, check_sheet(locked, order))
+    profile.write(destination, check_sheet(locked, order, pack["source"]))
     print(f"Blind decisions saved. Complete check-{slot}.json separately.")
 
 
-def check_sheet(locked, order):
+def check_sheet(locked, order, source):
     return dict(batch=locked["batch"], slot=locked["slot"], review=fingerprint(locked),
-                source=english.CREDIT, checks=[
+                source=source, checks=[
         dict(id=index, word=i["word"], meaning=i["meaning"], sense=i["sense"],
              hint=i["hint"], verdict=None) for index, i in enumerate(order, 1)])
 
@@ -117,7 +122,7 @@ def judgments(folder, pack, slot):
         return {}
     locked = read_batch(folder / f"locked-{slot}.json", pack)
     sheet = read_batch(path, pack)
-    wanted = check_sheet(locked, packet(pack, slot)[1])
+    wanted = check_sheet(locked, packet(pack, slot)[1], pack["source"])
     results = {}
     for row, check in zip(locked["judgments"], sheet["checks"], strict=True):
         verdict = check["verdict"]
@@ -156,11 +161,14 @@ def decisions(folder, pack):
             status = "hold"
         else:
             status = "review passed"
-            if (complete and not missed and pack["partition"] == "held-out"
+            if (complete and not missed and pack["partition"] in ("held-out", "evaluation")
                     and item["origin"] in ("generated", "authored")
                     and item["id"] not in english.HOLDS):
                 admitted.append(item)
         statuses[item["id"]] = status
+    # If any member is disputed, the remaining keys would no longer be balanced.
+    sizes = Counter(i["family"] for i in admitted if "family" in i)
+    admitted = [i for i in admitted if "family" not in i or sizes[i["family"]] == 3]
     return admitted, statuses, missed, complete
 
 
@@ -169,16 +177,29 @@ def attempts(folder, pack):
         yield read_batch(path, pack)
 
 
+def pilot_sample(admitted, participant, previous, rng):
+    """One member of each contrast group per person, even on later visits."""
+    seen = {r["id"] for r in previous if r["participant"] == participant}
+    counts = tally(previous)
+    candidates = rng.sample(admitted, len(admitted))
+    candidates.sort(key=lambda i: (i["id"] not in seen, counts.get(i["id"], Counter())["first"]))
+    selected = {}
+    for item in candidates:
+        selected.setdefault(item.get("family", item["id"]), item)
+    result = list(selected.values())
+    rng.shuffle(result)
+    result.sort(key=lambda i: i["id"] in seen)
+    return result
+
+
 def pilot(folder, pack, admitted, participant, count):
     if not admitted:
         raise ValueError("Pilot blocked. Complete both reviews and check all ambiguous controls.")
     previous = list(attempts(folder, pack))
-    seen = {r["id"] for r in previous if r["participant"] == participant}
     rng = random.SystemRandom()
-    rng.shuffle(admitted)
-    admitted.sort(key=lambda i: i["id"] in seen)
+    sample = pilot_sample(admitted, participant, previous, rng)
     print("Ungraded research pilot. Please leave names and personal details out of replies.")
-    for item in admitted[:count]:
+    for item in sample[:count]:
         choices = meanings(item)
         rng.shuffle(choices)
         options = dict(zip("abc", choices))
@@ -241,6 +262,13 @@ def report(folder, pack):
     middle, distinct = length_check(pack["items"])
     print(f"The middle choice by character count was the key on {middle} of {distinct} "
           "drafts with three different lengths.\n")
+    if pack["rules"] == contrasts.RULES:
+        print("This study uses complete groups of three. The table counts selected drafts. "
+              "Preselection holds and sampling omissions count as skips.\n")
+        print("Excluded groups of three by reason\n")
+        for reason, number in sorted(pack["rejected"].items()):
+            print(f"- {number} — {reason}")
+        print()
     skips = read_batch(folder / "skips.json", pack)["attempts"]
     skipped = Counter((b, pos) for b, pos, *_ in skips)
     groups = set(skipped) | {(i["band"], i["pos"]) for i in pack["items"]}
@@ -288,7 +316,7 @@ def run(args):
     if args.action == "generate":
         return generate(folder, args)
     pack = profile.read(folder / "drafts.json")
-    if pack.get("status") != "draft" or pack.get("rules") != english.RULES:
+    if pack.get("status") != "draft" or pack.get("rules") not in (english.RULES, contrasts.RULES):
         raise ValueError("Use a matching draft batch.")
     with FileLock(str(folder / "study.lock"), timeout=1):
         if args.action == "reveal":

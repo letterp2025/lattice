@@ -2,6 +2,8 @@
 
 **Status**  Offline generator and evaluation tools implemented. Automated checks passed on 2026-12-27. The [first evaluation](../OFFLINE/EVALUATION.md) found concerns in 18 of 50 drafts. All 50 remain ungraded pending independent reviewers and learner evidence. See the [study procedure](../OFFLINE/STUDY.md).
 
+**Second experiment, tested 2026-12-27.** The [contrast method](../OFFLINE/CONTRASTS/EVALUATION.md) produced 60 drafts per batch across 100 seeds. Rotating each meaning through the key removed the length advantage across complete groups. Semantic quality still requires independent review and learner evidence. The [new review record](../OFFLINE/CONTRASTS/REVIEW.md) remains separate from the first batch.
+
 **Accepted direction**  Lattice must be able to generate, present and score Choose questions locally without an AI model, API key or network connection. An external agent can still use the [JSON interface](../CLI_PROTOCOL.md).
 
 > "The difficult part is generating convincing, unambiguous incorrect answers." should be carefully tested if our solution is working properly

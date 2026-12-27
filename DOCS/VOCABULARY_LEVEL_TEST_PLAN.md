@@ -49,6 +49,8 @@ For a scored test, show reference explanations after the session so one answer d
 
 **Accepted direction**  Lattice must support offline vocabulary question generation and scoring without AI. [Task order 04](TASKS/TASK-ORDER_OFFLINE_QUESTION_GENERATION.md) covers the offline generator and evaluation process. The [first evaluation](OFFLINE/EVALUATION.md) found potential ambiguity and weak alternatives. The current test still draws from authored items.
 
+**Proposed and tested mechanically.** The [contrast experiment](OFFLINE/CONTRASTS/EVALUATION.md) groups three words by a specific difference and uses each meaning as the key once. Equal exposure balances choice length across the group. Independent checks of ambiguity and learner appeal are still pending.
+
 Use a documented frequency list for the selected target language to create common-to-less-common groups. Group lemmas by their list rank and keep words missing from the list marked **unranked**. Frequency is a practical way to sample a language; it is not a complete definition of difficulty or a guarantee that every learner knows words in that order.
 
 **AI suggestion for initial rank groups:** 1–1,000; 1,001–2,000; 2,001–3,000; 3,001–5,000; and 5,001+. Keep unranked words separate. These cutoffs are a proposed organizing scheme, not an established proficiency scale. The [English pilot ranks](FREQUENCY_DATA.md) and group sizes remain subject to evaluation.

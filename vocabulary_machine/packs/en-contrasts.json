@@ -1,0 +1,903 @@
+{
+  "version": "en-contrasts-2",
+  "groups": [
+    {
+      "partition": "development",
+      "topic": "kitchen utensils",
+      "axis": "the part that handles the food",
+      "frame": "a utensil with {}",
+      "hint": "Think about the shape of the working end.",
+      "entries": [
+        {
+          "word": "knife",
+          "sense": "03628765-n",
+          "value": "a sharp cutting edge",
+          "context": "She put the knife beside the dinner plate."
+        },
+        {
+          "word": "spoon",
+          "sense": "04291140-n",
+          "value": "a small curved bowl",
+          "context": "He picked up the spoon as dinner began."
+        },
+        {
+          "word": "fork",
+          "sense": "03388794-n",
+          "value": "several pointed prongs",
+          "context": "The waiter brought a clean fork to the table."
+        }
+      ]
+    },
+    {
+      "partition": "development",
+      "topic": "cooking",
+      "axis": "the cooking medium",
+      "frame": "to cook food {}",
+      "hint": "Think about how the heat reaches the food.",
+      "entries": [
+        {
+          "word": "bake",
+          "sense": "01667644-v",
+          "value": "in a hot oven",
+          "context": "The chef will bake the potatoes for lunch."
+        },
+        {
+          "word": "boil",
+          "sense": "00328938-v",
+          "value": "in bubbling water",
+          "context": "Should I boil the carrots for the soup?"
+        },
+        {
+          "word": "fry",
+          "sense": "00326129-v",
+          "value": "in hot oil",
+          "context": "We usually fry these vegetables before serving them."
+        }
+      ]
+    },
+    {
+      "partition": "development",
+      "topic": "clothing",
+      "axis": "body part covered",
+      "frame": "a covering worn {}",
+      "hint": "Think about where you put it on.",
+      "entries": [
+        {
+          "word": "glove",
+          "sense": "03446036-n",
+          "value": "on the hand",
+          "context": "I dropped a glove on the way home."
+        },
+        {
+          "word": "hat",
+          "sense": "03502782-n",
+          "value": "on the head",
+          "context": "She always wears a hat when she goes outside."
+        },
+        {
+          "word": "sock",
+          "sense": "04261887-n",
+          "value": "on the foot",
+          "context": "One wet sock was hanging on the line."
+        }
+      ]
+    },
+    {
+      "partition": "evaluation",
+      "topic": "duration",
+      "axis": "length of time",
+      "frame": "a period of {}",
+      "hint": "Think about how long the wait lasts.",
+      "entries": [
+        {
+          "word": "hour",
+          "sense": "15252642-n",
+          "value": "sixty minutes",
+          "context": "We waited an hour for the bus to arrive."
+        },
+        {
+          "word": "week",
+          "sense": "15194920-n",
+          "value": "seven days",
+          "context": "The shop will be closed for a week."
+        },
+        {
+          "word": "minute",
+          "sense": "15259561-n",
+          "value": "sixty seconds",
+          "context": "Please give me a minute to check my notes."
+        },
+        {
+          "word": "year",
+          "sense": "15228587-n",
+          "value": "twelve months",
+          "context": "We lived in that apartment for a year."
+        }
+      ]
+    },
+    {
+      "partition": "evaluation",
+      "topic": "parts of a day",
+      "hold": "The hours before dusk can include both afternoon and evening.",
+      "axis": "when it happens",
+      "frame": "the part of the day {}",
+      "hint": "Picture where the sun would be in the sky.",
+      "entries": [
+        {
+          "word": "morning",
+          "sense": "15190336-n",
+          "value": "between dawn and noon",
+          "context": "We agreed to meet at the park in the morning."
+        },
+        {
+          "word": "afternoon",
+          "sense": "15191238-n",
+          "value": "between midday and dusk",
+          "context": "The visitors spent the afternoon exploring the museum."
+        },
+        {
+          "word": "evening",
+          "sense": "15191509-n",
+          "value": "as daylight fades",
+          "context": "We spent the evening talking on the porch."
+        }
+      ]
+    },
+    {
+      "partition": "evaluation",
+      "topic": "dimensions",
+      "axis": "direction of measurement",
+      "frame": "the distance {}",
+      "hint": "Imagine which way you would hold a measuring tape.",
+      "entries": [
+        {
+          "word": "length",
+          "sense": "05136466-n",
+          "value": "from end to end",
+          "context": "We measured the length of the running track."
+        },
+        {
+          "word": "width",
+          "sense": "05143415-n",
+          "value": "from side to side",
+          "context": "The architect checked the width of the doorway."
+        },
+        {
+          "word": "height",
+          "sense": "05144430-n",
+          "value": "from base to top",
+          "context": "The builder measured the height of the tower."
+        },
+        {
+          "word": "depth",
+          "sense": "05141812-n",
+          "value": "down from the surface",
+          "context": "We checked the depth of the lake near the dock."
+        }
+      ]
+    },
+    {
+      "partition": "evaluation",
+      "topic": "joints",
+      "axis": "which parts meet",
+      "frame": "the joint between {}",
+      "hint": "Picture where the limb bends.",
+      "entries": [
+        {
+          "word": "wrist",
+          "sense": "05592578-n",
+          "value": "the hand and forearm",
+          "context": "She hurt her wrist while playing tennis yesterday."
+        },
+        {
+          "word": "elbow",
+          "sense": "05587575-n",
+          "value": "the upper and lower arm",
+          "context": "I struck my elbow against the cupboard door."
+        },
+        {
+          "word": "knee",
+          "sense": "05581233-n",
+          "value": "the thigh and lower leg",
+          "context": "His knee was sore after the long hike."
+        },
+        {
+          "word": "ankle",
+          "sense": "05586073-n",
+          "value": "the foot and lower leg",
+          "context": "She twisted her ankle during the match yesterday."
+        }
+      ]
+    },
+    {
+      "partition": "evaluation",
+      "topic": "sense organs",
+      "axis": "sense involved",
+      "frame": "the body part used for {}",
+      "hint": "Think about the kind of information the organ receives.",
+      "entries": [
+        {
+          "word": "eye",
+          "sense": "05318579-n",
+          "value": "seeing things",
+          "context": "The nurse placed a patch over my injured eye."
+        },
+        {
+          "word": "tongue",
+          "sense": "05308571-n",
+          "value": "tasting food",
+          "context": "The dentist asked me to move my tongue."
+        },
+        {
+          "word": "nose",
+          "sense": "05605902-n",
+          "value": "detecting smells",
+          "context": "The cold air made my nose feel numb."
+        }
+      ]
+    },
+    {
+      "partition": "evaluation",
+      "topic": "moving an object",
+      "axis": "direction of movement",
+      "frame": "to {}",
+      "hint": "Imagine the path the object takes.",
+      "entries": [
+        {
+          "word": "push",
+          "sense": "01875972-v",
+          "value": "press something away from you",
+          "context": "Please push the cart along the corridor."
+        },
+        {
+          "word": "pull",
+          "sense": "01612191-v",
+          "value": "draw something toward you",
+          "context": "She had to pull the drawer to open it."
+        },
+        {
+          "word": "lift",
+          "sense": "01978076-v",
+          "value": "raise something to a higher position",
+          "context": "Please lift the box onto the shelf."
+        },
+        {
+          "word": "drop",
+          "sense": "01981715-v",
+          "value": "let something fall to the ground",
+          "context": "Take care not to drop the glass."
+        }
+      ]
+    },
+    {
+      "partition": "evaluation",
+      "topic": "posture",
+      "axis": "how the body is supported",
+      "frame": "to {}",
+      "hint": "Imagine which parts of you touch the floor.",
+      "entries": [
+        {
+          "word": "kneel",
+          "sense": "01548431-v",
+          "value": "rest on one or both knees",
+          "context": "I had to kneel beside the low cupboard."
+        },
+        {
+          "word": "sit",
+          "sense": "01545905-v",
+          "value": "rest your weight on your bottom",
+          "context": "Please sit beside me during the concert."
+        },
+        {
+          "word": "stand",
+          "sense": "01548893-v",
+          "value": "be upright on your feet",
+          "context": "The passengers had to stand during the journey."
+        },
+        {
+          "word": "lie",
+          "sense": "01549783-v",
+          "value": "rest with your body flat",
+          "context": "You can lie on the mat for a while."
+        }
+      ]
+    },
+    {
+      "partition": "evaluation",
+      "topic": "feelings",
+      "axis": "kind of emotion",
+      "frame": "feeling {}",
+      "hint": "Think about the emotion the person describes.",
+      "entries": [
+        {
+          "word": "happy",
+          "sense": "01151786-a",
+          "value": "pleasure or joy",
+          "context": "She felt happy when she read the letter."
+        },
+        {
+          "word": "sad",
+          "sense": "01364779-a",
+          "value": "sorrow or grief",
+          "context": "He felt sad when the visit ended."
+        },
+        {
+          "word": "angry",
+          "sense": "00114629-a",
+          "value": "annoyance or rage",
+          "context": "The unfair decision made her feel angry."
+        },
+        {
+          "word": "afraid",
+          "sense": "00078253-a",
+          "value": "fear or worry",
+          "context": "He was afraid to cross the old walkway."
+        }
+      ]
+    },
+    {
+      "partition": "evaluation",
+      "topic": "female relatives",
+      "axis": "generation in the family",
+      "frame": "someone's female {}",
+      "hint": "Picture her position on the family tree.",
+      "entries": [
+        {
+          "word": "mother",
+          "sense": "10352098-n",
+          "value": "parent",
+          "context": "My mother came with me to the family reunion."
+        },
+        {
+          "word": "sister",
+          "sense": "10622393-n",
+          "value": "sibling",
+          "context": "My sister lives in the same town as me."
+        },
+        {
+          "word": "daughter",
+          "sense": "10012375-n",
+          "value": "child",
+          "context": "They introduced their daughter at the family gathering."
+        }
+      ]
+    },
+    {
+      "partition": "evaluation",
+      "topic": "male relatives",
+      "axis": "generation in the family",
+      "frame": "someone's male {}",
+      "hint": "Picture his position on the family tree.",
+      "entries": [
+        {
+          "word": "father",
+          "sense": "10100638-n",
+          "value": "parent",
+          "context": "His father joined us for the family picnic."
+        },
+        {
+          "word": "brother",
+          "sense": "09895920-n",
+          "value": "sibling",
+          "context": "Her brother visits the family every weekend."
+        },
+        {
+          "word": "son",
+          "sense": "10643436-n",
+          "value": "child",
+          "context": "Their son came home for the holidays."
+        }
+      ]
+    },
+    {
+      "partition": "evaluation",
+      "topic": "precipitation",
+      "axis": "form of the falling water",
+      "frame": "water falling as {}",
+      "hint": "Imagine what lands on your coat.",
+      "entries": [
+        {
+          "word": "snow",
+          "sense": "11528800-n",
+          "value": "soft white flakes",
+          "context": "We watched the snow fall outside our window."
+        },
+        {
+          "word": "rain",
+          "sense": "11521799-n",
+          "value": "drops of liquid",
+          "context": "Heavy rain began to fall during the match."
+        },
+        {
+          "word": "hail",
+          "sense": "11485929-n",
+          "value": "balls of ice",
+          "context": "The hail began falling as we reached the car."
+        }
+      ]
+    },
+    {
+      "partition": "evaluation",
+      "topic": "arithmetic",
+      "axis": "operation on the numbers",
+      "frame": "to {}",
+      "hint": "Picture the symbol you would use in this calculation.",
+      "entries": [
+        {
+          "word": "add",
+          "sense": "00951320-v",
+          "value": "find the total of two numbers",
+          "context": "Please add six and nine on the board."
+        },
+        {
+          "word": "subtract",
+          "sense": "00642914-v",
+          "value": "take one number away from another",
+          "context": "Can you subtract six from nine for me?"
+        },
+        {
+          "word": "multiply",
+          "sense": "00643334-v",
+          "value": "find the product of two numbers",
+          "context": "We need to multiply six by nine."
+        },
+        {
+          "word": "divide",
+          "sense": "00643760-v",
+          "value": "split a quantity into equal parts",
+          "context": "Please divide thirty by six for me."
+        }
+      ]
+    },
+    {
+      "partition": "evaluation",
+      "topic": "calendar dates",
+      "axis": "relation to the present",
+      "frame": "the day {}",
+      "hint": "Start with the date on which the speaker is talking.",
+      "entries": [
+        {
+          "word": "today",
+          "sense": "15180961-n",
+          "value": "that includes the present moment",
+          "context": "Today is the first day of our trip."
+        },
+        {
+          "word": "yesterday",
+          "sense": "15181147-n",
+          "value": "immediately before the current one",
+          "context": "Yesterday was the last day of the festival."
+        },
+        {
+          "word": "tomorrow",
+          "sense": "15180851-n",
+          "value": "immediately after the current one",
+          "context": "Tomorrow is the final day of the exhibition."
+        }
+      ]
+    },
+    {
+      "partition": "evaluation",
+      "topic": "flat shapes",
+      "axis": "shape of the boundary",
+      "frame": "a flat shape with {}",
+      "hint": "Imagine tracing the outline with a pencil.",
+      "entries": [
+        {
+          "word": "square",
+          "sense": "13901273-n",
+          "value": "four equal sides and four right angles",
+          "context": "He drew a square in the middle of the page."
+        },
+        {
+          "word": "circle",
+          "sense": "13896141-n",
+          "value": "a round edge equally far from its centre",
+          "context": "She drew a circle around the answer."
+        },
+        {
+          "word": "triangle",
+          "sense": "13901977-n",
+          "value": "three straight sides and three corners",
+          "context": "The teacher drew a triangle on the board."
+        }
+      ]
+    },
+    {
+      "partition": "evaluation",
+      "topic": "travel",
+      "axis": "how the traveller moves",
+      "frame": "to move {}",
+      "hint": "Think about what supports the traveller.",
+      "entries": [
+        {
+          "word": "swim",
+          "sense": "01964770-v",
+          "value": "through water using your body",
+          "context": "The ducks can swim across the pond."
+        },
+        {
+          "word": "fly",
+          "sense": "01944262-v",
+          "value": "through the air above the ground",
+          "context": "The birds fly over the fields every spring."
+        },
+        {
+          "word": "walk",
+          "sense": "01908923-v",
+          "value": "on foot by taking steps",
+          "context": "We often walk around the park together."
+        }
+      ]
+    },
+    {
+      "partition": "evaluation",
+      "topic": "occupations",
+      "axis": "main professional duty",
+      "frame": "a professional who {}",
+      "hint": "Think about the service this person provides.",
+      "entries": [
+        {
+          "word": "teacher",
+          "sense": "10713754-n",
+          "value": "helps students learn",
+          "context": "She works as a teacher in our town."
+        },
+        {
+          "word": "doctor",
+          "sense": "10040615-n",
+          "value": "treats sick people",
+          "context": "She works as a doctor at the local clinic."
+        },
+        {
+          "word": "lawyer",
+          "sense": "10269647-n",
+          "value": "gives legal advice",
+          "context": "Our lawyer read the contract before we signed it."
+        }
+      ]
+    },
+    {
+      "partition": "evaluation",
+      "topic": "plant parts",
+      "axis": "main role in the plant",
+      "frame": "the plant part that {}",
+      "hint": "Consider the job this part does for the plant.",
+      "entries": [
+        {
+          "word": "root",
+          "sense": "13145876-n",
+          "value": "takes up water from the soil",
+          "context": "A tree root had cracked the pavement."
+        },
+        {
+          "word": "seed",
+          "sense": "11704458-n",
+          "value": "contains the beginnings of a new plant",
+          "context": "The gardener placed a single seed in each pot."
+        },
+        {
+          "word": "flower",
+          "sense": "11689786-n",
+          "value": "produces pollen or receives it",
+          "context": "A bee landed on the yellow flower."
+        },
+        {
+          "word": "leaf",
+          "sense": "13173519-n",
+          "value": "captures sunlight to make food",
+          "context": "A green leaf floated down from the tree."
+        }
+      ]
+    },
+    {
+      "partition": "evaluation",
+      "topic": "flavours",
+      "axis": "typical flavour",
+      "frame": "having a taste like {}",
+      "hint": "Recall the taste of the food in the sentence.",
+      "entries": [
+        {
+          "word": "sweet",
+          "sense": "02376904-a",
+          "value": "sugar or honey",
+          "context": "The ripe fruit tasted sweet to me."
+        },
+        {
+          "word": "sour",
+          "sense": "02407738-s",
+          "value": "lemon or vinegar",
+          "context": "The sauce tasted sour to everyone at dinner."
+        },
+        {
+          "word": "bitter",
+          "sense": "02404683-s",
+          "value": "strong black coffee",
+          "context": "The medicine left a bitter taste in my mouth."
+        }
+      ]
+    },
+    {
+      "partition": "evaluation",
+      "topic": "preparing vegetables",
+      "axis": "result of preparation",
+      "frame": "to {}",
+      "hint": "Imagine what changes about the vegetable.",
+      "entries": [
+        {
+          "word": "slice",
+          "sense": "01257041-v",
+          "value": "cut food into thin flat pieces",
+          "context": "Can you slice the carrots for the salad?"
+        },
+        {
+          "word": "grate",
+          "sense": "01576908-v",
+          "value": "rub food into small shreds",
+          "context": "We need to grate the carrots for this recipe."
+        },
+        {
+          "word": "peel",
+          "sense": "01265500-v",
+          "value": "remove the outer skin of food",
+          "context": "Please peel the potatoes before dinner tonight."
+        }
+      ]
+    },
+    {
+      "partition": "evaluation",
+      "topic": "language skills",
+      "axis": "what happens to the words",
+      "frame": "to {}",
+      "hint": "Think about what the person does with the words.",
+      "entries": [
+        {
+          "word": "read",
+          "sense": "00626756-v",
+          "value": "understand words on a page",
+          "context": "The children can read the instructions by themselves."
+        },
+        {
+          "word": "write",
+          "sense": "01694952-v",
+          "value": "mark words on a surface",
+          "context": "Please write a name in the space provided."
+        },
+        {
+          "word": "speak",
+          "sense": "00944022-v",
+          "value": "say words using your voice",
+          "context": "She will speak to the class about her trip."
+        }
+      ]
+    },
+    {
+      "partition": "evaluation",
+      "topic": "transport",
+      "axis": "how the vehicle travels",
+      "frame": "a vehicle that {}",
+      "hint": "Picture the route the vehicle follows.",
+      "entries": [
+        {
+          "word": "car",
+          "sense": "02961779-n",
+          "value": "travels on roads on four wheels",
+          "context": "We rented a car to explore the countryside."
+        },
+        {
+          "word": "train",
+          "sense": "04475240-n",
+          "value": "runs on rails in connected sections",
+          "context": "We took the train to the next town."
+        },
+        {
+          "word": "boat",
+          "sense": "02861626-n",
+          "value": "carries people across water",
+          "context": "We hired a small boat for the afternoon."
+        },
+        {
+          "word": "plane",
+          "sense": "02694015-n",
+          "value": "flies through the air on fixed wings",
+          "context": "Our plane was delayed by the storm."
+        }
+      ]
+    },
+    {
+      "partition": "transfer",
+      "topic": "rules",
+      "axis": "what the rule says about the action",
+      "frame": "to {}",
+      "hint": "Think about how much choice the rule leaves.",
+      "entries": [
+        {
+          "word": "permit",
+          "sense": "00804608-v",
+          "value": "allow an action to take place",
+          "context": "The school rules permit students to wear hats outdoors."
+        },
+        {
+          "word": "prohibit",
+          "sense": "00797525-v",
+          "value": "ban an action from taking place",
+          "context": "The rules prohibit smoking inside the building."
+        },
+        {
+          "word": "require",
+          "sense": "00757790-v",
+          "value": "make an action compulsory",
+          "context": "Local rules require cyclists to wear helmets."
+        }
+      ]
+    },
+    {
+      "partition": "transfer",
+      "topic": "time order",
+      "axis": "when the events occur",
+      "frame": "to happen {}",
+      "hint": "Imagine the events on a timeline.",
+      "entries": [
+        {
+          "word": "precede",
+          "sense": "02718318-v",
+          "value": "before another event",
+          "context": "A brief welcome will precede the concert."
+        },
+        {
+          "word": "accompany",
+          "sense": "02722040-v",
+          "value": "alongside another event",
+          "context": "Heavy rain may accompany the storm tonight."
+        },
+        {
+          "word": "follow",
+          "sense": "02718647-v",
+          "value": "after another event",
+          "context": "A short discussion will follow the lecture."
+        }
+      ]
+    },
+    {
+      "partition": "transfer",
+      "topic": "direction on a page",
+      "axis": "orientation of a line",
+      "frame": "running {}",
+      "hint": "Picture a line drawn on a page.",
+      "entries": [
+        {
+          "word": "horizontal",
+          "sense": "01235508-a",
+          "value": "straight across from left to right",
+          "context": "She drew a horizontal line on the page."
+        },
+        {
+          "word": "vertical",
+          "sense": "01236220-a",
+          "value": "straight up and down",
+          "context": "The chart has a vertical line through the middle."
+        },
+        {
+          "word": "diagonal",
+          "sense": "01237620-s",
+          "value": "at a slant across the page",
+          "context": "She drew a diagonal line through the box."
+        }
+      ]
+    },
+    {
+      "partition": "transfer",
+      "topic": "surface curvature",
+      "axis": "which way the surface bends",
+      "frame": "having a surface that {}",
+      "hint": "Imagine looking at the object from the side.",
+      "entries": [
+        {
+          "word": "concave",
+          "sense": "00537672-a",
+          "value": "curves inward like a bowl",
+          "context": "The mirror has a concave surface on one side."
+        },
+        {
+          "word": "convex",
+          "sense": "00539559-a",
+          "value": "bulges outward like a ball",
+          "context": "We used a convex mirror in the experiment."
+        },
+        {
+          "word": "flat",
+          "sense": "00913184-s",
+          "value": "stays level without a curve",
+          "context": "I placed the glass on a flat surface."
+        }
+      ]
+    },
+    {
+      "partition": "transfer",
+      "topic": "word parts",
+      "axis": "where the part goes",
+      "frame": "a word part added {}",
+      "hint": "Picture the position of the extra letters.",
+      "entries": [
+        {
+          "word": "prefix",
+          "sense": "06319294-n",
+          "value": "at the beginning of a word",
+          "context": "The teacher asked us to identify the prefix."
+        },
+        {
+          "word": "suffix",
+          "sense": "06319977-n",
+          "value": "at the end of a word",
+          "context": "We marked the suffix in each example."
+        },
+        {
+          "word": "infix",
+          "sense": "06320262-n",
+          "value": "inside the body of a word",
+          "context": "In this language an infix can change the meaning."
+        }
+      ]
+    },
+    {
+      "partition": "transfer",
+      "topic": "map readings",
+      "axis": "what the measurement describes",
+      "frame": "a measure of {}",
+      "hint": "Think about the reference point used for the reading.",
+      "entries": [
+        {
+          "word": "latitude",
+          "sense": "08613087-n",
+          "value": "distance north or south of the equator",
+          "context": "The captain recorded the latitude of the ship."
+        },
+        {
+          "word": "longitude",
+          "sense": "08614224-n",
+          "value": "distance east or west of the prime meridian",
+          "context": "The navigator calculated our longitude at noon."
+        },
+        {
+          "word": "altitude",
+          "sense": "05138912-n",
+          "value": "height above the level of the sea",
+          "context": "The pilot checked the altitude of the aircraft."
+        }
+      ]
+    },
+    {
+      "partition": "transfer",
+      "topic": "schedules",
+      "axis": "interval between occurrences",
+      "frame": "once every {}",
+      "hint": "Think about how often the event repeats.",
+      "entries": [
+        {
+          "word": "daily",
+          "sense": "00081836-r",
+          "value": "day",
+          "context": "The team meets daily to discuss the project."
+        },
+        {
+          "word": "weekly",
+          "sense": "00081941-r",
+          "value": "week",
+          "context": "The club meets weekly at the library."
+        },
+        {
+          "word": "monthly",
+          "sense": "00256458-r",
+          "value": "month",
+          "context": "The magazine is published monthly throughout the year."
+        },
+        {
+          "word": "annually",
+          "sense": "00252039-r",
+          "value": "year",
+          "context": "The festival is held annually in the park."
+        }
+      ]
+    }
+  ]
+}

@@ -72,7 +72,7 @@ def ancestors(db, sense):
     return seen
 
 
-def pair_issue(db, left, right):
+def relation_issue(db, left, right):
     a, b = db[left], db[right]
     if left == right or set(a["members"]).intersection(b["members"]):
         return "shared sense or lemma"
@@ -83,6 +83,13 @@ def pair_issue(db, left, right):
     if any(right in a.get(rel, []) or left in b.get(rel, [])
            for rel in ("similar", "also", "entails", "causes", "mero_part")):
         return "related meanings"
+
+
+def pair_issue(db, left, right):
+    issue = relation_issue(db, left, right)
+    if issue:
+        return issue
+    a, b = db[left], db[right]
     if not set(a.get("hypernym", [])).intersection(b.get("hypernym", [])):
         return "unrelated"
     return wording(a["definition"][0], b["definition"][0])

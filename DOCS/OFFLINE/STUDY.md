@@ -13,7 +13,19 @@ $study = Join-Path $HOME "LatticeStudies\oewn-42"
 .\.venv\Scripts\python.exe -m unittest discover -s tests -v
 ```
 
-The default is the evaluation partition. Use `--development` with a different folder for tuning. The private `skips.json` contains band, part of speech, word, sense and skip reason for each skipped attempt. Drafts include the alternative sense IDs and proposed distinctions. The [snapshot](drafts.json) and [initial report](REVIEW.md) preserve the first run.
+The default uses dictionary siblings and the evaluation partition. Use `--development` with a different folder for tuning. The private `skips.json` contains band, part of speech, word, sense and skip reason for each skipped attempt. Drafts include the alternative sense IDs and proposed distinctions. The [snapshot](drafts.json) and [initial report](REVIEW.md) preserve the first run.
+
+### Try the proposed contrast method
+
+To reproduce the [contrast experiment](CONTRASTS/EVALUATION.md), use a separate folder. Continue with the same review and pilot commands below.
+
+```powershell
+$study = Join-Path $HOME "LatticeStudies\contrasts-42"
+.\.venv\Scripts\lattice.exe drafts generate $study --method contrasts --seed 42 --per-band 12
+.\.venv\Scripts\lattice.exe drafts report $study
+```
+
+The default cap for contrasts is 12 questions per band. The generator selects complete sets of three and may leave slots empty for other caps. Each meaning is the key once per set. Evaluate each sentence on its own even when the options look familiar. The pilot requires the whole group to pass review. Each participant sees at most one member of each group across visits, with repeats recorded separately. Keep the same anonymous participant number within the study.
 
 ## Independent review
 
