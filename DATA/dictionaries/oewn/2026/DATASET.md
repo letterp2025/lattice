@@ -18,7 +18,7 @@ The release page describes the core edition as common nouns, verbs, adjectives, 
 
 The downloaded ZIP opened successfully. It contains JSON files partitioned under `src/yaml/`, including lexical-entry files (`entries-*.json`) and files grouped by part of speech or lexicographer file. The archive does not include a licence notice. No entries have been extracted or transformed in this repository yet.
 
-This was a listing and archive-integrity check, not a content or coverage audit. Representative records still need inspection before the application relies on particular fields or examples.
+Representative lexical entries map a headword to parts of speech, each with a sense list and synset IDs. For example, the adjective entry for "ancient" links to both 01732846-s and 01649289-s. Synset files group records by ID and contain members, definitions and sometimes examples. Examples can be plain strings or objects with text and attribution. The [English adapter](../../../../vocabulary_machine/packs.py) scans synset files in the ZIP for lookup and optional daily practice. Daily expansion uses only plain string examples. Assessment prompts are separately authored. Coverage evaluation is pending.
 
 ## Attribution and licence
 
@@ -26,7 +26,9 @@ OEWN states that the resource is derived from Princeton University WordNet and f
 
 Keep this dataset's licence and attribution separate from the Vocabulary Machine project's own licence. Refer to the [upstream OEWN licence](https://github.com/globalwordnet/english-wordnet/blob/2026-edition/LICENSE.md) and the [CC BY 4.0 licence text](https://creativecommons.org/licenses/by/4.0/legalcode) when distributing or adapting the data. The project should include suitable attribution wherever it redistributes the archive or derived data.
 
-Suggested attribution for this unmodified archive:
+The [bundled upstream notice](WNDB_License.txt) comes from the [2026 release](https://raw.githubusercontent.com/globalwordnet/english-wordnet/2026-edition/WNDB_License.txt) with trailing whitespace removed.
+
+Attribution for this unmodified archive
 
 > Open English Wordnet 2026 core, by the Open English Wordnet team, derived from Princeton University WordNet. Licensed under CC BY 4.0, with the underlying Princeton WordNet licence terms applying. Source: https://en-word.net/ and https://github.com/globalwordnet/english-wordnet/releases/tag/2026-edition.
 

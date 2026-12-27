@@ -1,10 +1,10 @@
 # Vocabulary Level Test Plan
 
-**Status:** Proposed
+**Status**  Prototype implemented, assessment design proposed
 
-**Version:** 0.2
+**Version**  0.3
 
-**Scope:** Plan a language-neutral vocabulary assessment and later learning features. English is the first planned data pack. No software has been implemented or evaluated yet.
+**Scope**  The [first CLI](../README.md) includes Choose and Explain tests, daily practice and an English pilot pack. The sample size, book frequency bands, controls and review schedule are proposed defaults. Runtime and learner evaluation are pending.
 
 ## Recommendation
 
@@ -18,8 +18,8 @@ Vocabulary knowledge has several dimensions. These dimensions overlap, but one s
 
 | Dimension | What it asks | First version |
 |---|---|---|
-| Receptive meaning recognition | When shown a word, can the person recognize its meaning? | Keep as a planned Choose mode; its priority beside Explain mode is open. |
-| Meaning explanation | Can the person explain a shown word's meaning in their own words? | The creator wants this mode; its priority and scoring are still open. |
+| Receptive meaning recognition | When shown a word, can the person recognize its meaning? | Choose mode uses automatic scoring. |
+| Meaning explanation | Can the person explain a shown word's meaning in their own words? | Explain mode saves the response and a self-rating. |
 | Receptive depth | Does the person understand more than one sense, word parts, collocations, register, or meaning in context? | Defer. |
 | Productive vocabulary | Can the person recall a word and use it in speech or writing? | Defer to a separate mode. |
 | Overall language proficiency | Can the person communicate across reading, writing, listening, speaking, grammar, and vocabulary? | Out of scope for this tool. |
@@ -41,15 +41,15 @@ The creator wants respondents to be able to explain a word in their own words as
 1. **Explain:** Show a target-language headword and, when needed, a short context. Let the respondent explain the meaning in their own words before revealing the reference meaning. Then let the respondent self-rate the explanation as **got it**, **partly**, **missed**, or **not sure**. Save the explanation and rating. Do not automatically grade paraphrases unless a separate, reviewed grading method is adopted.
 2. **Choose:** Show meaning options and a **“Not sure”** response. Score the selected option automatically.
 
-Store the response language because explaining a meaning in the target language and explaining it in another language are different tasks. Whether the first version accepts only the target language or lets the respondent select another response language is open.
+Store the response language because explaining a meaning in the target language and explaining it in another language are different tasks. The prototype allows a response language tag.
 
-For a scored test, show reference explanations after the session so one answer does not teach the respondent answers to later questions. A later daily practice flow can show feedback after each word. Create original questions, prompts, and distractors. Existing vocabulary tests can inform the construct and format, but do not copy their items, answer keys, or proprietary item banks unless reuse rights are clear.
+For a scored test, show reference explanations after the session so one answer does not teach the respondent answers to later questions. Daily practice shows feedback after each word. Create original questions, prompts, and distractors. Existing vocabulary tests can inform the construct and format, but do not copy their items, answer keys, or proprietary item banks unless reuse rights are clear.
 
 ### Word selection and classification
 
 Use a documented frequency list for the selected target language to create common-to-less-common groups. Group lemmas by their list rank and keep words missing from the list marked **unranked**. Frequency is a practical way to sample a language; it is not a complete definition of difficulty or a guarantee that every learner knows words in that order.
 
-**AI suggestion for initial rank groups:** 1–1,000; 1,001–2,000; 2,001–3,000; 3,001–5,000; and 5,001+. Keep unranked words separate. These cutoffs are a proposed organizing scheme, not an established proficiency scale. The frequency source, exact grouping, and number of questions per group are still open.
+**AI suggestion for initial rank groups:** 1–1,000; 1,001–2,000; 2,001–3,000; 3,001–5,000; and 5,001+. Keep unranked words separate. These cutoffs are a proposed organizing scheme, not an established proficiency scale. The [English pilot ranks](FREQUENCY_DATA.md) and group sizes remain subject to evaluation.
 
 For Choose mode, show performance by frequency group and the number of items answered in each group once a suitable source and item bank exist. Avoid converting a small set of questions into a precise claim such as “you know 4,327 words.” A short sample is too dependent on which words were selected, the person's background, and guessing. The updated Vocabulary Levels Test paper discusses limits in what frequency-group tests can claim and why validation matters.
 
@@ -79,11 +79,11 @@ A dictionary can provide definitions, senses, parts of speech, and examples. It 
 
 Store source and licence information for every imported dataset and question item. Wiktionary entry text is dual-licensed under CC BY-SA 4.0 and the GNU Free Documentation License; its reuse has attribution and share-alike conditions, and entries can include outside material with different terms. Review those obligations before choosing it for bundled data. [Wiktionary copyright policy](https://en.wiktionary.org/wiki/Wiktionary:Copyrights)
 
-**English dictionary decision:** Use Open English Wordnet (OEWN), starting with its 2026 core edition, as the first English dictionary dataset. The creator accepted this choice on 2026-12-27. This does not limit the application to English. Before implementation, inspect the entries and data format, record the version, and confirm the planned redistribution details against the licence. Each language's frequency list remains separate from its dictionary source.
+**English dictionary decision:** Use Open English Wordnet (OEWN), starting with its 2026 core edition, as the first English dictionary dataset. The creator accepted this choice on 2026-12-27. This does not limit the application to English. See the [dataset notes](../DATA/dictionaries/oewn/2026/DATASET.md) for the format and attribution. Each language's frequency list remains separate from its dictionary source.
 
 ### Dictionary research — AI research note
 
-**Status:** OEWN selection accepted; implementation and coverage review not yet done.
+**Status**  OEWN selection accepted. Lookup implemented. Coverage evaluation pending.
 
 The 136,018 figure is not the totality of English. It is the OEWN 2026 core release's count under that project's “Words” measure. OEWN's core edition contains common nouns, verbs, adjectives, and adverbs; the larger “plus” edition adds curated proper names. English also includes other parts of speech, phrases, regional and technical vocabulary, historical terms, inflected forms, and new usage. No one database count settles the total because sources and counting rules differ.
 
@@ -109,7 +109,7 @@ The creator wants a way to learn new vocabulary every day. Treat this as a learn
 
 **AI suggestion:** each daily session can review words that are due, then introduce a user-selected number of new words from a frequency group in the selected target language. Ask the learner to explain each word before showing its reference meaning and examples. Let the learner record whether they got it, partly understood it, missed it, or are not sure. Use that response to schedule another review, without calling one correct response permanent mastery.
 
-The daily word count, review schedule, and source of reference examples are still open. If a language lacks a usable frequency list or dictionary pack, explain that the feature needs those resources rather than silently applying English data.
+The [current daily defaults](../README.md#learn-every-day) remain open for evaluation. If a language lacks a usable frequency list or dictionary pack, explain that the feature needs those resources rather than silently applying English data.
 
 ## Later feature: read a PDF or text document
 

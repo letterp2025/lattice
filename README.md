@@ -1,0 +1,93 @@
+# Vocabulary Machine
+
+Practise a word in context, explain its meaning in your own words, or choose a meaning and review your result. The CLI works locally. English is the first included language. The 40 pilot questions cover eight words in each of five book frequency bands. They have had an AI editorial pass only. Learner evaluation is pending.
+
+## Start on Windows
+
+From the repository root in PowerShell, use Python 3.11 or newer. Run the first two commands once.
+
+```powershell
+python -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -e .
+.\.venv\Scripts\vocab.exe test
+```
+
+On macOS or Linux, create the environment with `python3 -m venv .venv`, then run `.venv/bin/python -m pip install -e .` and `.venv/bin/vocab test`. The examples below use `vocab` for the installed executable. Activate the environment or use its full path.
+
+On first use, choose **Create** and enter an empty folder or press Enter for the suggested folder under your home directory. Choose **Open** to locate an existing profile folder or its `profile.json`. The same choices appear if the saved profile goes missing.
+
+## Take a test
+
+```text
+vocab test
+vocab test --mode explain --count 5 --response-language es
+vocab test --mode choose --band 3 --count 4
+vocab test --plain
+vocab bands
+vocab lookup bridge
+```
+
+Without a mode, the terminal asks which way you want to answer. The default sample is ten different items drawn in rounds across available bands. Selecting one band limits the sample to that band. An explicit count must fit the available pool.
+
+- **Explain** lets you write an answer for each word. After the last answer, compare each explanation with the reference and rate it. The response language defaults to the pack language. A different tag records which language you used. The CLI does no translation or grading.
+- **Choose** gives three meanings and a **Not sure** option. Results include correct, incorrect and uncertain counts by band, followed by the answers and reference meanings.
+- **Hints** count as assistance even after you hide them. There is no point penalty. The JSON summary includes separate counts with and without help.
+
+| Action | Mouse | Keyboard |
+|---|---|---|
+| Select or change an answer or rating | Click a row | Press its number |
+| Deselect | Click the selected row again or Clear | Repeat the number or press F3 |
+| Write an explanation | Click the input and type | Type directly |
+| Show or hide a hint | Click Hint | F2 |
+| Clear a draft | Click Clear | F3 |
+| Confirm | Click Submit | Enter |
+| Leave without completing | | Ctrl+C |
+
+Mouse handling depends on the terminal. Use `--plain` for simple prompts. Enter a number or an explanation and press Enter to submit. Type `/hint` to print a hint. Small terminals automatically use plain prompts.
+
+## Learn every day
+
+```text
+vocab learn today
+vocab learn today --band 4 --count 5
+vocab learn today --dictionary
+```
+
+Today's session starts with due reviews across bands, then draws new words up to the day's target. Each explanation gets immediate feedback and a self-rating. The default target is three new words per local calendar day. Repeating a session on the same day counts words already introduced toward that target. A band filter applies to new words.
+
+**Got it** schedules a review in 3, 7, 14 and then 30 days on successive occasions. **Partly**, **Missed** or **Not sure** schedules tomorrow and resets the streak. Completed tests never change the schedule.
+
+Use `--dictionary` to expand the daily pool beyond the pilot items. This reads the local OEWN archive and can take a few seconds. It uses ranked headwords with a dictionary example containing the word. Dictionary examples and meanings are unedited and may include specialist or adult vocabulary. These cards return for scheduled reviews even without the flag. They stay out of assessment sampling.
+
+## Manage a profile
+
+```text
+vocab profile show
+vocab profile create "~/MyVocabulary"
+vocab profile open "~/MyVocabulary/profile.json"
+vocab --profile "~/MyVocabulary" results list
+vocab results show RUN_ID
+vocab results export RUN_ID ./saved-run.json
+vocab results remove RUN_ID --yes
+```
+
+Use the 32-character ID printed after a run or returned by `results list`. Export requires a new destination. Removal permanently deletes the selected record and rebuilds affected learning progress from the remaining records. To back up or move your data, close the CLI and copy the entire profile folder. Restore by opening the copy. An individual export is for reading or sharing.
+
+The [registry locations](DOCS/TASKS/TASK-ORDER_VOCABULARY_LIBRARY_AND_CLI_SELF_TEST.md#user-profile-and-run-records) hold paths only. The profile contains the following files.
+
+- `profile.json` stores the profile ID, settings (`test_count` and `daily_new`), and run index. Use positive integers for the two settings.
+- `results/<id>.json` stores a snapshot of the questions, answers, data versions, hints, feedback and results.
+- `learning/<language>.json` stores daily review dates and progress.
+- `sessions/<id>.json` holds private, unfinished automation sessions, including scoring information. Only send the public questions to the respondent.
+
+An interrupted interactive session discards unsubmitted work. During a save or deletion, a temporary `.pending.json` file allows the next profile command to finish the change. Keep profile folders and exported answers outside public repositories.
+
+## More information
+
+- [JSON sessions and additional language packs](DOCS/CLI_PROTOCOL.md)
+- [Assessment plan and limitations](DOCS/VOCABULARY_LEVEL_TEST_PLAN.md)
+- [Task order and proposed defaults](DOCS/TASKS/TASK-ORDER_VOCABULARY_LIBRARY_AND_CLI_SELF_TEST.md)
+- [Open English Wordnet 2026 and Princeton WordNet attribution](DATA/dictionaries/oewn/2026/DATASET.md) and [licence notice](DATA/dictionaries/oewn/2026/WNDB_License.txt)
+- [Google Books frequency data and transformations](DOCS/FREQUENCY_DATA.md)
+
+The result describes the sampled meanings in the selected mode. It cannot establish overall language proficiency, a CEFR level or a total vocabulary size.

@@ -1,6 +1,6 @@
 # Task Order: Vocabulary Library and CLI Self-Test Plan
 
-**Status:** Planning. The OEWN archive is downloaded. The profile-first storage direction and multilingual project scope are creator decisions. CLI commands, frequency data, response modes, and scoring details remain proposed or open. No software has been implemented.
+**Status**  Local CLI prototype implemented. Runtime checks and learner evaluation are pending. The creator approved the profile, multilingual scope and external JSON direction. Exact defaults are AI suggestions. See the [usage guide](../../README.md) and [JSON protocol](../CLI_PROTOCOL.md).
 
 ## Creator request
 
@@ -26,9 +26,9 @@ The creator also gave this direction:
 
 ## Goal
 
-Keep an attributable dictionary dataset, plan a language-neutral CLI, and plan how people or external AI agents can use it to learn and check word meanings. Keep every person's settings, learning progress, and run records together under that person's profile.
+Keep an attributable dictionary dataset, build a language-neutral CLI, and document how people or external AI agents can use it to learn and check word meanings. Keep every person's settings, learning progress, and run records together under that person's profile.
 
-This task order plans a local self-check and learning tool. It does not plan a high-stakes or proctored exam.
+This task order covers a local self-check and learning tool. It does not plan a high-stakes or proctored exam.
 
 ## Decisions and current evidence
 
@@ -40,7 +40,7 @@ This task order plans a local self-check and learning tool. It does not plan a h
 - **Integrity record:** the downloaded archive opens as a ZIP; its byte size and SHA-256 are in the dataset record.
 - **Project scope:** the application should support any language. OEWN is the first accepted English dictionary data source; other languages need their own compatible sources and language-specific handling where required.
 - **Profile storage direction:** a global app-data registry points to the selected user profile. The profile owns that user's settings, progress, and run records.
-- **Not decided:** frequency datasets and their reuse terms. OEWN does not assign the proposed frequency bands.
+- The [English frequency pilot](../FREQUENCY_DATA.md) uses Google Books ranks via Peter Norvig. Future language packs require their own sources.
 
 ## Plain explanation of the AI interface
 
@@ -50,13 +50,13 @@ A person can run the CLI and answer its prompts. An external AI agent can instea
 
 ```text
 vocab test                         # person answers in terminal
-vocab test start --interface json --respondent ai  # CLI writes a question session for an agent
+vocab test start --interface json --respondent ai --output session.json  # CLI writes a question session for an agent
 vocab test submit --session session.json --answers answers.json
 ```
 
 An explanation answer would contain a question ID and the respondent's explanation text. A choice answer would contain a question ID and a choice ID. In both cases, the CLI—not the agent—validates the response format and writes the run record to the selected profile. The record labels whether the respondent was human or AI. The JSON question session does not include the scoring key.
 
-The creator agreed to include this machine-readable AI/automation path. Exact command names and protocol details remain open.
+The creator agreed to include this machine-readable AI/automation path. The [prototype protocol](../CLI_PROTOCOL.md) documents the current commands.
 
 ## Human terminal screen and mouse input
 
@@ -66,10 +66,10 @@ The creator wants the human CLI to support clicking an answer, changing or clear
 
 - Clicking an answer selects it. Clicking another answer changes the selection; a clear-selection control removes it.
 - Every mouse action also has a keyboard control, so mouse input is never required.
-- A **Hint** control shows or hides a hint. Record whether a hint was used for that question. Do not treat a hint-assisted response as unassisted; whether hint use changes the numeric score is still open.
+- A **Hint** control shows or hides a hint. Record whether a hint was used for that question. Do not treat a hint-assisted response as unassisted; the prototype separates assisted counts without a penalty.
 - In Explain mode, clicking the response area focuses the text input. The respondent can type, toggle a hint, and submit with a button or keyboard.
 
-Mouse input is possible in terminal user interfaces, but terminal emulators differ in what they support and may reserve mouse actions for selecting or copying terminal text. Keep keyboard operation available and provide a plain prompt mode. The current Textual input guide documents mouse click events; this is a feasibility reference only, not a decision to use Textual or Python. [Textual mouse input guide](https://textual.textualize.io/guide/input/)
+The prototype uses Python and [prompt_toolkit](https://python-prompt-toolkit.readthedocs.io/en/stable/pages/full_screen_apps.html). Terminal mouse support varies. Use keyboard shortcuts or plain prompts where needed.
 
 ## User profile and run records
 
@@ -89,7 +89,7 @@ User-chosen profile folder/
     <run-id>.json                   # one record for each completed run
   learning/
     <language-id>.json              # daily-learning status and review progress
-  custom-vocabulary/                # optional words the user adds
+  sessions/                         # pending JSON tests and private scoring data
 ```
 
 **AI suggestion for registry location:** use each operating system's standard configuration/app-data area for the small registry, then keep the profile itself wherever the user chooses.
@@ -100,7 +100,7 @@ User-chosen profile folder/
 | macOS | `~/Library/Application Support/VocabularyMachine/profile-registry.json` |
 | Linux | `${XDG_CONFIG_HOME:-~/.config}/vocabulary-machine/profile-registry.json` |
 
-These are proposed defaults, not a fixed implementation decision. The profile's location is selected by the user and stored in the registry.
+The prototype uses these proposed defaults. The profile's location is selected by the user and stored in the registry.
 
 The user-specific data lives in the profile folder. The registry only locates profile folders; it should not become a second copy of the user's test answers. Shared dictionaries and question packs can remain application data, referenced by version from each run record.
 
@@ -128,7 +128,7 @@ After writing the run file, update `profile.json` to index the record and refres
 
 Keep profile data local by default. Provide commands to show the current profile path, export a run, and remove a run. Do not require the user's name, an online account, or uploading answers. The user can back up or move the profile folder as a unit.
 
-The profile manifest schema, backup behavior, and delete/restore commands still need a design decision.
+See the [profile guide](../../README.md#manage-a-profile) for the current manifest, backup, removal and recovery rules.
 
 ## Language-neutral application design
 
@@ -167,7 +167,7 @@ The creator requires the respondent to be able to explain a word, not only selec
 1. **Explain:** show the headword and context if needed; let the respondent explain the meaning in their own words. After the response, show the reference meaning and let the respondent rate it as **got it**, **partly**, **missed**, or **not sure**. Save the explanation and self-rating. Do not automatically claim the paraphrase is correct unless a separate, reviewed grading method is adopted.
 2. **Choose:** show answer choices and **Not sure**. Score selected options automatically. Keep this result distinct from explanation-mode self-ratings.
 
-The response language may be the target language or a language the learner selects. Store the response language because explaining a meaning in one's strongest language and explaining it in the target language are different tasks. Whether both response languages are supported in the first version remains open.
+The response language may be the target language or a language the learner selects. Store the response language because explaining a meaning in one's strongest language and explaining it in the target language are different tasks. The prototype accepts a response language tag with typed explanations.
 
 For a test session, use reviewed items, not arbitrary random dictionary entries. Show the result and reference explanations after the session so one answer does not teach the respondent answers to later questions. A later practice mode can show feedback after each word.
 
@@ -177,7 +177,7 @@ The creator wants a way to learn new vocabulary every day. This should be a lear
 
 **AI suggestion:** a daily session can first review words that are due, then introduce a user-selected number of new words from a chosen frequency group. For each new word, ask the learner to explain it before revealing the reference meaning and examples. The learner records whether they got it, partly understood it, or missed it. Use that response to set a later review; do not call a word permanently mastered based on one answer.
 
-The daily word count, review schedule, source of the reference examples, and whether users can add their own words are still open.
+The [daily workflow](../../README.md#learn-every-day) uses a proposed target of three new words and a schedule based on self-ratings. Custom vocabulary entry remains open.
 
 ## Assessment claims and result wording
 
@@ -200,20 +200,24 @@ Label every record with target language, mode, respondent kind, and data/item ve
 - [x] Record the creator's profile-first storage direction and the requirement to create one JSON record per completed run.
 - [x] Record the creator's agreement to include a JSON path for external AI/automation respondents.
 
-### Pending planning and implementation
+### Implemented pilot choices
 
-- [ ] Choose and document licensed frequency data for each supported language and accept or change the proposed rank groups.
-- [ ] Decide whether explanation mode is primary or optional, what language it accepts, and how the self-rating/result wording works.
-- [ ] Decide the first assessment length, sampling rules, and whether test feedback appears only after completion.
-- [ ] Finalize profile registry paths, profile manifest, first-run/recovery flow, result-index update, export, backup, and deletion behavior.
-- [ ] Define the JSON session/answer protocol and exact CLI commands, including interrupted-run behavior.
-- [ ] Set the daily new-word count and review scheduling rules.
-- [ ] Choose a TUI framework/language and specify mouse, keyboard, clear-answer, and hint behavior.
-- [ ] Decide whether hint use changes a score or is shown as a separate assisted-response count.
-- [ ] Inspect representative OEWN JSON records and define the data adapter without assuming each entry has learner-friendly examples.
-- [ ] Define reviewed item and language-pack schemas; keep question content separate from raw dictionary data.
-- [ ] Implement the agreed profile, CLI, and language-pack behavior in later task orders.
-- [ ] Evaluate item quality and result wording before making stronger claims about consistency or learner level.
+The following implementation details are AI suggestions pending evaluation. They can change independently of the accepted direction.
+
+- [x] Add book frequency ranks and five groups, with a separate unranked category.
+- [x] Offer both modes on the terminal. Keep Choose scores and Explain self-ratings separate. Collect all test responses before feedback.
+- [x] Sample ten items by default across available groups. Keep daily reviews separate.
+- [x] Implement the registry, profile recovery, result index, export and removal. Document backups and interrupted sessions.
+- [x] Implement external JSON sessions with private scoring keys and a second step for self-ratings.
+- [x] Add keyboard, mouse, plain prompts and assisted counts.
+- [x] Inspect OEWN entries and synsets. Include dictionary lookup and optional expanded daily practice.
+- [x] Add a reusable pack schema and 40 original English pilot items with OEWN sense IDs.
+
+### Pending evaluation
+
+- [ ] Exercise the human and automation workflows on supported platforms, including mouse input and recovery.
+- [ ] Review question quality with learners, evaluate the proposed bands and review intervals, and decide on long-term defaults.
+- [ ] Decide how to license original project code and question text before public redistribution. Keep upstream notices with their datasets.
 
 ## Completion criteria for the planned CLI
 
@@ -229,7 +233,6 @@ Label every record with target language, mode, respondent kind, and data/item ve
 
 ## Scope limits
 
-- This order does not implement the CLI or choose its programming language.
 - It does not treat OEWN as a multilingual dictionary or frequency source.
 - It does not include an automatic AI grader for free-form explanations in the current plan.
 - It does not add PDF/text document analysis; that remains a later feature in the vocabulary test plan.

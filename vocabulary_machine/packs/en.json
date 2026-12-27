@@ -1,0 +1,529 @@
+{
+  "language": "en",
+  "version": "en-pilot-1",
+  "dictionary": "OEWN 2026 core",
+  "frequency": "Google Books via Norvig 61753219",
+  "source": "Vocabulary Machine original pilot items, AI editorial review only. OEWN sense identifiers.",
+  "items": [
+    {
+      "id": "water",
+      "word": "water",
+      "pos": "noun",
+      "sense": "14869913-n",
+      "context": "She filled the kettle with water.",
+      "hint": "Think about what comes from a tap.",
+      "meaning": "the clear liquid we drink",
+      "distractors": [
+        "a warm gas rising from a pot",
+        "a fine powder used for baking"
+      ]
+    },
+    {
+      "id": "city",
+      "word": "city",
+      "pos": "noun",
+      "sense": "08542298-n",
+      "context": "They spent the weekend exploring the city.",
+      "hint": "Think about streets and neighbourhoods.",
+      "meaning": "a large urban area where many people live",
+      "distractors": [
+        "a region governed by several countries",
+        "a single building where officials work"
+      ]
+    },
+    {
+      "id": "night",
+      "word": "night",
+      "pos": "noun",
+      "sense": "15192074-n",
+      "context": "The owl hunts at night.",
+      "hint": "Think about the position of the sun.",
+      "meaning": "the dark hours between sunset and sunrise",
+      "distractors": [
+        "the first light of the morning",
+        "the middle of the day"
+      ]
+    },
+    {
+      "id": "price",
+      "word": "price",
+      "pos": "noun",
+      "sense": "13324337-n",
+      "context": "I asked about the price of the bicycle.",
+      "hint": "Think about the number on a shop tag.",
+      "meaning": "the amount a buyer must pay",
+      "distractors": [
+        "the amount a seller earns after costs",
+        "the amount taken off the original cost"
+      ]
+    },
+    {
+      "id": "river",
+      "word": "river",
+      "pos": "noun",
+      "sense": "09434308-n",
+      "context": "We followed the river through the valley.",
+      "hint": "Its water travels downstream.",
+      "meaning": "a large natural stream of water",
+      "distractors": [
+        "a deep still pool of water",
+        "a channel dug to carry boats"
+      ]
+    },
+    {
+      "id": "road",
+      "word": "road",
+      "pos": "noun",
+      "sense": "04103160-n",
+      "context": "We drove along the road to the coast.",
+      "hint": "Look for lanes and traffic signs.",
+      "meaning": "a route built for vehicles to travel along",
+      "distractors": [
+        "a place where vehicles are parked",
+        "a line of vehicles waiting to move"
+      ]
+    },
+    {
+      "id": "voice",
+      "word": "voice",
+      "pos": "noun",
+      "sense": "07125323-n",
+      "context": "I heard a familiar voice behind me.",
+      "hint": "Think about what you hear when someone speaks.",
+      "meaning": "the sound a person makes when speaking",
+      "distractors": [
+        "the words a person chooses to say",
+        "the language a person grew up speaking"
+      ]
+    },
+    {
+      "id": "purpose",
+      "word": "purpose",
+      "pos": "noun",
+      "sense": "05156572-n",
+      "context": "What is the purpose of this tool?",
+      "hint": "Think about the job it does.",
+      "meaning": "the use something is meant for",
+      "distractors": [
+        "the material something is made from",
+        "the way something was built"
+      ]
+    },
+    {
+      "id": "island",
+      "word": "island",
+      "pos": "noun",
+      "sense": "09339360-n",
+      "context": "We spent a week on the island.",
+      "hint": "You could sail all the way around it.",
+      "meaning": "a piece of land surrounded by water",
+      "distractors": [
+        "a stretch of land connecting two coasts",
+        "a sheltered stretch of water beside a coast"
+      ]
+    },
+    {
+      "id": "forest",
+      "word": "forest",
+      "pos": "noun",
+      "sense": "09306921-n",
+      "context": "We hiked through the forest.",
+      "hint": "Think about what grows overhead.",
+      "meaning": "a large area covered with trees",
+      "distractors": [
+        "an open area covered with grass",
+        "a field planted with grain"
+      ]
+    },
+    {
+      "id": "narrow",
+      "word": "narrow",
+      "pos": "adjective",
+      "sense": "02572618-a",
+      "context": "They walked down a narrow lane.",
+      "hint": "Consider the distance from side to side.",
+      "meaning": "having little width",
+      "distractors": [
+        "having little length",
+        "having a steep slope"
+      ]
+    },
+    {
+      "id": "avoid",
+      "word": "avoid",
+      "pos": "verb",
+      "sense": "00813037-v",
+      "context": "I took a different route to avoid the crowds.",
+      "hint": "Think about keeping your distance.",
+      "meaning": "to stay away from something",
+      "distractors": [
+        "to make your way through something",
+        "to wait for something to leave"
+      ]
+    },
+    {
+      "id": "ancient",
+      "word": "ancient",
+      "pos": "adjective",
+      "sense": "01732846-s",
+      "context": "The museum displays ancient coins.",
+      "hint": "Think about the period they came from.",
+      "meaning": "belonging to the distant past",
+      "distractors": [
+        "belonging to a foreign country",
+        "belonging to a royal family"
+      ]
+    },
+    {
+      "id": "prevent",
+      "word": "prevent",
+      "pos": "verb",
+      "sense": "02458316-v",
+      "context": "The team tried to prevent another accident.",
+      "hint": "Think about acting before an event.",
+      "meaning": "to stop something from happening",
+      "distractors": [
+        "to explain why something happened",
+        "to reduce the damage after something happens"
+      ]
+    },
+    {
+      "id": "brief",
+      "word": "brief",
+      "pos": "adjective",
+      "sense": "01445717-s",
+      "context": "They took a brief break.",
+      "hint": "Think about a clock.",
+      "meaning": "lasting only a short time",
+      "distractors": [
+        "happening without warning",
+        "occurring at regular intervals"
+      ]
+    },
+    {
+      "id": "mountain",
+      "word": "mountain",
+      "pos": "noun",
+      "sense": "09382700-n",
+      "context": "We could see a mountain from our campsite.",
+      "hint": "Think about a summit.",
+      "meaning": "a very high natural rise in the land",
+      "distractors": [
+        "a deep gap between two cliffs",
+        "a wide stretch of flat land"
+      ]
+    },
+    {
+      "id": "bridge",
+      "word": "bridge",
+      "pos": "noun",
+      "sense": "02901994-n",
+      "context": "They walked across the bridge at dawn.",
+      "hint": "Think about the river below.",
+      "meaning": "a structure that carries a route over a gap",
+      "distractors": [
+        "a passage dug through rock",
+        "a barrier that holds back water"
+      ]
+    },
+    {
+      "id": "weather",
+      "word": "weather",
+      "pos": "noun",
+      "sense": "11545095-n",
+      "context": "We checked the weather before the picnic.",
+      "hint": "Consider wind and rainfall.",
+      "meaning": "the outdoor conditions at a given time",
+      "distractors": [
+        "the usual seasonal pattern over decades",
+        "the amount of daylight in a year"
+      ]
+    },
+    {
+      "id": "journey",
+      "word": "journey",
+      "pos": "noun",
+      "sense": "00307252-n",
+      "context": "Our journey lasted three days.",
+      "hint": "Think about leaving and arriving.",
+      "meaning": "a trip from one place to another",
+      "distractors": [
+        "a stop along a travel route",
+        "a plan for where to stay"
+      ]
+    },
+    {
+      "id": "empty",
+      "word": "empty",
+      "pos": "adjective",
+      "sense": "01090234-a",
+      "context": "He handed me an empty box.",
+      "hint": "Think about the contents.",
+      "meaning": "containing nothing",
+      "distractors": [
+        "missing a lid",
+        "having very little weight"
+      ]
+    },
+    {
+      "id": "frequent",
+      "word": "frequent",
+      "pos": "adjective",
+      "sense": "01070231-a",
+      "context": "She made frequent visits to the library.",
+      "hint": "Look at the gaps between visits.",
+      "meaning": "happening often",
+      "distractors": [
+        "lasting a long time",
+        "happening by chance"
+      ]
+    },
+    {
+      "id": "protect",
+      "word": "protect",
+      "pos": "verb",
+      "sense": "01130619-v",
+      "context": "These covers protect the chairs.",
+      "hint": "Think about scratches and spills.",
+      "meaning": "to keep something safe from harm",
+      "distractors": [
+        "to make something easier to carry",
+        "to change how something looks"
+      ]
+    },
+    {
+      "id": "improve",
+      "word": "improve",
+      "pos": "verb",
+      "sense": "00206293-v",
+      "context": "We want to improve the design.",
+      "hint": "Think about quality.",
+      "meaning": "to make something better",
+      "distractors": [
+        "to make something larger",
+        "to make something familiar"
+      ]
+    },
+    {
+      "id": "delay",
+      "word": "delay",
+      "pos": "verb",
+      "sense": "00460731-v",
+      "context": "Fog can delay a flight.",
+      "hint": "Think about the departure time.",
+      "meaning": "to make something happen later",
+      "distractors": [
+        "to bring something to an early end",
+        "to change where something is going"
+      ]
+    },
+    {
+      "id": "shadow",
+      "word": "shadow",
+      "pos": "noun",
+      "sense": "14008429-n",
+      "context": "The tree cast a shadow across the path.",
+      "hint": "Think about blocking sunlight.",
+      "meaning": "a dark shape made when light is blocked",
+      "distractors": [
+        "a bright image reflected by glass",
+        "a mark left by a falling object"
+      ]
+    },
+    {
+      "id": "mirror",
+      "word": "mirror",
+      "pos": "noun",
+      "sense": "03778568-n",
+      "context": "She checked her collar in the mirror.",
+      "hint": "Think about reflected light.",
+      "meaning": "a surface that shows an image of what faces it",
+      "distractors": [
+        "a lens that makes distant objects look bigger",
+        "a screen that displays a recorded image"
+      ]
+    },
+    {
+      "id": "generous",
+      "word": "generous",
+      "pos": "adjective",
+      "sense": "01114727-a",
+      "context": "Our neighbour is generous with her time.",
+      "hint": "Think about a willingness to share.",
+      "meaning": "ready to give a lot to others",
+      "distractors": [
+        "careful to divide things equally",
+        "eager to receive praise from others"
+      ]
+    },
+    {
+      "id": "repair",
+      "word": "repair",
+      "pos": "verb",
+      "sense": "00261534-v",
+      "context": "We need to repair the gate.",
+      "hint": "Think about a broken hinge.",
+      "meaning": "to fix something damaged",
+      "distractors": [
+        "to move something to a new place",
+        "to take something apart for storage"
+      ]
+    },
+    {
+      "id": "precise",
+      "word": "precise",
+      "pos": "adjective",
+      "sense": "01843460-a",
+      "context": "The nurse recorded a precise measurement.",
+      "hint": "Think about the last decimal place.",
+      "meaning": "exact and accurate",
+      "distractors": [
+        "close enough for an estimate",
+        "easy to understand at a glance"
+      ]
+    },
+    {
+      "id": "calm",
+      "word": "calm",
+      "pos": "adjective",
+      "sense": "00531862-s",
+      "context": "The pilot stayed calm during the emergency.",
+      "hint": "Think about how someone handles stress.",
+      "meaning": "free from panic or agitation",
+      "distractors": [
+        "unable to pay attention",
+        "unaware of nearby danger"
+      ]
+    },
+    {
+      "id": "eager",
+      "word": "eager",
+      "pos": "adjective",
+      "sense": "00814485-a",
+      "context": "They were eager to start the project.",
+      "hint": "Think about looking forward to something.",
+      "meaning": "keen to do something",
+      "distractors": [
+        "ready to do something out of duty",
+        "unsure how to begin something"
+      ]
+    },
+    {
+      "id": "discover",
+      "word": "discover",
+      "pos": "verb",
+      "sense": "01641524-v",
+      "context": "The expedition hopes to discover a new species.",
+      "hint": "Think about a first observation.",
+      "meaning": "to find something previously unknown",
+      "distractors": [
+        "to name something after a person",
+        "to bring something back to its original home"
+      ]
+    },
+    {
+      "id": "fragile",
+      "word": "fragile",
+      "pos": "adjective",
+      "sense": "00712660-s",
+      "context": "The label says the vase is fragile.",
+      "hint": "Think about how to pack it.",
+      "meaning": "easily broken or damaged",
+      "distractors": [
+        "difficult to lift or move",
+        "expensive to buy or replace"
+      ]
+    },
+    {
+      "id": "postpone",
+      "word": "postpone",
+      "pos": "verb",
+      "sense": "02648898-v",
+      "context": "We had to postpone the meeting.",
+      "hint": "Think about changing a date on a calendar.",
+      "meaning": "to move an event to a later time",
+      "distractors": [
+        "to end an event before it finishes",
+        "to arrange an event at short notice"
+      ]
+    },
+    {
+      "id": "borrow",
+      "word": "borrow",
+      "pos": "verb",
+      "sense": "02329022-v",
+      "context": "May I borrow your pen?",
+      "hint": "Think about who gets it back.",
+      "meaning": "to take something for a time and return it",
+      "distractors": [
+        "to give something away permanently",
+        "to exchange one item for another"
+      ]
+    },
+    {
+      "id": "scarce",
+      "word": "scarce",
+      "pos": "adjective",
+      "sense": "00016794-a",
+      "context": "Fresh vegetables were scarce that winter.",
+      "hint": "Think about supply and demand.",
+      "meaning": "available in smaller amounts than needed",
+      "distractors": [
+        "available only at a lower price",
+        "available in many different varieties"
+      ]
+    },
+    {
+      "id": "whisper",
+      "word": "whisper",
+      "pos": "verb",
+      "sense": "00917783-v",
+      "context": "He had to whisper during the performance.",
+      "hint": "Think about the volume of his voice.",
+      "meaning": "to speak very softly",
+      "distractors": [
+        "to speak in short bursts",
+        "to speak without pausing"
+      ]
+    },
+    {
+      "id": "vanish",
+      "word": "vanish",
+      "pos": "verb",
+      "sense": "02160976-v",
+      "context": "We watched the boat vanish into the fog.",
+      "hint": "Think about what you could still see.",
+      "meaning": "to disappear from sight",
+      "distractors": [
+        "to drift off course",
+        "to come to a sudden stop"
+      ]
+    },
+    {
+      "id": "reluctant",
+      "word": "reluctant",
+      "pos": "adjective",
+      "sense": "00815538-s",
+      "context": "She was reluctant to answer the question.",
+      "hint": "Think about hesitation.",
+      "meaning": "unwilling or hesitant",
+      "distractors": [
+        "unable to understand",
+        "in a hurry to finish"
+      ]
+    },
+    {
+      "id": "thrive",
+      "word": "thrive",
+      "pos": "verb",
+      "sense": "00311168-v",
+      "context": "These plants thrive in damp soil.",
+      "hint": "Think about healthy new leaves.",
+      "meaning": "to grow very well",
+      "distractors": [
+        "to survive without growing",
+        "to spread seeds in the wind"
+      ]
+    }
+  ]
+}
