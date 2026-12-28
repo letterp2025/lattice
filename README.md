@@ -53,7 +53,7 @@ Headings adapt to the word you’re exploring. From *forest*, **What might you h
 
 Opening a word shows its definition and first connection group. The remaining groups appear automatically, one every 0.8 seconds. Any key or click stops the sequence so the tree does not move while you act. On wider terminals, press **N** or click **Show remaining now**; on the compact layout, press **N** or click **N Show rest**. The compact text fallback does not animate; choose **Show remaining groups now** to display all groups immediately. Back restores the previous word and its reveal progress, then resumes the sequence if groups remain.
 
-The upper panel shows the open word and its definition. The controls sit directly below it. Related words appear in a separate panel below the controls. Only the branches scroll as you navigate.
+The upper panel shows the open word and its definition. Navigation shortcuts appear beside the progress count, or above the word panel on small terminals. Test and History sit directly below the word. Related words appear in a separate panel below the controls. Only the branches scroll as you navigate.
 
 The top of the graph shows how many distinct dictionary spellings you have opened and the percentage explored. Word buttons use the spelling-wide profile record: the New color means you have never opened that spelling; the Seen color means you have. This color is shared across the spelling's meanings and does not change when you self-rate one meaning. **D** shows the full opening count, time and recall history for the current meaning.
 

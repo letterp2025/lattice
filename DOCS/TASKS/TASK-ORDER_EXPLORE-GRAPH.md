@@ -16,11 +16,11 @@ The [word tree](../../vocabulary_machine/word_tree.py) indexes OEWN synset membe
 
 This is a short, timed sequence that lets the learner see each relationship group arrive separately. The 0.8-second interval is an initial design choice for learner review.
 
-Keep coverage above the word panel. Place the current spelling, status and definition in the upper panel. Follow it immediately with three control rows for Test and History, navigation, and search and exit shortcuts. The lower panel contains only the branches. As groups appear, scroll the lower panel independently so the word and controls stay in place.
+Keep coverage above the word panel. Place the current spelling, status and definition in the upper panel. Place navigation shortcuts beside the title and progress on terminals at least 80 columns wide and 17 rows tall. Stack them above the word on smaller terminals. Reserve the space between panels for Test and History. The lower panel contains only the branches. As groups appear, scroll the lower panel independently so the word and controls stay in place.
 
 ### Explore progress and recall checks
 
-Leave a blank line above the open word and on both sides of the definition. At 19 rows or taller, show the open word in three rows of block lettering with its original spelling alongside. Use bold text for longer words that do not fit, unsupported characters and shorter terminals. The timer and rating never determine the size of the lettering. Test mode reserves the same space so switching modes keeps the branches in place. At 16 rows the title shares a row with coverage, and branch navigation shares the heading line to keep the word buttons visible.
+Leave a blank line above the open word and on both sides of the definition. At 19 rows or taller, show the open word in three rows of block lettering with its original spelling alongside. Use bold text for longer words that do not fit, unsupported characters and shorter terminals. The timer and rating never determine the size of the lettering. Test mode reserves the same definition space and adds one answer row above the branches. At 16 rows the title shares a row with coverage, and branch navigation shares the heading line to keep the word buttons visible.
 
 The bold, unfilled **[ T Start test ]** button sits immediately to the left of **H History**. The entire button is clickable. It stays in place when there is no history and changes to **[ T Exit test ]** in Test mode. The header identifies the active mode.
 

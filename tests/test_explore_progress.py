@@ -24,11 +24,14 @@ class ExploreProgressStatusTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as folder, closing(Store(Path(folder))) as store:
             store.show(tree.pos)
             for columns, height in ((60, 16), (104, 34), (100, 44)):
-                for tree.testing, size in ((False, 3), (True, 4)):
+                for tree.testing, size in ((False, 1), (True, 2)):
                     top = explore.graph_rows("header", tree, store, columns, height, size)
                     controls = explore.control_rows(tree, min(columns - 2, 76))
                     body = explore.graph_rows("body", tree, store, columns, height, size)
                     self.assertEqual(len(controls), size)
+                    border = next(i for i, row in enumerate(top) if row[0][1].startswith("╭"))
+                    self.assertIn("enter", [a for row in top[:border] for _, _, a in row])
+                    self.assertNotIn("enter", [a for row in controls + body for _, _, a in row])
                     self.assertTrue(all(controls))
                     self.assertEqual(len(top + controls + body), height)
                     self.assertTrue(top[-1][0][1].startswith("╰"))
@@ -48,7 +51,8 @@ class ExploreProgressStatusTests(unittest.TestCase):
                 self.assertEqual(rows[0][0], button)
                 self.assertEqual(rows[0][-1][2], "history")
                 self.assertLessEqual(sum(explore.get_cwidth(text) for _, text, _ in rows[0]), width)
-                self.assertNotIn("test", [action for _, _, action in rows[-1]])
+                self.assertNotIn("test", [action for row in explore.navigation_rows(tree)
+                                          for _, _, action in row])
             tree.testing = True
             tree.pos = Position("forest", "a")
             exit_button = explore.control_rows(tree, width)[0][0]
@@ -125,7 +129,8 @@ class ExploreProgressStatusTests(unittest.TestCase):
             store.show(tree.pos)
             for width in (58, 76):
                 def render():
-                    rows = explore.header_rows(tree, width, store) + explore.control_rows(tree, width)
+                    rows = (explore.header_rows(tree, width, store) + explore.control_rows(tree, width)
+                            + explore.navigation_rows(tree))
                     self.assertEqual([action for _, _, action in rows[-2]],
                                      ["up", "down", "left", "right", "enter"])
                     self.assertNotIn("all", [action for _, _, action in rows[-1]])

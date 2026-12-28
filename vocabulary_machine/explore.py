@@ -41,7 +41,7 @@ STATUS_STYLES = {
 }
 STATUS_LABELS = {"new": "New", "explored": "Seen", **RATINGS}
 HEADER_ROWS = 9
-BROWSE_ROWS = 3
+NAVIGATION_ROWS = 2
 CONTROL_ROWS = 4
 COMPARISON_ROWS = 8
 
@@ -132,7 +132,7 @@ def word_rows(word, info, status, style, width):
             [(MUTED, info, "m")], [(MUTED, clip(status, width), None)]]
 
 
-def header_rows(tree, width, progress, height=HEADER_ROWS):
+def header_rows(tree, width, progress, height=HEADER_ROWS, *, shortcuts=False):
     pos = tree.pos
     title = "LATTICE  /  Explore Graph" + ("  /  Test" if tree.testing else "")
     crumbs = "  \u203a  ".join(p.word for p in tree.trail[-3:])
@@ -142,7 +142,15 @@ def header_rows(tree, width, progress, height=HEADER_ROWS):
     status = format_status(progress, pos.word, state, entry)
     word_style = STATUS_STYLES["explored" if entry else "new"]
     coverage = f"{explored:,} / {len(tree.senses):,}  ·  {percentage:.4f}%"
-    if height == 6:
+    if shortcuts:
+        nav = navigation_rows(tree)
+        split = width - max(sum(get_cwidth(text) for _, text, _ in row) for row in nav)
+        path = clip(title + ("   " + crumbs if crumbs else ""), split - 2)
+        count = f"{explored:,}/{len(tree.senses):,} · {percentage:.4f}%"
+        label = "Words explored " if len(count) + 15 <= split - 2 else "Explored "
+        rows = [[(LABEL, path, None), ("", " " * (split - get_cwidth(path)), None), *nav[0]],
+                [(MUTED, (label + count).ljust(split), None), *nav[1]]]
+    elif height == 6:
         title = "LATTICE  /  Test" if tree.testing else title
         rows = [[(LABEL, title, None), (MUTED, "  " + coverage.replace("  ·  ", " · "), None)]]
     else:
@@ -241,40 +249,57 @@ def word_panel_height(height):
     return header_height(height) + (2 if height >= 36 else 0)
 
 
-def graph_rows(region, tree, progress, columns, height, controls_height):
+def stacked_navigation(columns, height):
+    return columns < 80 or height == 16
+
+
+def graph_rows(region, tree, progress, columns, height, controls_height, browsing=True):
     """Keep the title and progress outside the word and branch panels."""
     width = min(columns - 4, 76)
     if region == "header":
         top = header_height(height)
         padding = 0 if columns < 62 else 1
         width = min(columns - 2 - padding * 2, 76)
-        rows = header_rows(tree, width, progress, top)
+        rows = header_rows(tree, width, progress, top,
+                           shortcuts=browsing and not stacked_navigation(columns, height))
         start = 1 if top == 6 else 2
         title = [[("", " " * (1 + padding), None), *row] for row in rows[:start]]
+        if browsing and stacked_navigation(columns, height):
+            title.extend([("", " " * (1 + padding), None), *row] for row in navigation_rows(tree))
         word = rows[start + 1:-1]
         if height >= 36:
             word = [[], *word, []]
         return title + panel(word, width, len(word) + 2, padding)
 
     available = height - word_panel_height(height) - controls_height
+    if browsing and stacked_navigation(columns, height):
+        available -= NAVIGATION_ROWS
     inside = available - 2 if available >= 4 else available
     branches = body_rows(tree, width, inside, progress)
-    return panel(branches, width, available)
+    result = panel(branches, width, available)
+    if browsing and tree.has_more and available >= 4:
+        label = "N Show rest" if columns < 72 else "N  Show remaining now"
+        caption = f" {label}  ·  {len(tree.branches) - tree.visible_count} left "
+        result[0] = [(PANEL, "╭──", None), (LABEL, caption, "reveal"),
+                     (PANEL, "─" * (width - get_cwidth(caption)) + "╮", None)]
+    return result
 
 
-def control_rows(tree, width, record=None):
-    """Pin the mode switch, history and navigation above the branches."""
+def navigation_rows(tree):
+    """Keep graph shortcuts in the top area, away from the answer field."""
     row_one = [(MUTED, "\u2191", "up"), (MUTED, "\u2193 Branch   ", "down"),
                (MUTED, "\u2190", "left"), (MUTED, "\u2192 Word   ", "right"),
                (LABEL, "Enter Open", "enter")]
-    surprise = "R Random" if width < 70 else "R Surprise me"
-    gap = (MUTED, "  " if width < 70 else "   ", None)
-    row_two = [(LABEL, "/ Search", "/"), gap, (LABEL, surprise, "r"), gap,
+    gap = (MUTED, "  ", None)
+    row_two = [(LABEL, "/ Search", "/"), gap, (LABEL, "R Random", "r"), gap,
                (LABEL, "Esc Back", "escape"), gap, (LABEL, "Q Close", "q")]
-    if tree.has_more:
-        left = len(tree.branches) - tree.visible_count
-        label = "N Show rest" if width < 70 else "N  Show remaining now"
-        row_one.extend([gap, (LABEL, f"{label}  ·  {left} left", "reveal")])
+    if not tree.visible_count:
+        row_one = [(MUTED, "No links. Try Search or Random.", None)]
+    return [row_one, row_two]
+
+
+def control_rows(tree, width, record=None):
+    """Reserve the area below the word for testing and history."""
     field = []
     toggle = "T Exit test" if tree.testing else "T Start test"
     actions = [("bold " + TEXT, f"[{toggle.center(14)}]", "test")]
@@ -286,14 +311,12 @@ def control_rows(tree, width, record=None):
         actions.extend([("", "   ", None), (LABEL, history, "history")])
     if tree.testing and record and record["test_count"]:
         field = [(GROUP, f"Saved rating  ·  {RATINGS[record['last_rating']]}", None),
-                 gap, (LABEL, "E Try again", "explain")]
+                 (MUTED, "   ", None), (LABEL, "E Try again", "explain")]
     elif tree.testing:
         prompt = clip(f"Explain {tree.pos.word}", width - 30) + "  "
         field = [(GROUP, prompt, "explain"),
                  (NODE, " > Click or press E to type".ljust(width - get_cwidth(prompt)), "explain")]
-    if not tree.visible_count:
-        row_one = [(MUTED, "No links here. Search or try Surprise me.", None)]
-    return [actions, field, row_one, row_two] if tree.testing else [actions, row_one, row_two]
+    return [actions, field] if tree.testing else [actions]
 
 
 def wrap_entries(entries, width):
@@ -533,7 +556,9 @@ def screen(tree, progress):
     def controls_height():
         if comparing():
             return COMPARISON_ROWS
-        return CONTROL_ROWS if tree.testing or phase == "history" else BROWSE_ROWS
+        if browsing():
+            return 2 if tree.testing else 1
+        return CONTROL_ROWS
 
     def content(region):
         nonlocal page
@@ -543,7 +568,7 @@ def screen(tree, progress):
         width = min(columns - 2, 76)
         if region in ("header", "body"):
             width = min(columns, 80)
-            rows = graph_rows(region, tree, progress, columns, height, controls_height())
+            rows = graph_rows(region, tree, progress, columns, height, controls_height(), browsing())
         elif region == "prompt":
             rows = [[(GROUP, clip(f"Explain {tree.pos.word} in your own words", width), None)]]
         elif region == "actions":
@@ -576,8 +601,9 @@ def screen(tree, progress):
         return max(1, (columns - 76) // 2)
 
     def top_height():
-        height = max(16, app.output.get_size().rows)
-        return word_panel_height(height)
+        height, columns = app.output.get_size()
+        extra = NAVIGATION_ROWS if browsing() and stacked_navigation(columns, height) else 0
+        return word_panel_height(max(16, height)) + extra
 
     header = Window(FormattedTextControl(lambda: content("header"), show_cursor=False),
                     height=top_height, wrap_lines=False)
