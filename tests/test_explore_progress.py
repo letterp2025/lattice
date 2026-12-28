@@ -15,6 +15,25 @@ from vocabulary_machine.word_tree import Position
 
 
 class ExploreProgressStatusTests(unittest.TestCase):
+    def test_test_button_is_pinned_beside_optional_history(self):
+        tree = SimpleNamespace(testing=False, visible_count=0, has_more=False)
+        for width in (58, 76):
+            button = explore.footer_rows(tree, width)[-4][0]
+            self.assertEqual(button[1:], ("[ T Start test ]", "test"))
+            self.assertNotIn("bg:", button[0])
+            for count in (1, 123456):
+                rows = explore.footer_rows(tree, width, {"word_checks": count})
+                self.assertEqual(rows[-4][0], button)
+                self.assertEqual(rows[-4][-1][2], "history")
+                self.assertLessEqual(sum(explore.get_cwidth(text) for _, text, _ in rows[-4]), width)
+                self.assertNotIn("test", [action for _, _, action in rows[-1]])
+            tree.testing = True
+            tree.pos = Position("forest", "a")
+            exit_button = explore.footer_rows(tree, width)[-4][0]
+            self.assertIn("T Exit test", exit_button[1])
+            self.assertEqual(len(exit_button[1]), len(button[1]))
+            tree.testing = False
+
     def test_inline_test_keeps_graph_and_records_only_explicit_rating(self):
         tree = SimpleNamespace(pos=Position("forest", "a"), testing=False, trail=[], branches=[],
                                senses={"forest": ["a"]}, info="noun", definition="A wooded area",

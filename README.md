@@ -57,7 +57,7 @@ The graph keeps its word and coverage header at the top and the controls at the 
 
 The top of the graph shows how many distinct dictionary spellings you have opened and the percentage explored. Word buttons use the spelling-wide profile record: the New color means you have never opened that spelling; the Seen color means you have. This color is shared across the spelling's meanings and does not change when you self-rate one meaning. **D** shows the full opening count, time and recall history for the current meaning.
 
-Press **T** or click **T Test** to keep exploring the same tree with definitions hidden. Follow links, search or change meanings freely. Press **T** again to restore definitions.
+Press **T** or click **T Start test** beside History to keep exploring the same tree with definitions hidden. Follow links, search or change meanings freely. Press **T** again or click **T Exit test** to restore definitions.
 
 To check a word, click the answer field below the branches or press **E**. Type your explanation, then press **Enter** or click **Show definition**. The footer compares the two texts. Use Up and Down to read longer answers. Only now do the four rating buttons appear. Click one or press **1 Missed**, **2 Not sure**, **3 Partly** or **4 Got it**. **Esc** cancels without saving.
 

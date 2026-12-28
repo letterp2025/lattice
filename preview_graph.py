@@ -334,7 +334,7 @@ def capture_tree(folder):
         ("recall-colored-node", "click:Esc Back"),
         ("recall-back", "m"), ("recall-new-meaning", "d"),
         ("recall-details", "1"), ("recall-return", "click:Esc Back"),
-        ("recall-original", "click:T Explore"), ("recall-explore", "q"),
+        ("recall-original", "click:T Exit test"), ("recall-explore", "q"),
         ("recall-returned", "0"), ("recall-reopened", "h"),
         ("recall-reopened-history", "finish"),
     ]))
@@ -343,7 +343,7 @@ def capture_tree(folder):
         ("forest-first-group", "wait"), ("forest-two-groups", "wait"),
         ("forest-three-groups", "wait"), ("forest-four-groups", "wait"),
         ("forest-five-groups", "wait"), ("forest-six-groups", "click:N Show rest"),
-        ("forest-sounds", "click:T Test"),
+        ("forest-sounds", "click:T Start test"),
         ("test-hidden", "e"), ("test-input", "Many trees grow together."),
         ("test-typed", "\r"), ("test-compare", "4"),
         ("test-rated", "h"), ("test-history", "click:Esc Back"),

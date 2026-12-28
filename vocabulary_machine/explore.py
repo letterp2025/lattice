@@ -175,18 +175,22 @@ def footer_rows(tree, width, record=None):
                (LABEL, "Enter Open", "enter")]
     surprise = "R Random" if width < 70 else "R Surprise me"
     gap = (MUTED, "  " if width < 70 else "   ", None)
-    row_two = [(LABEL, "T Explore" if tree.testing else "T Test", "test"), gap,
-               (LABEL, "/ Search", "/"), gap, (LABEL, surprise, "r"), gap,
+    row_two = [(LABEL, "/ Search", "/"), gap, (LABEL, surprise, "r"), gap,
                (LABEL, "Esc Back", "escape"), gap, (LABEL, "Q Close", "q")]
     reveal = []
     if tree.has_more:
         left = len(tree.branches) - tree.visible_count
         label = "N Show rest" if width < 70 else "N  Show remaining now"
         reveal = [(LABEL, f"{label}  \u00b7  {left} left", "reveal")]
-    prompt, field, history = [], [], []
+    prompt, field = [], []
+    toggle = "T Exit test" if tree.testing else "T Start test"
+    actions = [("bold " + TEXT, f"[{toggle.center(14)}]", "test")]
     if record and record["word_checks"]:
         count = record["word_checks"]
-        history = [(LABEL, f"H History  ·  {count} check" + ("s" if count != 1 else "") + " for this word", "history")]
+        history = f"H History  ·  {count} check" + ("s" if count != 1 else "")
+        if get_cwidth(history + " for this word") <= width - 19:
+            history += " for this word"
+        actions.extend([("", "   ", None), (LABEL, history, "history")])
     if tree.testing and record and record["test_count"]:
         prompt = [(GROUP, f"Saved rating  ·  {RATINGS[record['last_rating']]}", None)]
         field = [(LABEL, "E Try again", "explain")]
@@ -194,7 +198,7 @@ def footer_rows(tree, width, record=None):
         prompt = [(GROUP, clip(f"Explain {tree.pos.word} in your own words", width), "explain")]
         field = [(NODE, " > Click or press E to type".ljust(width), "explain")]
     notice = [] if tree.visible_count else [(MUTED, "No links here. Search or try Surprise me.", None)]
-    return [reveal, prompt, field, [], history, notice, row_one, row_two]
+    return [reveal, prompt, field, [], actions, notice, row_one, row_two]
 
 
 def wrap_entries(entries, width):
