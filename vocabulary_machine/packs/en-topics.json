@@ -1,0 +1,74 @@
+{
+  "source": "Lattice authored associations for OEWN 2026 core",
+  "groups": {
+    "en.topic.forest": {
+      "label": "In the woods",
+      "members": [
+        ["forest", "08455525-n", "A forest provides food and cover for wildlife."],
+        ["wildlife", "08010218-n", "Deer and owls live in forests."],
+        ["camping", "01057089-n", "We pitched our tent among the trees."],
+        ["conservation", "00820935-n", "Conservation can protect a forest from clearing."]
+      ]
+    },
+    "en.topic.forest_activities": {
+      "label": "Forest activities",
+      "members": [
+        ["forest", "08455525-n", "A forest trail winds between the trees."],
+        ["hiking", "00289814-n", "We spent the morning hiking through the woods."],
+        ["hunting", "00453279-n", "Tracks in the mud led the hunting party deeper into the woods."],
+        ["explore", "00651134-v", "We followed the stream to explore the forest."]
+      ]
+    },
+    "en.topic.forest_sounds": {
+      "label": "Forest sounds",
+      "members": [
+        ["forest", "08455525-n", "Listen to the sounds of the forest."],
+        ["rustle", "07407383-n", "A breeze stirred the leaves with a soft rustle."],
+        ["chirp", "07394009-n", "A bird's chirp came from the canopy."],
+        ["crackle", "07396278-n", "Dry twigs broke with a crackle underfoot."]
+      ]
+    },
+    "en.topic.camping": {
+      "label": "At the campsite",
+      "members": [
+        ["camping", "01057089-n", "We went camping beside the lake."],
+        ["shelter", "04198638-n", "We built a shelter before the rain arrived."],
+        ["tent", "04418399-n", "We pitched a tent on level ground."],
+        ["campfire", "07318203-n", "We cooked our dinner over a campfire."]
+      ]
+    },
+    "en.topic.buildings": {
+      "label": "Buildings and design",
+      "members": [
+        ["shelter", "04198638-n", "Even a simple shelter needs a sturdy frame."],
+        ["architecture", "06132970-n", "In architecture, the design must suit the site."],
+        ["cabin", "02935784-n", "The cabin had a steep roof to shed snow."]
+      ]
+    },
+    "en.topic.campfire": {
+      "label": "Around a campfire",
+      "members": [
+        ["campfire", "07318203-n", "We gathered around the campfire after dark."],
+        ["crackle", "07396278-n", "We heard the crackle of burning wood."],
+        ["firewood", "15125211-n", "We stacked dry firewood beside the fire pit."]
+      ]
+    },
+    "en.topic.forest_animals": {
+      "label": "Forest wildlife",
+      "members": [
+        ["wildlife", "08010218-n", "We watched for wildlife from a distance."],
+        ["deer", "02432691-n", "A deer stepped into a clearing."],
+        ["owl", "01623768-n", "An owl watched from a high branch."],
+        ["bird", "01505702-n", "A bird built a nest in the fork of a tree."]
+      ]
+    },
+    "en.topic.birdsong": {
+      "label": "Bird calls",
+      "members": [
+        ["bird", "01505702-n", "We heard the bird before we saw it."],
+        ["chirp", "07394009-n", "A sharp chirp rang out from the hedge."],
+        ["owl", "01623768-n", "An owl called across the clearing."]
+      ]
+    }
+  }
+}

@@ -445,7 +445,9 @@ def open_module(app, language, previous=None):
             run = None
             summary = f"{reports.SOURCES[active.source]} unavailable. See Details."
             preview = f"{reports.SOURCES[active.source]} unavailable.\n{error}\nChoose a source in Settings."
-        options = {"learn": "Learn today"} if run else {}
+        options = {"graph": "Explore Graph"} if language == "en" and not app.args.pack else {}
+        if run:
+            options["learn"] = "Learn today"
         if not previous and active.source in ("predefined", "generated", "oewn_predefined"):
             options["answer"] = f"Answer format   {reports.FORMATS[active.mode]}"
         elif active.source == "dictionary":
@@ -462,7 +464,11 @@ def open_module(app, language, previous=None):
         try:
             if action == "back":
                 return
-            if action == "settings":
+            if action == "graph":
+                from .explore import explore
+
+                explore(app.plain)
+            elif action == "settings":
                 updated = edit(app, active, pack, previous)
                 if updated:
                     save_preferences(root, data["profile_id"], language, updated)

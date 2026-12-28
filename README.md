@@ -41,6 +41,14 @@ The method and answer format are separate choices. The current answer format app
 
 **Choose** offers three meanings and **Not sure**. The result counts correct answers across all questions and shows the answers by frequency band. Band 1 contains the most common words in the frequency list. An opened hint is recorded even if you hide it. Hints carry no point penalty.
 
+## Explore Graph
+
+In **English → Vocabulary**, click **0. Explore Graph** or press **0**. The tree starts at *forest*. Enter on the Vocabulary menu still starts **Learn today** when available. Browsing uses the local English dictionary and leaves learning records and review dates untouched.
+
+Follow **Includes → tree** to find parts of a tree, or try **camping → shelter → architecture**. Branches marked **Topic** are written for Lattice. Eight starter groups connect specific dictionary meanings. Dictionary links are available independently of those groups.
+
+Click a word to open it. Use ↑ and ↓ to choose a branch, ← and → to preview a word, and Enter to open it. Click **+5 more** to see the remaining five words in a group of eight, or press **+** for the entire branch. **R** picks a random word from the selected branch. **M** changes the meaning, **D** shows the full definitions, and **/** searches by spelling or prefix. **Esc** retraces your path and **Q** closes the tree. Small windows and plain mode use numbered menus.
+
 ## Controls
 
 | Action | Mouse | Keyboard |

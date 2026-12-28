@@ -1,6 +1,23 @@
 # Explore Graph for English vocabulary
 
-**Status** B · Tree is the preferred layout. Branch names, additional paths and integration with Vocabulary are open.
+**Status** B · Tree is implemented in English → Vocabulary. Learner review is open. The browser map remains a proposal.
+
+## Current implementation
+
+Open **0. Explore Graph** from the built-in English Vocabulary screen. [Controls and examples](../../README.md#explore-graph) cover the interactive tree. The [menu renderer](../../vocabulary_machine/terminal.py) starts numbering at zero for this menu and keeps Learn today selected when available. The tree also opens when the current plan has no questions. Custom packs do not use this English graph.
+
+The [word tree](../../vocabulary_machine/word_tree.py) indexes OEWN synset members, meanings and incoming category links when opened. It also reads member, part and substance relations. The [terminal view](../../vocabulary_machine/explore.py) displays a few choices per branch with access to all remaining choices. Search looks up spellings or prefixes independently of rank, question availability or topic membership. Back restores the previous word, sense, branch and selection for the duration of the visit. Browsing creates no learning record.
+
+Eight [starter topic groups](../../vocabulary_machine/packs/en-topics.json) use stable IDs under `en.topic.`. Each member gives a spelling, a specific OEWN synset and a Lattice-authored example. Other members of the same group are available from that meaning. The tree labels these associations **Topic**. This is a small example collection for exploration. The separate [learning ways proposal](TASK-ORDER_AI-GUIDED-VOCABULARY-LEARNING.md#selectable-learning-ways) still covers future topic selection in Learn today.
+
+**Previewed.** From the repository root, run the commands below separately to open Tree directly or capture the integrated walkthrough with an isolated profile.
+
+```powershell
+.\.venv\Scripts\python.exe preview_graph.py
+.\.venv\Scripts\python.exe preview_graph.py --capture build\tree
+```
+
+Reviewed the 104 × 34 rendered screen in `build/tree/104x34-forest.html`. Simulated menu input opened 0, showed the five remaining forest types, followed **forest → camping → shelter → architecture**, returned to shelter with architecture selected, and closed to Vocabulary. A separate 60 × 16 preview scrolled to Forest sounds, opened chirp, restored the selection and searched for rainforest. Native terminal mouse behavior remains unverified.
 
 ## Creator direction
 
@@ -10,7 +27,7 @@
 
 Give the learner a way to wander through the entire dictionary, even when they have no particular word in mind. The [learning ways proposal](TASK-ORDER_AI-GUIDED-VOCABULARY-LEARNING.md#selectable-learning-ways) leaves room for `topic_group` later. The dictionary already provides meaningful connections to follow today.
 
-## Proposed entry point
+## Original entry point proposal
 
 Place **0. Explore Graph** at the top of English → Vocabulary. Keep **Learn today** selected when the screen opens so Enter still starts the planned session. Pressing 0 or clicking the new row opens the explorer directly.
 
@@ -30,7 +47,7 @@ LATTICE                    English / Vocabulary
 Esc Back    Home    D Details
 ```
 
-**AI suggestion.** Keep Look up a word for a direct definition. Explore Graph invites the learner to follow connections. It should open even when no questions are available. Keep 0 fixed in that state. The [menu renderer](../../vocabulary_machine/terminal.py) currently numbers from 1 and selects the first row. A future implementation needs explicit shortcuts and initial focus, including the plain menu equivalent.
+Keep Look up a word for a direct definition. Explore Graph invites the learner to follow connections.
 
 ## What a learner could discover
 
@@ -97,12 +114,12 @@ Two findings affect the design.
 
 [Visuwords](https://visuwords.com/page/about) is a useful design reference. It lets people inspect WordNet definitions by touching nodes and drag nodes apart to clarify links. For Lattice, compare that freedom with a fixed arrangement where broader meanings stay above the word and narrower meanings below.
 
-## Terminal design comparison
+## Original terminal design comparison
 
 **Implemented for design review.** Run the [standalone preview](../../preview_graph.py) from the repository root. It uses Lattice's existing prompt_toolkit dependency and local dictionary. It opens directly on *forest* without reading a learner profile or changing the Vocabulary menu.
 
 ```powershell
-.\.venv\Scripts\python.exe preview_graph.py
+.\.venv\Scripts\python.exe preview_graph.py --layouts
 ```
 
 Press **A**, **B** or **C**, click a view name or use Tab to switch layouts while keeping the same word, meaning and selected connection.
@@ -135,7 +152,7 @@ Reviewed the 72-column color comparison and a simulated 60 × 16 terminal. Switc
 
 > I dont understand "Broader"?
 
-**Current behavior.** For the first noun meaning of *forest*, the dictionary describes the plants growing together. Follow **Broader** to ask what a forest is a kind of. Follow **More specific** to ask what kinds of forest there are. The eight results come from a single relationship. The display shows three at a time. Moving down past rainforest reveals the next set.
+**Original prototype.** For the first noun meaning of *forest*, the dictionary describes the plants growing together. The labels **Broader** and **More specific** are now **Category** and **Types of forest**. The eight results come from a single relationship.
 
 **AI suggestion for review.** Give each branch a question the learner can answer by reading the words underneath. Show a visible way to reach the remaining entries in a branch. Keep the familiar tree structure.
 
@@ -152,7 +169,7 @@ forest  ·  trees and plants growing together
     tree   underbrush
 ```
 
-**Inspected locally.** The last branch comes from the two `mero_member` links on `08455525-n`. A learner could follow **forest → tree → trunk** by following a member link to tree (`13124818-n`), then a part link to trunk (`13186713-n`). The preview currently reads neither relation. Keep the two link types distinct when choosing labels for other words.
+**Inspected locally.** The last branch comes from the two `mero_member` links on `08455525-n`. Follow **forest → tree → trunk** using a member link to tree (`13124818-n`), then a part link to trunk (`13186713-n`). The labels are **Includes** and **Parts of tree**.
 
 **AI suggestion for associations.** Let the learner pick a theme first, then offer **Surprise me** inside that theme. For example, a future **Forest sounds** group might contain *rustle*, *chirp* and *crackle*. These are suggested associations for [topic groups](TASK-ORDER_AI-GUIDED-VOCABULARY-LEARNING.md#selectable-learning-ways). Keep a short explanation of the connection visible, such as *leaves rustle in the wind*. A learner could follow a sound into a new theme while keeping the path back to forest. The grouping and selection rules remain open.
 
@@ -168,4 +185,4 @@ For a future prototype, use the same dictionary index and the same tasks in both
 4. Capture both views, including a small terminal. Record time to first usable word, time to open a neighbor, peak memory and any label overlap or loss of focus. Measure the full map separately using actual OEWN data.
 5. Record which view makes it easiest to discover an unexpected word, explain the connection and return to a previous branch. Decide whether the full map adds enough value to keep, and whether opening a browser interrupts exploration.
 
-The next design decision is how to group additional paths in Tree. Topic authoring, recommendations, grading and changes to Learn today remain separate work.
+Further topic authoring, recommendations, grading and changes to Learn today remain separate work.

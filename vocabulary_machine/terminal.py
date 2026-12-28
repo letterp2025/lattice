@@ -92,14 +92,16 @@ def menu(title, prompt, options, use_plain, *, summary=None):
     if not use_plain and fits(title, prompt, options, menu=True):
         return screen(title, prompt, options, menu=True)[0]
     print(f"\nLATTICE   {title}\n{prompt}")
-    for index, label in enumerate(options.values(), 1):
+    first = 0 if "graph" in options else 1
+    for index, label in enumerate(options.values(), first):
         if home and list(options)[index - 1] == "history":
             print("\nYour activity")
         print(f"  {index}. {label}")
     while True:
-        value = input("Number [1] > ").strip().lower() or "1"
-        if value in map(str, range(1, len(options) + 1)):
-            return list(options)[int(value) - 1]
+        default = "0" if first == 0 and "learn" not in options else "1"
+        value = input(f"Number [{default}] > ").strip().lower() or default
+        if value in map(str, range(first, first + len(options))):
+            return list(options)[int(value) - first]
         if value in options:
             return value
         if value == "/back":
@@ -191,6 +193,9 @@ def screen(title, prompt, options, hint=None, *, menu=False, shortcuts="", path_
     keys = KeyBindings()
     editor = TextArea(multiline=False, prompt=" > ", height=1, style="bg:#203448 #ffffff")
     selected = next(iter(options)) if menu else None
+    first = 0 if menu and "graph" in options else 1
+    if first == 0 and "learn" in options:
+        selected = "learn"
     shown = used = False
     message = ""
     accent = "bold #60d9c7"
@@ -278,7 +283,7 @@ def screen(title, prompt, options, hint=None, *, menu=False, shortcuts="", path_
         if menu and len(options) == 1 and "back" in options:
             return [("#a3abc0", "Enter or Esc to go back")]
         if menu:
-            numbers = f"1\u2013{len(options)}" if len(options) > 1 else "1"
+            numbers = f"{first}\u2013{first + len(options) - 1}" if len(options) > 1 else str(first)
             return [("#a3abc0", f"Click or press {numbers}  \u00b7  \u2191 \u2193 and Enter")]
         buttons = [(idle, " F3  Clear ", click(clear)), ("", "  ")]
         if hint:
@@ -317,7 +322,7 @@ def screen(title, prompt, options, hint=None, *, menu=False, shortcuts="", path_
     rows = [line([(accent, prompt)])]
     if not home:
         rows.append(_gap())
-    for number, (key, label) in enumerate(options.items(), 1):
+    for number, (key, label) in enumerate(options.items(), first):
         if plan and key == "settings" and number > 1:
             rows.append(_gap())
         if home and key == "history":

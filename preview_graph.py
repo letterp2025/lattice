@@ -1,4 +1,4 @@
-"""Compare three Explore Graph designs with live OEWN data and no learner profile."""
+"""Open the live word tree or revisit the three earlier layout studies."""
 
 import argparse
 from collections import defaultdict
@@ -296,12 +296,36 @@ def compare(explorer, path):
     path.write_text("".join(html), encoding="utf8")
 
 
+def capture_tree(folder):
+    """Render the integrated tree using a temporary profile and real menu actions."""
+    from preview_home import capture
+    from prompt_toolkit.data_structures import Size
+
+    folder.mkdir(parents=True, exist_ok=True)
+    capture(folder, [Size(34, 104)], steps=iter([
+        ("home", "1"), ("english", "1"), ("plan", "0"), ("forest", "click:+5 more"),
+        ("remaining", "click:Back"), ("again", "click:camping"), ("camping", "click:shelter"),
+        ("shelter", "click:architecture"), ("architecture", "click:Esc Back"),
+        ("restored", "click:Q Close"), ("returned", "click:Home"), ("end", "4"),
+    ]))
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--word", default="forest", help="Exact OEWN spelling")
-    parser.add_argument("--compare", type=Path, help="Write a static HTML comparison instead")
+    parser.add_argument("--capture", type=Path, help="Capture the Vocabulary menu and forest walk")
+    parser.add_argument("--compare", type=Path, help="Write the original layout comparison as HTML")
+    parser.add_argument("--layouts", action="store_true", help="Try the original three layout studies")
     args = parser.parse_args()
+    if args.capture:
+        capture_tree(args.capture)
+        raise SystemExit(0)
     try:
+        if not args.layouts and not args.compare:
+            from vocabulary_machine.explore import explore
+
+            explore(start=args.word)
+            raise SystemExit(0)
         explorer = Explorer(args.word)
     except ValueError as error:
         parser.error(str(error))
