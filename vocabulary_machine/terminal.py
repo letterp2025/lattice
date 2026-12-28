@@ -24,11 +24,24 @@ class Home(Exception):
     """Return to the subject picker."""
 
 
+def _home_size(prompt, options):
+    from prompt_toolkit.utils import get_cwidth
+
+    return max(36, get_cwidth(prompt), max(map(get_cwidth, options.values())) + 8), len(options) + 5
+
+
 def menu(title, prompt, options, use_plain):
-    if not use_plain and fits(title, prompt, options):
+    home = title == "Home" and "history" in options
+    if home and not use_plain:
+        width, height = shutil.get_terminal_size()
+        minimum, lines = _home_size(prompt, options)
+        use_plain = width < minimum or height < lines or len(options) > 9
+    if not use_plain and (home or fits(title, prompt, options)):
         return screen(title, prompt, options, menu=True)[0]
     print(f"\nLATTICE   {title}\n{prompt}")
     for index, label in enumerate(options.values(), 1):
+        if home and list(options)[index - 1] == "history":
+            print("\nYour activity")
         print(f"  {index}. {label}")
     while True:
         value = input("Number [1] > ").strip().lower() or "1"
@@ -222,6 +235,56 @@ def screen(title, prompt, options, hint=None, *, menu=False, shortcuts="", path_
             label = " Esc  Leave without saving " if guided else " Esc  Back "
             return [(idle, label, click(back))]
         return [("#a3abc0", " Esc  Back" if "back" in options else " Ctrl+C  Quit")]
+
+    if menu and title == "Home" and "history" in options:
+        from prompt_toolkit.utils import get_cwidth
+
+        width, minimum = _home_size(prompt, options)
+
+        def home_content():
+            height, columns = app.output.get_size()
+            if columns < width or height < minimum:
+                return [("", "Enlarge window or press Esc to exit")]
+            left = " " * ((columns - width) // 2)
+            muted = "#a3abc0"
+            lines = []
+
+            def row(style, text, handler=None):
+                lines.append([("", left), (style, text, handler)] if handler else [("", left), (style, text)])
+
+            def gap(extra):
+                if height >= minimum + extra:
+                    lines.append([])
+
+            row("bold #b3c4e3", "LATTICE" + "Home".rjust(width - 7))
+            gap(3)
+            row(accent, prompt)
+            for number, (key, label) in enumerate(options.items(), 1):
+                if key == "history":
+                    gap(1)
+                    row(accent, "Your activity")
+                if key == "exit":
+                    gap(4)
+                prefix = " > " if key == selected else "   "
+                text = f"{prefix}{number}. {label}"
+                row(active if key == selected else idle, text + " " * (width - get_cwidth(text)),
+                    click(lambda key=key: choose(key)))
+            gap(2)
+            row(muted, f"Click or press 1–{len(options)}  ·  ↑ ↓ and Enter")
+            row(muted, "Ctrl+C to quit")
+            content = [("", "\n" * ((height - len(lines)) // 2))]
+            for index, fragments in enumerate(lines):
+                if index:
+                    content.append(("", "\n"))
+                content.extend(fragments)
+            return content
+
+        for number, key in enumerate(options, 1):
+            bind(str(number), lambda key=key: choose(key))
+        app = Application(layout=Layout(Window(FormattedTextControl(
+            home_content, focusable=True, show_cursor=False))), key_bindings=keys,
+            mouse_support=True, full_screen=True)
+        return app.run()
 
     rows = [line([("bold #b3c4e3", " LATTICE     " + title)]),
             line([(accent, "\n" + prompt + "\n")])]

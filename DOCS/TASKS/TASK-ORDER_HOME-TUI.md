@@ -41,3 +41,9 @@ Keep the selected row visible and distinguishable without color. Headings and ga
 - [ ] English opens its modules. Session history opens saved runs. Profile and Exit remain accessible.
 - [ ] Clicks, number keys and arrows with Enter activate the same visible rows after centering and resizing. Back returns from submenus.
 - [ ] Preview captures show the full viewport. Record sizes, visual issues found, corrections and outstanding limitations before closing this task.
+
+## Implementation and preview review
+
+Home layout implemented. Run `.venv\Scripts\python.exe preview_home.py "$env:TEMP\lattice-home-after"` from the repository root in PowerShell. Open the HTML files for color or the text grids for cell positions. The preview uses an isolated terminal and exits before accessing a profile.
+
+Reviewed before and after grids at 160×44, 80×24 and 60×16. The original menu began at the top left. The new 36-column block starts after 62, 22 and 12 blank columns respectively. Down-arrow input highlighted Session history. Resizing the extended catalog preserved focus. Corrected an extra reserved row that removed the gap before Exit at 60×16. Native Windows Terminal mouse interaction and navigation into saved sessions remain unverified.

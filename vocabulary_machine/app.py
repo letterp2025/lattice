@@ -129,7 +129,7 @@ class App:
         while True:
             try:
                 options = {k: v.name for k, v in self.subjects.items()}
-                options.update(history="History", profile="Profile", exit="Exit")
+                options.update(history="Session history", profile="Profile", exit="Exit")
                 choice = self.menu("Home", "What would you like to learn?", options)
                 if choice == "exit":
                     return
