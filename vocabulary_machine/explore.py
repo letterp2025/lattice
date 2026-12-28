@@ -39,7 +39,7 @@ STATUS_STYLES = {
     "got_it": "bg:#286859 #eafff7",
 }
 STATUS_LABELS = {"new": "New", "explored": "Seen", **RATINGS}
-HEADER_ROWS = 4
+HEADER_ROWS = 6
 FOOTER_ROWS = 8
 
 STATUS_CONTEXT = {
@@ -105,7 +105,9 @@ def header_rows(tree, width, progress):
             [(MUTED, f"Words explored  {explored:,} / {len(tree.senses):,}  \u00b7  {percentage:.4f}%", None)],
             [(word_style, word, None), (MUTED, "   " + info, "m"),
              (MUTED, "   " + clip(status, remaining), None)],
-            [] if tree.testing else [(TEXT, clip(tree.definition, width), "d")]]
+            [],
+            [] if tree.testing else [(TEXT, clip(tree.definition, width), "d")],
+            []]
 
 
 def body_rows(tree, width, height, progress):
@@ -123,7 +125,7 @@ def body_rows(tree, width, height, progress):
     end = min(start + limit, count)
     roomy = not has_navigation and height >= 3 * count - 1
     rows = []
-    if has_navigation:
+    if has_navigation and height > 2:
         navigation = [(MUTED, f"Branches {start + 1}\u2013{end} of {count}   ", None)]
         if start:
             navigation.extend([(LABEL, "\u2191 Previous", "up"), (MUTED, "   ", None)])
@@ -135,9 +137,14 @@ def body_rows(tree, width, height, progress):
         branch = tree.branches[row]
         last = row == total - 1
         marker = TOPIC_MARK if branch.is_topic else ""
-        title = heading(branch, width - 4 - get_cwidth(marker))
+        # At 16 rows the branch and its choices have just two lines together.
+        pager = []
+        if has_navigation and height == 2:
+            pager = [(LABEL, "  ↑ ", "up"), (MUTED, f"{row + 1}/{count}", None), (LABEL, " ↓", "down")]
+        space = width - 4 - get_cwidth(marker) - sum(get_cwidth(text) for _, text, _ in pager)
+        title = heading(branch, space)
         rows.append([(LINE, "\u2570\u2500\u2500 " if last else "\u251c\u2500\u2500 ", None),
-                     (GROUP, title, ("branch", row)), (MUTED, marker, ("branch", row))])
+                     (GROUP, title, ("branch", row)), (MUTED, marker, ("branch", row)), *pager])
         chips = [(LINE, "    " if last else "\u2502   ", None)]
         n = len(branch.links)
         offset = tree.pos.column // 3 * 3 if tree.pos.row == row else 0

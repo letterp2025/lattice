@@ -89,9 +89,13 @@ class ExploreProgressStatusTests(unittest.TestCase):
 
                 tree.testing = False
                 link.example = ""
+                header = explore.header_rows(tree, width, store)
+                self.assertEqual(len(header), explore.HEADER_ROWS)
+                self.assertEqual(header[3:], [[], [(explore.TEXT, tree.definition, "d")], []])
                 self.assertEqual(render().count(tree.definition), 2)
                 self.assertNotIn("Missed", render())
                 tree.testing = True
+                self.assertEqual(explore.header_rows(tree, width, store)[3:], [[], [], []])
                 self.assertNotIn(tree.definition, render())
                 self.assertNotIn("Missed", render())
                 link.example = "They walked through the wood."
