@@ -14,7 +14,7 @@ class OewnPredefinedTests(unittest.TestCase):
     def test_static_bank_covers_all_oewn_word_pos_records(self):
         items = self.full_pack["items"]
         self.assertEqual(len(items), 136018)
-        self.assertEqual(sum("choose" in item["answer_formats"] for item in items), 1041)
+        self.assertEqual(sum("choose" in item["answer_formats"] for item in items), 41)
         self.assertEqual(sum(item["band"] == "unranked" for item in items), 89496)
         archive = packs.dictionary_dir() / "english-wordnet-2026-json.zip"
         expected_hash = hashlib.sha256(Path(archive).read_bytes()).hexdigest()
@@ -50,7 +50,7 @@ class OewnPredefinedTests(unittest.TestCase):
 
         self.assertEqual(run["mode"], "choose")
         self.assertEqual(len(run["questions"]), 1)
-        self.assertIn("Multiple-choice-ready words: 1,041", preview)
+        self.assertIn("Multiple-choice-ready words: 41", preview)
         self.assertIn("choices", run["questions"][0])
 
 

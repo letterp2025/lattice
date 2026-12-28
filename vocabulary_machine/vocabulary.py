@@ -112,7 +112,7 @@ def about_sources(app, built_in):
                         "These cards add words to scheduled learning. They do not create reviewed "
                         "multiple-choice distractors.\n\nMETHOD-JUST-CREATE-IT-ONE-BY-ONE\n"
                         "A static bank with one Explain item for every OEWN 2026 word/POS record. "
-                        "Multiple choice samples entries with prepared choices. "
+                        "The existing 40 pilot items and one reviewed item have multiple-choice options. "
                         "No AI runs during a session.")
     app.notice("Question methods", explanation + "\n\nNo AI service runs during a session.")
 
@@ -135,7 +135,7 @@ def edit(app, settings, pack, previous):
                 notes.append("This method does not update review dates.")
             else:
                 notes.append("136,018 static Explain items: one for each OEWN 2026 word/POS record.")
-                notes.append("The round preview shows the number of prepared multiple-choice items.")
+                notes.append("Multiple choice currently has 41 prepared items; Explain covers all words.")
         else:
             notes.append("Add Open English Wordnet definition and example cards to daily learning.")
             notes.append("Explain with scheduled reviews. The cards do not use multiple-choice distractors.")

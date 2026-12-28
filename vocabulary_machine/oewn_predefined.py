@@ -23,7 +23,7 @@ POS_MAP = {
     "r": "adverb",
 }
 SOURCE = (
-    "Lattice questions and answer choices, with sense references and dictionary text from Open English "
+    "Predefined Lattice Explain item. Sense definition and eligible example from Open English "
     "Wordnet 2026 core, by the Open English Wordnet team, derived from Princeton University "
     "WordNet. Licensed under CC BY 4.0, with underlying Princeton WordNet licence terms. "
     "https://en-word.net/"
@@ -104,9 +104,7 @@ def build_rows(archive=ARCHIVE, legacy=LEGACY, authored=AUTHORED):
                 synset_id, meaning, examples = selected
                 valid_senses = {sense.get("synset") for sense in entry.get("sense", [])}
                 old = next((item for item in old_items.get((word.casefold(), pos), [])
-                            if item.get("sense") in valid_senses
-                            and item.get("oewn_pos", source_pos) == source_pos
-                            and item["word"] == word), None)
+                            if item.get("sense") in valid_senses), None)
                 if old:
                     item = dict(old)
                     item["answer_formats"] = ["choose", "explain"]
@@ -132,7 +130,7 @@ def build_rows(archive=ARCHIVE, legacy=LEGACY, authored=AUTHORED):
     rows.sort(key=lambda item: (item["word"].casefold(), item["oewn_pos"], item["id"]))
     return {
         "language": "en",
-        "version": "en-oewn-predefined-2026-2",
+        "version": "en-oewn-predefined-2026-3",
         "dictionary": "OEWN 2026 core",
         "source_archive_sha256": archive_sha256,
         "frequency": metadata.get("frequency", "Google Books via Norvig 61753219"),
