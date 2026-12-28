@@ -185,6 +185,73 @@ Try a few voice styles in a rendered screen before settling the copy. Candidate 
 - Give larger branches an obvious continuation such as “Five more kinds of forest...” so the sentence still introduces the full group.
 - Keep keyboard and mouse selection, the path trail, and back behavior the same while copy is explored.
 
+## Branch data at scale
+
+**Proposed model.** Yes, branches need stable IDs, choices, and conversational wording. Use different storage for dictionary relationships and Lattice-authored topic groups.
+
+### Dictionary branches are derived
+
+Do not store millions of repeated branch records or word arrays for relationships already in OEWN. Store each source relation once on the meaning it describes. Build a reverse lookup from target sense to the senses that point to it. When a learner opens a meaning, assemble its branches from those indexes and page through the choices as needed.
+
+Use a deterministic branch ID formed from the dictionary source, release, current sense, and relationship. For example, `oewn:2026:08455525-n:hypernym` identifies the Category branch for the first noun sense of *forest*. The ID identifies the relationship even when its display text changes.
+
+Each choice needs the word and target sense ID. The spelling alone is insufficient because one word can have multiple meanings. Keep the original OEWN sense and relation IDs so the choice can be explained and checked. The current `Branch` object already carries an ID and linked word/sense pairs, and the existing index already derives incoming category branches.
+
+### Topic branches are authored groups
+
+Keep an authored branch as a group keyed by a stable ID. Its members are records that point to a spelling and exact dictionary sense, with an optional short example that shows why the word is in the group. Do not expand a group into every possible pair of words on disk. For the selected member, fetch and page through the other members when the branch opens.
+
+```json
+{
+  "branch_id": "en.topic.forest_sounds",
+  "branch_type": "topic_group",
+  "prompt_id": "topic.what_might_you_hear",
+  "prompt_args": {
+    "place": "forest"
+  },
+  "members": [
+    {
+      "word": "forest",
+      "sense_id": "08455525-n",
+      "example": "Listen to the sounds of the forest."
+    },
+    {
+      "word": "chirp",
+      "sense_id": "07394009-n",
+      "example": "A bird's chirp came from the canopy."
+    },
+    {
+      "word": "crackle",
+      "sense_id": "07396278-n",
+      "example": "Dry twigs broke with a crackle underfoot."
+    }
+  ]
+}
+```
+
+The viewer builds a branch for the current member from this group ID and the remaining sense-aware members. It renders `prompt_id` using the current language's copy and `prompt_args`. For English, the template `topic.what_might_you_hear` could render “What might you hear in a forest?” The visible sentence is conversational copy. The stable ID remains the same if that sentence is revised or translated.
+
+### Keep branch identity and wording separate
+
+Use `branch_id` to identify the specific path or group. Use `branch_type` to identify its source and `prompt_id` to choose how it speaks to the learner.
+
+| Field | Role | Example |
+|---|---|---|
+| `branch_id` | Stable identity of this branch instance | `oewn:2026:08455525-n:hypernym` or `en.topic.forest_sounds` |
+| `branch_type` | Source and broad behavior | `dictionary_relation` or `topic_group` |
+| `relation_id` | OEWN relation when the branch comes from dictionary data | `hypernym`, `hyponym`, `mero_member` |
+| `prompt_id` | Stable key for localized conversational copy | `dictionary.kind_of.noun`, `topic.what_might_you_hear` |
+| `prompt_args` | Values inserted into the selected copy template | `{"word":"forest"}` |
+| `members` or indexed targets | Word and sense choices, with examples where useful | `{"word":"rainforest","sense_id":"08456118-n"}` |
+
+For common dictionary links, the `prompt_id` comes from the relation type and part of speech. For example, noun hypernyms can use a “A {word} is a kind of...” template. A verb relationship can use a separate pattern so it reads naturally. For a topic group, the author chooses a suitable prompt key and its arguments.
+
+This avoids copying the conversational sentence onto every word entry. It also lets the app change the voice consistently, add another language, and keep progress or saved paths tied to stable branch IDs. Group membership still grows with authored content. Index it by member sense so opening one word does not scan every group.
+
+At runtime, page through large branches without loading or drawing all choices at once. A branch can report its full count and show a clear continuation such as “Five more kinds of forest.” Search and direct lookup remain available for every dictionary word, whether or not an authored topic branch includes it.
+
+This schema is proposed. Before adopting it, check how revised topic groups affect a learner's saved path, how stable IDs behave across dictionary releases, and how copy keys are stored for non-English groups.
+
 The next design review should compare the existing labels with the candidate phrases above in the actual Tree. Review whether each heading and each example choice reads naturally, whether topic rows feel inviting, and whether dictionary and authored connections remain clear. The copy is proposed until the creator reviews it.
 
 ### Copy review work
