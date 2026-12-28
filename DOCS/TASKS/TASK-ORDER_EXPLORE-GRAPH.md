@@ -1,6 +1,6 @@
 # Explore Graph for English vocabulary
 
-**Status** Design research complete. The interface, library and implementation are open. This order covers discovery only.
+**Status** Three interactive terminal designs are ready for comparison. The final design and integration with Vocabulary are open.
 
 ## Creator direction
 
@@ -97,9 +97,37 @@ Two findings affect the design.
 
 [Visuwords](https://visuwords.com/page/about) is a useful design reference. It lets people inspect WordNet definitions by touching nodes and drag nodes apart to clarify links. For Lattice, compare that freedom with a fixed arrangement where broader meanings stay above the word and narrower meanings below.
 
-## Recommendation and next design review
+## Terminal design comparison
 
-**AI suggestion.** Start with a focused word view in a local browser using Sigma.js and Graphology, launched from **0. Explore Graph**. Give the learner an optional zoomed-out overview of the full graph. Keep the dictionary, layout data and browser assets local so exploration works offline without AI. Compare this with a terminal view of the same words before choosing a permanent interface.
+**Implemented for design review.** Run the [standalone preview](../../preview_graph.py) from the repository root. It uses Lattice's existing prompt_toolkit dependency and local dictionary. It opens directly on *forest* without reading a learner profile or changing the Vocabulary menu.
+
+```powershell
+.\.venv\Scripts\python.exe preview_graph.py
+```
+
+Press **A**, **B** or **C**, click a view name or use Tab to switch layouts while keeping the same word, meaning and selected connection.
+
+| View | What to look for | Limitation |
+|---|---|---|
+| A · Map | The current word sits between broader and equivalent words. More specific meanings branch below. | Long labels can be shortened to fit the branches. |
+| B · Tree | Each branch has a heading. The learner can read one group at a time from top to bottom. | The current word is further from the last group. |
+| C · Split | Moving through the list shows each candidate's definition before opening it. | The list uses symbols for the relationships. The selected row gets a written explanation. |
+
+Try opening **rainforest** with Enter. Press Esc to return, then M to see the other meanings of *forest*. Use Up and Down or click a word to select it. Enter opens that word. Arrows continue through the groups when only part of the list fits. Esc at the starting word or Q exits. To start elsewhere, pass an exact dictionary spelling such as `--word change`.
+
+**Previewed.** The local comparison sheet shows the same word and selection in all three layouts. Generate it with the command below, then open `build/explore-graph/comparison.html`. The output is ignored by Git.
+
+```powershell
+.\.venv\Scripts\python.exe preview_graph.py --compare build\explore-graph\comparison.html
+```
+
+Reviewed the 72-column color comparison and a simulated 60 × 16 terminal. Switching views, opening *rainforest*, returning to *forest* and changing its meaning preserved the expected focus. The preview starts on the first noun meaning with three example branches placed first for comparison. It uses synset members and broader and narrower links, with one representative spelling per related meaning. It offers no global search or full map yet. Native Windows Terminal mouse behavior and learner preferences still need review.
+
+**AI suggestion.** Use A as the starting design for discovery. Consider borrowing C's definition preview so a learner can inspect a branch without leaving the map. Keep this choice open for learner review.
+
+## Possible later browser comparison
+
+**AI suggestion.** After reviewing the terminal designs, consider a local browser view using Sigma.js and Graphology, launched from **0. Explore Graph**. Give the learner an optional zoomed-out overview of the full graph. Keep the dictionary, layout data and browser assets local so exploration works offline without AI.
 
 For a future prototype, use the same dictionary index and the same tasks in both views.
 
@@ -109,4 +137,4 @@ For a future prototype, use the same dictionary index and the same tasks in both
 4. Capture both views, including a small terminal. Record time to first usable word, time to open a neighbor, peak memory and any label overlap or loss of focus. Measure the full map separately using actual OEWN data.
 5. Record which view makes it easiest to discover an unexpected word, explain the connection and return to a previous branch. Decide whether the full map adds enough value to keep, and whether opening a browser interrupts exploration.
 
-The next decision is the experience to prototype. Topic authoring, recommendations, grading and changes to Learn today remain separate work.
+The next decision is which terminal layout to refine. Topic authoring, recommendations, grading and changes to Learn today remain separate work.

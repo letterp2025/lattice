@@ -2,7 +2,7 @@
 
 | Task order | Status | Purpose |
 |---|---|---|
-| [0. Explore Graph](TASK-ORDER_EXPLORE-GRAPH.md) | Design research complete · Prototype proposed | Explore every dictionary entry by meaning. Compare a terminal view with a zoomable browser map using real OEWN connections. |
+| [0. Explore Graph](TASK-ORDER_EXPLORE-GRAPH.md) | Terminal prototypes ready for review | Compare Map, Tree and Split views using real OEWN connections before choosing the interface. |
 | [Shared TUI layout and visual preview](TASK-ORDER_HOME-TUI.md) | Implemented · Native interaction review pending | Center menus, learning screens and results. Preview the full flow with a temporary profile. |
 | [Vocabulary library and CLI self-test plan](TASK-ORDER_VOCABULARY_LIBRARY_AND_CLI_SELF_TEST.md) | Local prototype implemented, evaluation pending | Provide a [language-neutral CLI](../../README.md) with human terminal interaction, JSON access for external AI agents, daily learning, and per-run records stored under a user profile. |
 | [02 • Readable results](TASK-ORDER_READABLE_RESULTS.md) | Implemented, runtime review pending | Summarize saved results and review individual responses. |
