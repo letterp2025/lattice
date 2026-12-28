@@ -8,7 +8,7 @@ Give someone who finishes a test a way to gather more evidence, including when e
 
 ## Work
 
-- Add Continue assessment to the result screen for human tests. Allow a saved human test to be the starting point from the CLI.
+- Offer Plan fresh questions from a compatible result or History. [Task order 05](TASK-ORDER_GUIDED_VOCABULARY_SESSION.md) moves the selection into the plan. Only Learn today begins a round.
 - Use the same language, pack versions, response mode and response language. Respect explicit band restrictions. Exclude already sampled items in the series and stop at the end of the pool.
 - For Choose, direct follow-up questions toward missed or uncertain bands. When all answers are correct, explore less frequent words. Preserve balanced sampling for the first round and Explain.
 - Save each completed round separately and link it to the previous result. Abandoning a follow-up must leave earlier completed rounds intact.

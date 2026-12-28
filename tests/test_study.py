@@ -42,7 +42,8 @@ class Offline(unittest.TestCase):
     def test_terminal_and_json_work_without_network(self):
         directory = self.base / "disposable"
         self.command("profile", "create", directory)
-        self.command("test", "--mode", "choose", "--plain", "--count", 1, answers=["/hint", "4", ""])
+        self.command("--plain", answers=["en", "vocabulary", "settings", "answer", "choose",
+                                         "size", "1", "save", "learn", "/hint", "4", "", "home", "exit"])
         first = profile.load_result(directory, profile.manifest(directory), "latest")
         self.assertEqual(first["summary"]["assisted_counts"]["not_sure"], 1)
         public = self.base / "public.json"
@@ -59,8 +60,9 @@ class Offline(unittest.TestCase):
         directory = self.base / "practice-profile"
         self.command("profile", "create", directory)
         generated, selected = contrasts.practice(42, 2)
-        first = self.command("practice", "--seed", 42, "--count", 2, "--plain",
-                             answers=["1", "4", ""])
+        first = self.command("--plain", answers=["en", "vocabulary", "settings", "source", "generated",
+                                                 "seed", "42", "size", "2", "save", "learn",
+                                                 "1", "4", "", "home", "exit"])
         manifest = profile.manifest(directory)
         self.assertEqual(len(manifest["runs"]), 1)
         result = profile.load_result(directory, manifest, "latest")
@@ -72,14 +74,15 @@ class Offline(unittest.TestCase):
         self.assertEqual([q["item_id"] for q in result["questions"]],
                          [i["id"] for i in selected])
         self.assertEqual(result["summary"]["total"], 2)
-        self.assertIn("Choose practice", first)
+        self.assertIn("Generated from related meanings  |  Choose a meaning", first)
         self.assertIn("Question set seed 42", first)
-        self.assertIn("No vocabulary level is calculated", first)
+        self.assertNotIn("Your vocabulary level", first)
         self.assertTrue((directory / "results" / f"{result['id']}.json").exists())
         listing = self.command("results", "list")
-        self.assertIn("practice", listing)
-        with self.assertRaisesRegex(ValueError, "at most 20"):
-            self.command("practice", "--count", 21, "--plain")
+        self.assertIn("Generated from related meanings", listing)
+        invalid = self.command("--plain", answers=["en", "vocabulary", "settings", "size", "21",
+                                                   "back", "home", "exit"])
+        self.assertIn("Choose 1 to 20 questions", invalid)
 
     def test_reproducible_scoring_all_orders(self):
         self.command("drafts", "generate", self.folder)

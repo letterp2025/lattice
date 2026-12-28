@@ -49,7 +49,7 @@ The AI interface lets an external program use the CLI. Lattice runs locally with
 A person can run the CLI and answer its prompts. An external AI agent can instead ask the CLI for a JSON question session, read that session, return JSON answers, and let the CLI validate and save the result. For example:
 
 ```text
-vocab test                         # person answers in terminal
+lattice                            # English / Vocabulary / Learn today
 vocab test start --interface json --respondent ai --output session.json  # CLI writes a question session for an agent
 vocab test submit --session session.json --answers answers.json
 ```
@@ -60,7 +60,7 @@ The creator agreed to include this machine-readable AI/automation path. The [pro
 
 ## Human terminal screen and mouse input
 
-**Implemented, pending runtime review.** The first-run profile menu and test mode picker accept a single click, a number, or Up/Down followed by Enter. The profile path field accepts typing or pasting with clickable Open and Create controls. Question selections still require a separate submission. See the [keyboard and mouse controls](../../README.md#take-a-test).
+**Implemented, pending runtime review.** The first-run profile menu and Vocabulary settings accept a single click, a number, or Up/Down followed by Enter. The profile path field accepts typing or pasting with clickable Open and Create controls. Question selections still require a separate submission. See the [keyboard and mouse controls](../../README.md#controls).
 
 The creator wants the human CLI to support clicking an answer, changing or clearing a selection, and toggling a hint.
 

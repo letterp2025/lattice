@@ -1,50 +1,101 @@
 """Keyboard, mouse and plain text views of the same questions."""
 
+import shutil
+
 from .session import RATINGS
 
 
-def test_mode(use_plain):
-    modes = {"explain": "Explain in your own words", "choose": "Choose a meaning"}
-    if not use_plain:
-        return screen("Test", "How would you like to answer?", modes, menu=True)[0]
+def fits(title, prompt, options, hint=None):
+    from prompt_toolkit.utils import get_cwidth
+
+    width, height = shutil.get_terminal_size()
+    lines = [f" LATTICE     {title}", *prompt.splitlines(), *(" " * 8 + v for v in options.values())]
+    if hint:
+        lines.extend(hint.splitlines())
+    # Reserve room for the editor, help text, actions and spacing.
+    return sum(max(1, (get_cwidth(line) + width - 1) // width) for line in lines) + 7 <= height
+
+
+class Back(Exception):
+    """Return to the previous view without submitting input."""
+
+
+class Home(Exception):
+    """Return to the subject picker."""
+
+
+def menu(title, prompt, options, use_plain):
+    if not use_plain and fits(title, prompt, options):
+        return screen(title, prompt, options, menu=True)[0]
+    print(f"\nLATTICE   {title}\n{prompt}")
+    for index, label in enumerate(options.values(), 1):
+        print(f"  {index}. {label}")
     while True:
-        value = input("[1] Explain in your own words  [2] Choose a meaning > ").strip().lower()
-        mode = {"1": "explain", "2": "choose"}.get(value, value)
-        if mode in modes:
-            return mode
+        value = input("Number [1] > ").strip().lower() or "1"
+        if value in map(str, range(1, len(options) + 1)):
+            return list(options)[int(value) - 1]
+        if value in options:
+            return value
+        if value == "/back":
+            return "back" if "back" in options else "exit"
+        print("Choose a number above.")
+
+
+def field(title, prompt, use_plain, default=""):
+    if not use_plain:
+        return screen(title, prompt, {}, path_action="Apply", default=default)[0]
+    print(f"\n{title}\n{prompt}")
+    while True:
+        answer = input("Value or /back > ").strip() or default
+        if answer == "/back":
+            raise Back
+        if answer:
+            return answer
 
 
 def profile_prompt(message, default, use_plain):
     if use_plain:
         print(message)
         while True:
-            action = input("[O]pen a profile or [C]reate one? ").strip().lower()
+            action = input("[O]pen a profile, [C]reate one or [B]ack? ").strip().lower()
+            if action in ("b", "back"):
+                raise Back
             if action in ("o", "open", "c", "create"):
                 break
         create = action.startswith("c")
         prompt = f"New folder [{default}] " if create else "Profile folder or profile.json > "
         value = input(prompt).strip().strip('"')
     else:
-        options = {"open": "Open an existing profile", "create": "Create a new profile"}
-        action, _ = screen("Profile", message, options, menu=True, shortcuts="oc")
+        options = {"open": "Open an existing profile", "create": "Create a new profile", "back": "Back"}
+        action, _ = screen("Profile", message, options, menu=True, shortcuts="ocb")
+        if action == "back":
+            raise Back
         create = action == "create"
         prompt = (f"Enter a new or empty folder.\nLeave blank to use {default}"
                   if create else "Enter a profile folder or the path to profile.json.")
         value, _ = screen("Profile", prompt, {}, path_action=action.title(),
                           default=str(default) if create else "")
         value = value.strip('"')
+    if value == "/back":
+        raise Back
     return create, value or (default if create else None)
 
 
-def plain(title, prompt, options, hint):
+def plain(title, prompt, options, hint, *, guided=False):
     print(f"\n{title}\n{prompt}")
     for index, label in enumerate(options.values(), 1):
         print(f"  {index}. {label}")
     if hint:
         print("Type /hint to see a hint.")
+    if guided:
+        print("Enter submits. Use /clear to reset or /back to leave without saving.")
     used = False
     while True:
         value = input("Number > " if options else "Your explanation > ").strip()
+        if guided and value == "/back":
+            raise Back
+        if guided and value == "/clear":
+            continue
         if value == "/hint" and hint:
             used = True
             print(hint)
@@ -56,7 +107,7 @@ def plain(title, prompt, options, hint):
             print("Choose a number above." if options else "Enter an explanation or type 'not sure'.")
 
 
-def screen(title, prompt, options, hint=None, *, menu=False, shortcuts="", path_action=None, default=""):
+def screen(title, prompt, options, hint=None, *, menu=False, shortcuts="", path_action=None, default="", guided=False):
     from prompt_toolkit import Application
     from prompt_toolkit.key_binding import KeyBindings
     from prompt_toolkit.layout import HSplit, Layout, Window
@@ -102,12 +153,18 @@ def screen(title, prompt, options, hint=None, *, menu=False, shortcuts="", path_
         if answer:
             app.exit(result=(answer, used))
         elif path_action:
-            message = "Enter the path to your profile."
+            message = "Enter a value first."
         else:
             message = "Choose an answer first." if options else "Type an explanation or 'not sure'."
 
     def cancel():
         app.exit(exception=KeyboardInterrupt())
+
+    def back():
+        if menu:
+            choose("back" if "back" in options else "exit")
+        else:
+            app.exit(exception=Back())
 
     def bind(key, action):
         keys.add(key, eager=True)(lambda event: action())
@@ -147,6 +204,10 @@ def screen(title, prompt, options, hint=None, *, menu=False, shortcuts="", path_
         return buttons + [(active, f" Enter  {path_action or 'Submit'} ", click(submit))]
 
     bind("enter", submit)
+    if guided or path_action or (menu and ("back" in options or "exit" in options)):
+        bind("escape", back)
+    if menu and "home" in options:
+        bind("home", lambda: choose("home"))
     if not menu:
         bind("f3", clear)
     if options:
@@ -155,6 +216,13 @@ def screen(title, prompt, options, hint=None, *, menu=False, shortcuts="", path_
     bind("c-c", cancel)
     if hint:
         bind("f2", toggle)
+
+    def footer():
+        if guided or path_action:
+            label = " Esc  Leave without saving " if guided else " Esc  Back "
+            return [(idle, label, click(back))]
+        return [("#a3abc0", " Esc  Back" if "back" in options else " Ctrl+C  Quit")]
+
     rows = [line([("bold #b3c4e3", " LATTICE     " + title)]),
             line([(accent, "\n" + prompt + "\n")])]
     if options:
@@ -162,14 +230,20 @@ def screen(title, prompt, options, hint=None, *, menu=False, shortcuts="", path_
     else:
         rows.append(editor)
     rows.extend([line(lambda: [("#ffcc87", "\n" + (hint if shown else message))]),
-                 line(controls), line([("#a3abc0", " Ctrl+C  Quit")])])
+                 line(controls), line(footer)])
     app = Application(layout=Layout(HSplit(rows)), key_bindings=keys,
                       mouse_support=True, full_screen=True)
     return app.run()
 
 
 def collect(session, use_plain):
-    ask = plain if use_plain else screen
+    from .reports import source_label
+
+    def ask(title, prompt, options, hint):
+        title = f"{source_label(session)}  |  {title}"
+        view = plain if use_plain or not fits(title, prompt, options, hint) else screen
+        return view(title, prompt, options, hint, guided=True)
+
     answers, ratings, hints = {}, {}, set()
     questions = session["questions"]
     learning = session["kind"] == "learn"
@@ -185,6 +259,8 @@ def collect(session, use_plain):
         title = session["mode"].title()
         if learning:
             title = "Review" if q["previous"] else "New word"
+            if q.get("dictionary_card"):
+                title += " / Dictionary"
         instruction = "Choose the meaning." if "choices" in q else "Explain the meaning in your own words."
         prompt = f"{q['word']}  ({q['pos']})\n{q['context']}\n\n{instruction}"
         answer, used = ask(f"{title}  {counter}", prompt, q.get("choices", {}), q["hint"])
@@ -199,11 +275,12 @@ def collect(session, use_plain):
     return answers, ratings, hints
 
 
-def result_actions(record, use_plain, remaining):
-    """The record is already committed. Return True only for an explicit continuation."""
+def result_actions(record, use_plain, remaining, *, history=False):
+    """Return True to put a fresh selection on the plan, without starting it."""
     from . import reports
 
-    body = reports.summary(record)
+    body = reports.summary(record) + f"\nRun ID          {record['id']}"
+    destination = "History" if history else "Vocabulary"
     if remaining == 0:
         body += "\nNo fresh questions left in this selection."
     elif remaining:
@@ -211,13 +288,13 @@ def result_actions(record, use_plain, remaining):
     if use_plain:
         print("\n" + body)
         while True:
-            more = "[C]ontinue assessment   " if remaining else ""
-            action = input(more + "[R]eview   [Enter] Exit > ").strip().lower()
+            more = "[C] Use fresh questions in next plan   " if remaining else ""
+            action = input(more + f"[R]eview   [Enter] {destination} > ").strip().lower()
             if action in ("c", "continue") and remaining:
                 return True
             if action in ("r", "review"):
                 reports.print_details(record)
-            elif action in ("", "x", "exit", "q"):
+            elif action in ("", "x", "exit", "q", "back", "/back"):
                 return False
 
     from prompt_toolkit import Application
@@ -238,9 +315,10 @@ def result_actions(record, use_plain, remaining):
         nonlocal index
         index = position
         viewer.text = body if index is None else reports.detail(*items[index])
+        viewer.buffer.cursor_position = 0
 
     def title():
-        heading = "RESULT SAVED" if index is None else f"REVIEW   {index + 1} / {len(items)}"
+        heading = ("HISTORY" if history else "RESULT SAVED") if index is None else f"REVIEW   {index + 1} / {len(items)}"
         return [("bold #60d9c7", f" LATTICE     {heading}")]
 
     def actions():
@@ -252,9 +330,9 @@ def result_actions(record, use_plain, remaining):
             yield "b", "Back", lambda: show(None)
         else:
             if remaining:
-                yield "c", "Continue assessment", lambda: app.exit(result=True)
+                yield "c", "Plan fresh questions", lambda: app.exit(result=True)
             yield "r", "Review", lambda: show(0)
-        yield "x", "Exit", lambda: app.exit(result=False)
+        yield "x", destination, lambda: app.exit(result=False)
 
     def invoke(key):
         for shortcut, _, action in actions():
@@ -271,15 +349,16 @@ def result_actions(record, use_plain, remaining):
     def controls():
         fragments = []
         for key, label, _ in actions():
-            shortcut = {"left": "<", "right": ">"}.get(key, key.upper())
-            style = accent if key in ("c", "b") else idle
+            shortcut = {"left": "<", "right": ">", "x": "Enter" if index is None else "X"}.get(key, key.upper())
+            style = accent if key == ("x" if index is None else "b") else idle
             fragments.extend([(style, f" {shortcut} {label} ", click(key)), ("", " ")])
         return fragments
 
     for key in ("c", "r", "b", "x", "left", "right"):
         keys.add(key, eager=True)(lambda event, shortcut=key: invoke(shortcut))
     keys.add("c-c", eager=True)(lambda event: app.exit(result=False))
-    keys.add("enter", eager=True)(lambda event: invoke("x" if index is None else "b"))
+    for key in ("escape", "enter"):
+        keys.add(key, eager=True)(lambda event: invoke("x" if index is None else "b"))
     layout = HSplit([
         Window(FormattedTextControl(title), height=1),
         viewer,
@@ -287,6 +366,4 @@ def result_actions(record, use_plain, remaining):
     ])
     app = Application(layout=Layout(layout, focused_element=viewer), key_bindings=keys,
                       mouse_support=True, full_screen=True)
-    follow_up = app.run()
-    print("\n" + body)
-    return follow_up
+    return app.run()

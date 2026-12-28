@@ -4,13 +4,9 @@
 
 ## Use practice questions or prepare a review
 
-The [matched question method](MATCHED/EVALUATION.md) is available through the main app's saved `lattice practice` command. It gives an item-level score and stores the run in the active profile. The blind review and learner pilot in this guide evaluate question quality before questions are added to the scored assessment pack.
+The [matched question method](MATCHED/EVALUATION.md) is available in **Learn today** under **Generated**. It gives an item-level score and stores the run in the active profile. The blind review and learner pilot in this guide evaluate question quality before questions are added to the scored assessment pack.
 
-Run a practice session with `lattice practice`. It uses the mouse or keyboard, saves the completed run to the active profile and opens the usual summary and answer review. Add `--plain` for simple prompts. Omit the seed to get a fresh selection. A session allows up to 20 questions, one per topic. A fixed seed repeats the selection.
-
-```powershell
-.\.venv\Scripts\lattice.exe practice --seed 42 --count 5
-```
+Open `lattice`, choose **English / Vocabulary / Settings / Source / Generated**, then save settings. Select **Learn today**. A session allows up to 20 questions, one per topic. A fixed seed repeats the selection.
 
 For question development, create a private study outside Git in a new folder. The same folder holds both review slots. Keep it separate from personal profiles.
 

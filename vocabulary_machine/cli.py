@@ -4,13 +4,10 @@ import argparse
 import json
 import os
 import shutil
-import secrets
 import sys
 from collections import Counter
-from datetime import date
-from functools import partial
 
-from . import automation, packs, profile, reports, session, terminal
+from . import automation, packs, profile, reports, session
 
 
 def positive(value):
@@ -22,11 +19,17 @@ def positive(value):
 
 def parser():
     command = os.path.splitext(os.path.basename(sys.argv[0]))[0]
-    root = argparse.ArgumentParser(prog="vocab" if command == "vocab" else "lattice",
-                                   description="Lattice • Explore and practise word meanings locally.")
+    root = argparse.ArgumentParser(
+        prog="vocab" if command == "vocab" else "lattice",
+        usage="%(prog)s [--plain] [--profile PATH]",
+        description="Run lattice, then select English -> Vocabulary -> Learn today. "
+                    "Use Settings to change question source, answers and reviews.",
+        epilog="For automation and contributor commands see DOCS/CLI_PROTOCOL.md and DOCS/OFFLINE/STUDY.md.")
+    root.set_defaults(pack=None)
+    root.add_argument("--plain", action="store_true", help="Use simple text prompts.")
     root.add_argument("--profile", help="Use this profile for one command, without switching.")
     root.add_argument("--version", action="version", version="%(prog)s 0.1.0")
-    commands = root.add_subparsers(dest="command", required=True)
+    commands = root.add_subparsers(dest="command", metavar="utilities", title="Optional utilities")
 
     profiles = commands.add_parser("profile", help="Create, switch or locate your profile.")
     actions = profiles.add_subparsers(dest="action", required=True)
@@ -53,7 +56,7 @@ def parser():
     info = commands.add_parser("bands", help="Show item counts for each frequency band.")
     info.add_argument("--pack")
 
-    drafts = commands.add_parser("drafts", help="Generate and evaluate ungraded questions offline.")
+    drafts = commands.add_parser("drafts")
     actions = drafts.add_subparsers(dest="action", required=True)
     review = actions.add_parser("review", help="Work through one private blind or check worksheet.")
     review.add_argument("worksheet", help="Path to your blind-N.json or check-N.json.")
@@ -77,21 +80,21 @@ def parser():
                                 help="Reuse the same anonymous study number for repeat visits.")
             action.add_argument("--count", type=positive, default=10)
 
-    test = commands.add_parser("test", help="Take a test or exchange a JSON test session.")
+    test = commands.add_parser("test", description="JSON sessions only. For learning, open lattice.")
     test.add_argument("action", nargs="?", choices=("start", "submit", "rate"))
     test.add_argument("--mode", choices=("explain", "choose"))
     test.add_argument("--continue", dest="previous", metavar="RUN_ID",
-                      help="Continue a saved human test by ID or use latest.")
+                      help=argparse.SUPPRESS)
     test.add_argument("--interface", choices=("json",))
     test.add_argument("--respondent", choices=("ai", "human"))
     test.add_argument("--session", help="Original public question file for submit or rate.")
     test.add_argument("--answers", help="JSON answer or self-rating file.")
     test.add_argument("--output", help="Write a new public question file on start.")
-    practice = commands.add_parser("practice", help="Practise generated English meaning questions and save the result.")
+    practice = commands.add_parser("practice", description="Moved to Vocabulary settings under Generated.")
     practice.add_argument("--count", type=positive, default=5, help="Questions to practise, up to 20.")
     practice.add_argument("--seed", type=int, help="Repeat the same question selection.")
     practice.add_argument("--plain", action="store_true", help="Use simple text prompts.")
-    learn = commands.add_parser("learn", help="Review due words and learn new ones.")
+    learn = commands.add_parser("learn")
     learn.add_argument("action", choices=("today",))
     learn.add_argument("--dictionary", action="store_true", help="Include additional OEWN practice material.")
     for command in (learn, test):
@@ -99,7 +102,7 @@ def parser():
         command.add_argument("--band", choices=packs.BANDS, help="Limit test or new words to one group.")
         command.add_argument("--response-language", help="Language tag for typed explanations.")
         command.add_argument("--pack", help="Path to a language pack JSON file.")
-        command.add_argument("--plain", action="store_true", help="Use simple text prompts.")
+        command.add_argument("--plain", action="store_true", default=argparse.SUPPRESS, help="Use simple text prompts.")
     return root
 
 
@@ -131,8 +134,8 @@ def results(root, data, args):
         if not data["runs"]:
             print("No completed runs yet.")
         for r in reversed(data["runs"]):
-            print(r["id"], r["completed"][:10], r["respondent"], r["language"], r["kind"],
-                  r["mode"], r["summary"]["total"], "words")
+            print(r["id"], r["completed"][:10], r["respondent"], *profile.scope(r),
+                  reports.source_label(r), r["mode"], r["summary"]["total"], "words")
         return
     if args.action == "remove" and args.id == "latest":
         raise ValueError("Removal requires the full run ID.")
@@ -147,93 +150,19 @@ def results(root, data, args):
         print(f"Removed {args.id}")
 
 
-def prepare(args, root, data, automated, pack, ranks):
-    settings = data["settings"]
-    learning = args.command == "learn"
-    practicing = args.command == "practice"
-    items = list(pack["items"])
-    state = None
-    if learning:
-        mode = "explain"
-        state = profile.progress(root, pack["language"])
-        if args.dictionary:
-            if args.pack:
-                raise ValueError("--dictionary requires the built-in English pack.")
-            items.extend(packs.extra_practice(pack, ranks))
-        elif not args.pack:
-            # Previously introduced dictionary words still come due in ordinary sessions.
-            items.extend(v["card"] for v in state.values() if "card" in v)
-        count = args.count or settings["daily_new"]
-        questions = session.daily(items, state, count, args.band, date.today().isoformat())
-        if not questions:
-            print("No reviews or new words available for this selection today.")
-            if not args.pack and not args.dictionary:
-                print("For more words after the pilot bank, use learn today --dictionary.")
-            return None
-    elif practicing:
-        if args.count > 20:
-            raise ValueError("Choose at most 20 practice questions, one per topic.")
-        from . import contrasts
-        seed = args.seed if args.seed is not None else secrets.randbelow(2**32)
-        generated, questions = contrasts.practice(seed, args.count)
-        mode = "choose"
-        respondent = "human"
-        run = session.create(pack, questions, mode, respondent, None)
-        run["kind"] = "practice"
-        run["data"].update(version=generated["version"], dictionary=generated["dictionary"],
-                           frequency=generated["frequency"])
-        run["practice_seed"] = seed
-        return run
-    else:
-        if args.previous:
-            previous = profile.load_result(root, data, args.previous)
-            seen = profile.series_items(root, data, previous)
-            fresh = session.remaining(pack, previous, seen)
-            return session.follow_up(pack, previous, fresh, args.count or settings["test_count"])
-        mode = args.mode or "choose"
-        if mode == "choose" and args.response_language:
-            raise ValueError("--response-language applies to explanations.")
-        count = args.count or settings["test_count"]
-        questions = packs.sample(items, count, args.band)
-        if not questions or (args.count and len(questions) < count):
-            raise ValueError(f"Only {len(questions)} items available for this selection.")
-    respondent = (args.respondent or "ai") if automated else "human"
-    run = session.create(pack, questions, mode, respondent, args.response_language, state)
-    if not learning and args.band:
+def start_json(args, root, data):
+    pack, _ = packs.load(args.pack)
+    mode = args.mode or "choose"
+    if mode == "choose" and args.response_language:
+        raise ValueError("--response-language applies to explanations.")
+    count = args.count or data["settings"]["test_count"]
+    questions = packs.sample(pack["items"], count, args.band)
+    if not questions or (args.count and len(questions) < count):
+        raise ValueError(f"Only {len(questions)} items available for this selection.")
+    run = session.create(pack, questions, mode, args.respondent or "ai", args.response_language)
+    if args.band:
         run["band_filter"] = args.band
-    return run
-
-
-def play(root, data, pack, run_data, plain, count):
-    while True:
-        record = session.finish(run_data, *terminal.collect(run_data, plain))
-        with profile.lock(root):
-            profile.recover(root)
-            current = profile.manifest(root)
-            if current["profile_id"] != data["profile_id"]:
-                raise ValueError("The profile at this location changed during the session.")
-            if record["kind"] == "learn":
-                before, after = ([r["id"] for r in m["runs"] if r["kind"] == "learn"
-                                  and r["language"] == record["language"]] for m in (data, current))
-                if before != after:
-                    raise ValueError("Learning progress changed in another window. Restart today's session.")
-                fresh = None
-            elif record["kind"] == "test":
-                seen = profile.series_items(root, current, record)
-                this_round = {q["item_id"] for q in record["questions"]}
-                if seen & this_round:
-                    raise ValueError("Another window completed these questions. Continue the latest round.")
-                fresh = session.remaining(pack, record, seen | this_round)
-            else:
-                fresh = None
-            profile.commit(root, record)
-        # Saving precedes review. No profile lock is held while waiting for input.
-        more = terminal.result_actions(record, plain, None if fresh is None else len(fresh))
-        print(f"Run ID  {record['id']}")
-        print(f"Saved   {profile.result_path(root, record['id'])}")
-        if not more:
-            return
-        run_data = session.follow_up(pack, record, fresh, count)
+    return automation.start(root, run, args.output)
 
 
 def run(args, automated):
@@ -249,12 +178,24 @@ def run(args, automated):
         print(profile.activate(args.path, args.action == "create"))
         return
     interactive = not automated and sys.stdin.isatty() and sys.stdout.isatty()
-    if args.command == "test":
-        if args.previous and (automated or args.mode or args.band or args.response_language):
-            raise ValueError("--continue inherits the human test's mode, band and response language.")
-        if not automated and any((args.interface, args.respondent, args.session, args.answers, args.output)):
-            raise ValueError("For JSON use test start, test submit or test rate.")
-        if automated and args.plain:
+    if args.command in (None, "learn"):
+        if not interactive:
+            print("Open lattice in a terminal, then select English -> Vocabulary -> Learn today.")
+            return
+        if args.command == "learn" and args.dictionary and args.pack:
+            raise ValueError("--dictionary requires the built-in English pack.")
+        from .app import App
+        return App(args, plain).run()
+    if args.command == "practice" or (args.command == "test" and not automated):
+        source = "Generated" if args.command == "practice" else "Predefined"
+        print("Open lattice and select English -> Vocabulary. "
+              f"In Settings choose {source}, save, then select Learn today. "
+              "Open History to plan fresh questions from a saved series.")
+        return
+    if automated:
+        if args.previous:
+            raise ValueError("Use History in Lattice to plan fresh questions.")
+        if args.plain:
             raise ValueError("--plain is for interactive sessions.")
         if args.action == "start" and (args.answers or args.session):
             raise ValueError("Use --output for a new session.")
@@ -263,10 +204,7 @@ def run(args, automated):
         if args.action in ("submit", "rate") and any((args.mode, args.respondent, args.pack,
                 args.output, args.count, args.band, args.response_language)):
             raise ValueError("Choose session settings only on test start.")
-    prompt = partial(terminal.profile_prompt, use_plain=plain) if interactive else None
-    root = profile.select(args.profile, prompt)
-    if interactive and args.command == "test" and not args.mode and not args.previous:
-        args.mode = terminal.test_mode(plain)
+    root = profile.select(args.profile)
     with profile.lock(root):
         profile.recover(root)
         data = profile.manifest(root)
@@ -275,19 +213,9 @@ def run(args, automated):
             return
         if args.command == "results":
             return results(root, data, args)
-        if automated and args.action != "start":
-            return automation.submit(root, args)
-        if not automated and not interactive:
-            if args.command == "practice":
-                raise ValueError("Run practice in an interactive terminal.")
-            raise ValueError("Use an interactive terminal or vocab test start --interface json.")
-        pack, ranks = packs.load(getattr(args, "pack", None))
-        session_data = prepare(args, root, data, automated, pack, ranks)
-        if not session_data:
-            return
-        if automated:
-            return automation.start(root, session_data, args.output)
-    play(root, data, pack, session_data, plain, args.count or data["settings"]["test_count"])
+        if args.action == "start":
+            return start_json(args, root, data)
+        return automation.submit(root, args)
 
 
 def main():

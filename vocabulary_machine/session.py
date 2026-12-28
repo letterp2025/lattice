@@ -42,6 +42,7 @@ def create(pack, items, mode, respondent, response_language, state=None):
         "schema": 1, "id": uuid4().hex, "started": profile.now(),
         "kind": "learn" if state is not None else "test", "mode": mode,
         "respondent": respondent, "language": language,
+        "subject": language, "submodule": "vocabulary", "question_source": "predefined",
         "response_language": packs.language_id(response_language or language),
         "version": "0.1.0", "data": {k: pack[k] for k in ("version", "dictionary", "frequency")},
         "questions": questions,

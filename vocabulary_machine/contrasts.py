@@ -227,9 +227,9 @@ def generate(seed, per_band, evaluation=True, *, prepared=None, matched=False):
                 rejected=dict(Counter(reason for reason, _ in rejected)))
 
 
-def practice(seed, count):
+def practice(seed, count, *, prepared=None):
     """Pick one key rotation from each matched topic for a saved practice run."""
-    pack = generate(seed, 12, matched=True)
+    pack = generate(seed, 12, matched=True, prepared=prepared)
     groups = {}
     for item in pack["items"]:
         groups.setdefault(item["family"], []).append(item)

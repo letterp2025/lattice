@@ -1,0 +1,383 @@
+"""The Vocabulary submodule. Only the displayed plan can start a round."""
+
+import secrets
+from dataclasses import asdict, dataclass, replace
+from datetime import date
+from zipfile import BadZipFile
+
+from . import packs, profile, reports, session, terminal
+
+
+@dataclass(frozen=True)
+class Settings:
+    source: str = "predefined"
+    answer: str = "explain"
+    schedule: bool = True
+    daily: int = 3
+    count: int = 10
+    generated_count: int = 5
+    seed: int | None = None
+    band: str | None = None
+    response_language: str | None = None
+
+    @property
+    def mode(self):
+        return {"generated": "choose", "dictionary": "explain"}.get(self.source, self.answer)
+
+    @property
+    def scheduled(self):
+        return self.source == "dictionary" or (self.mode == "explain" and self.schedule)
+
+    @property
+    def size_key(self):
+        if self.source == "generated":
+            return "generated_count"
+        return "daily" if self.scheduled else "count"
+
+    @property
+    def size(self):
+        return getattr(self, self.size_key)
+
+    def for_series(self, record):
+        return replace(self, source="predefined", answer=record["mode"], schedule=False,
+                       band=record.get("band_filter"), response_language=record["response_language"])
+
+
+def preferences(data, language, args):
+    stored = data["settings"]
+    defaults = Settings(daily=stored["daily_new"], count=stored["test_count"])
+    settings = replace(defaults, **stored.get("vocabulary", {}).get(language, {}))
+    if args.pack and settings.source != "predefined":
+        settings = replace(settings, source="predefined")
+    if args.command == "learn" and any((args.dictionary, args.count, args.band, args.response_language)):
+        # The legacy shortcut supplies daily overrides for this visit.
+        settings = replace(settings, source="dictionary" if args.dictionary else "predefined",
+                           answer="explain", schedule=True, daily=args.count or settings.daily,
+                           band=args.band, response_language=args.response_language)
+    return settings
+
+
+def save_preferences(root, profile_id, language, settings):
+    with profile.lock(root):
+        profile.recover(root)
+        data = profile.manifest(root)
+        if data["profile_id"] != profile_id:
+            raise ValueError("The profile changed. Reopen Vocabulary.")
+        data["settings"].setdefault("vocabulary", {})[language] = asdict(settings)
+        profile.write(root / "profile.json", data)
+
+
+def describe(record):
+    return f"{reports.source_label(record)} / {record['mode'].title()} / {record['summary']['total']}"
+
+
+def review(app, record, *, history=False):
+    remaining = None
+    if record["kind"] == "test" and record["respondent"] == "human":
+        try:
+            pack, _ = packs.load(app.args.pack)
+            with profile.lock(app.root):
+                profile.recover(app.root)
+                seen = profile.series_items(app.root, profile.manifest(app.root), record)
+            remaining = len(session.remaining(pack, record, seen))
+        except (OSError, ValueError, KeyError):
+            # Missing or changed packs must not prevent review of saved answers.
+            pass
+    return terminal.result_actions(record, app.plain, remaining, history=history)
+
+
+def about_sources(app, built_in):
+    explanation = "Predefined questions and their meanings are saved in the selected pack."
+    if built_in:
+        explanation += ("\nGenerated questions combine prepared sentences with related meanings."
+                        "\nDictionary cards pair an Open English Wordnet meaning with an example."
+                        "\nAI helped prepare material in advance.")
+    app.notice("How questions are made", explanation + "\nEverything runs offline without a live AI service.")
+
+
+def edit(app, settings, pack, previous):
+    title = "Vocabulary  /  Settings"
+    built_in = not app.args.pack
+    while True:
+        generated = settings.source == "generated"
+        size_label = "New words per day" if settings.scheduled else "Questions this round"
+        options = {"source": f"Source   {reports.SOURCES[settings.source]}"}
+        notes = []
+        if settings.source == "predefined":
+            options["answer"] = f"Answer   {reports.FORMATS[settings.mode]}"
+            notes.append(f"{len(pack['items'])} questions written in advance.")
+        elif generated:
+            notes.append("Related meanings form the choices. One word per topic, up to 20.")
+            notes.append("Choose only. No scheduled reviews. Words may repeat between rounds.")
+        else:
+            notes.append("Add local dictionary examples to the new word pool.")
+            notes.append("Dictionary cards require Explain with scheduled reviews.")
+        if settings.mode == "explain":
+            if settings.source == "predefined":
+                options["schedule"] = "Scheduled reviews   " + ("On" if settings.schedule else "Off")
+            options["language"] = "Explanation language   " + (settings.response_language or pack["language"])
+        elif not generated:
+            notes.append("Choose leaves review dates unchanged. Use Explain to schedule reviews.")
+        options["size"] = f"{size_label}   {settings.size}"
+        if generated:
+            seed = "Random" if settings.seed is None else settings.seed
+            options["seed"] = f"Question selection seed   {seed}"
+        else:
+            options["band"] = "Frequency   " + (f"Band {settings.band}" if settings.band else "All bands")
+        if previous:
+            notes.append("Saving settings starts a new selection. The series stays in History.")
+        options.update(save="Save settings", back="Back without saving", home="Home")
+        action = app.menu(title, "\n".join(notes), options)
+        try:
+            if action == "back":
+                return None
+            if action == "save":
+                return settings
+            if action == "source":
+                options = {"predefined": "Predefined  /  Questions written in advance"}
+                if built_in:
+                    options.update(generated="Generated  /  Related meanings, assembled offline",
+                                   dictionary="Predefined + dictionary  /  More examples")
+                options.update(info="How questions are made", back="Back")
+                selected = app.menu(title, "Where should new questions come from?", options)
+                if selected == "info":
+                    about_sources(app, built_in)
+                elif selected != "back":
+                    settings = replace(settings, source=selected)
+            if action == "answer":
+                selected = app.menu(title, "How would you like to answer?", {**reports.FORMATS, "back": "Back"})
+                if selected != "back":
+                    settings = replace(settings, answer=selected)
+            if action == "schedule":
+                settings = replace(settings, schedule=not settings.schedule)
+            if action == "size":
+                value = terminal.field(title, size_label, app.plain)
+                if not value.isdecimal() or int(value) < 1 or (generated and int(value) > 20):
+                    raise ValueError("Choose 1 to 20 questions." if generated else "Enter a positive whole number.")
+                settings = replace(settings, **{settings.size_key: int(value)})
+            if action == "seed":
+                value = terminal.field(title, "Use a whole number to repeat a set. Leave blank for random.",
+                                       app.plain, "random")
+                settings = replace(settings, seed=None if value.lower() == "random" else int(value))
+            if action == "language":
+                value = terminal.field(title, "Language tag for your explanations, such as en or es.\n"
+                                       "This records your choice without translating the words.", app.plain)
+                settings = replace(settings, response_language=packs.language_id(value))
+            if action == "band":
+                bands = dict(zip(packs.BANDS, ("1 to 1,000", "1,001 to 2,000", "2,001 to 3,000",
+                                               "3,001 to 5,000", "5,001 and above", "No rank")))
+                choices = {"all": "All bands"}
+                choices.update({b: f"Band {b}   {ranks}" for b, ranks in bands.items()})
+                choices["back"] = "Back"
+                selected = app.menu(title, "Band 1 is most common. Due reviews span all bands.", choices)
+                if selected != "back":
+                    settings = replace(settings, band=None if selected == "all" else selected)
+        except terminal.Back:
+            continue
+        except ValueError as error:
+            app.notice(title, str(error))
+
+
+def prepare(pack, settings, state, extra, previous, fresh, prepared):
+    """Build the preview and its exact questions from the same profile snapshot."""
+    today = date.today().isoformat()
+    language = pack["language"]
+    items = list(pack["items"])
+    due = sum(v["due"] <= today for v in state.values())
+    run = None
+    introduced = 0
+    notes = []
+    if settings.source == "generated":
+        from . import contrasts
+        seed = settings.seed if settings.seed is not None else secrets.randbelow(2**32)
+        generated, questions = contrasts.practice(seed, settings.size, prepared=prepared)
+        run = session.create(generated, questions, "choose", "human", None)
+        run.update(kind="practice", practice_seed=seed)
+        amount = f"{len(questions)} questions  /  One per topic"
+        if settings.seed is not None:
+            notes.append(f"Fixed selection seed {seed}")
+    elif settings.scheduled:
+        if settings.source == "dictionary":
+            items.extend(extra)
+        ids = {item["id"] for item in items}
+        if not pack.get("custom"):
+            items.extend(v["card"] for key, v in state.items() if key not in ids and "card" in v)
+            ids.update(i["id"] for i in items)
+        questions = session.daily(items, state, settings.daily, settings.band, today)
+        reviews = sum(q["id"] in state for q in questions)
+        amount = f"{reviews} due for review  /  {len(questions) - reviews} new"
+        available = sum(i["id"] not in state and (not settings.band or i["band"] == settings.band)
+                        for i in items)
+        introduced = sum(v["introduced"] == today for key, v in state.items() if key in ids)
+        notes.append(f"Daily goal   {introduced}/{settings.daily} introduced  /  {available} unseen")
+        if not questions and introduced >= settings.daily:
+            notes.append("Daily goal reached. Raise the target in Settings for more words." if available
+                         else "Daily goal reached. Change the selection in Settings for more words.")
+        if due > reviews:
+            notes.append(f"{due - reviews} other reviews need their original pack.")
+        if any(q.get("dictionary_card") and q["id"] in state for q in questions):
+            notes.append("Includes dictionary reviews.")
+        if questions:
+            run = session.create(pack, questions, "explain", "human", settings.response_language, state)
+        else:
+            upcoming = [v["due"] for v in state.values() if v["due"] > today]
+            if upcoming:
+                notes.append(f"Next review   {min(upcoming)}")
+    else:
+        if previous:
+            available = len(fresh)
+            if fresh:
+                run = session.follow_up(pack, previous, fresh, settings.count)
+            notes.append(f"Fresh questions from the series saved {previous['completed'][:10]}.")
+        else:
+            available = sum(not settings.band or i["band"] == settings.band for i in items)
+            questions = packs.sample(items, settings.count, settings.band)
+            if questions:
+                run = session.create(pack, questions, settings.mode, "human",
+                                     settings.response_language if settings.mode == "explain" else None)
+        amount = f"{min(available, settings.count)} questions  /  {available} available"
+    if run:
+        run["question_source"] = settings.source
+        if settings.source != "generated" and settings.band:
+            run["band_filter"] = settings.band
+    source = reports.SOURCES[settings.source]
+    answer = reports.FORMATS[settings.mode]
+    if settings.mode == "explain":
+        answer += f" ({settings.response_language or language})"
+    feedback = "Score and answers at the end"
+    if settings.mode == "explain":
+        feedback = "Compare and rate " + ("after each word" if settings.scheduled else "at the end")
+    scheduling = "On  /  Your ratings set the dates" if settings.scheduled else "Off"
+    if due and not settings.scheduled:
+        scheduling += f"  /  {due} still due today"
+    lines = [f"Today      {amount}", f"Source     {source}", f"Answer     {answer}",
+             f"Feedback   {feedback}", f"Reviews    {scheduling}"]
+    if settings.source != "generated" and settings.band:
+        label = "New words" if settings.scheduled else "Selection"
+        lines.append(f"{label}   Band {settings.band}")
+    if not run and (not settings.scheduled or introduced < settings.daily):
+        notes.append("No words left in this selection. Change the band or source in Settings.")
+    return run, "\n".join(lines + notes)
+
+
+def save_round(root, data, record):
+    with profile.lock(root):
+        profile.recover(root)
+        current = profile.manifest(root)
+        if current["profile_id"] != data["profile_id"]:
+            raise ValueError("The profile changed during this round. Reopen Vocabulary.")
+        if record["kind"] == "learn":
+            def learning_ids(manifest):
+                return [r["id"] for r in manifest["runs"] if r["kind"] == "learn"
+                        and profile.scope(r) == profile.scope(record)]
+
+            if learning_ids(current) != learning_ids(data):
+                raise ValueError("Another window updated your reviews. Reopen today's plan.")
+        if record.get("parent_id"):
+            if not any(r["id"] == record["parent_id"] for r in current["runs"]):
+                raise ValueError("This series changed in another window. Open History to select it again.")
+            seen = profile.series_items(root, current, record)
+            if seen.intersection(q["item_id"] for q in record["questions"]):
+                raise ValueError("Another window completed these questions. Reopen the series in History.")
+        profile.commit(root, record)
+
+
+def lookup(app, ranks):
+    word = terminal.field("Vocabulary  /  Look up a word", "Enter an English headword.", app.plain)
+    print("Reading Open English Wordnet...", flush=True)
+    senses = list(packs.lookup(word))
+    if not senses:
+        app.notice("Look up a word", "No exact dictionary entry. Try the base form.")
+        return
+    index = 0
+    while True:
+        member, sense, entry = senses[index]
+        rank = ranks.get(word.lower())
+        lines = [f"{member} ({packs.POS[sense[-1]]})   Rank {rank or '-'}   Band {packs.band(rank)}",
+                 *entry["definition"]]
+        for example in entry.get("example", []):
+            lines.append(example if isinstance(example, str) else example["text"])
+        lines.append("Open English Wordnet 2026 and Princeton WordNet | CC BY 4.0 | https://en-word.net/")
+        options = {}
+        if index + 1 < len(senses):
+            options["next"] = "Next meaning"
+        if index:
+            options["previous"] = "Previous meaning"
+        options.update(back="Back", home="Home")
+        action = app.menu(f"Meaning {index + 1} / {len(senses)}", "\n\n".join(lines), options)
+        if action == "back":
+            return
+        index += 1 if action == "next" else -1
+
+
+def open_module(app, language, previous=None):
+    root = app.root
+    pack, ranks = packs.load(app.args.pack)
+    pack["custom"] = bool(app.args.pack)
+    title = app.subjects[language].name + "  /  Vocabulary"
+    with profile.lock(root):
+        profile.recover(root)
+        initial = profile.manifest(root)
+    settings = preferences(initial, language, app.args)
+    extra = prepared = None
+    while True:
+        active = settings.for_series(previous) if previous else settings
+        day = date.today()
+        with profile.lock(root):
+            profile.recover(root)
+            data = profile.manifest(root)
+            if data["profile_id"] != initial["profile_id"]:
+                raise ValueError("Your active profile changed. Reopen Vocabulary.")
+            state = profile.progress(root, language)
+            fresh = None
+            if previous:
+                seen = profile.series_items(root, data, previous)
+                fresh = session.remaining(pack, previous, seen)
+        try:
+            if active.source == "dictionary" and extra is None:
+                print("Preparing local dictionary cards...", flush=True)
+                extra = list(packs.extra_practice(pack, ranks))
+            if active.source == "generated" and prepared is None:
+                from . import contrasts
+                print("Preparing related meanings from the local dictionary...", flush=True)
+                prepared = contrasts.catalog(dict(packs.synsets()), ranks, True, matched=True)
+            run, preview = prepare(pack, active, state, extra, previous, fresh, prepared)
+        except (OSError, ValueError, BadZipFile, KeyError) as error:
+            run = None
+            preview = f"{reports.SOURCES[active.source]} unavailable.\n{error}\nChoose a source in Settings."
+        options = {"learn": "Learn today"} if run else {}
+        options.update(settings="Settings", history="History")
+        if not run:
+            preview = "Learn today  /  No session available\n" + preview
+        if not app.args.pack:
+            options["lookup"] = "Look up a word"
+        if previous:
+            options["reset"] = "Clear series selection"
+        options.update(back="Back", home="Home")
+        action = app.menu(title, preview, options)
+        try:
+            if action == "back":
+                return
+            if action == "settings":
+                updated = edit(app, active, pack, previous)
+                if updated:
+                    save_preferences(root, data["profile_id"], language, updated)
+                    settings, previous = updated, None
+            elif action == "reset":
+                previous = None
+            elif action == "lookup":
+                lookup(app, ranks)
+            elif action == "history":
+                previous = app.history((language, "vocabulary")) or previous
+            elif action == "learn":
+                if active.scheduled and day != date.today():
+                    app.notice(title, "A new day has started. Check the updated plan.")
+                    continue
+                run["started"] = profile.now()
+                record = session.finish(run, *terminal.collect(run, app.plain))
+                save_round(root, data, record)
+                previous = record if review(app, record) else None
+        except terminal.Back:
+            continue
+        except (OSError, ValueError, BadZipFile) as error:
+            app.notice(title, str(error))

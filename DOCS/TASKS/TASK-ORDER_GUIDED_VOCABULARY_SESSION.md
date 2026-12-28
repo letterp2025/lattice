@@ -2,7 +2,13 @@
 
 **Accepted direction** Lattice is a general learning app. Start with **Lattice → English → Vocabulary → Learn today**. Each submodule has exactly one learner command, **Learn today**.
 
-**Status** Planning only. The screen designs, defaults and implementation steps below are proposed. The current CLI still exposes separate commands.
+**Status** Implemented. Runtime and learner review are pending. The examples below illustrate the flow. The initial answer format and counts remain proposed defaults.
+
+## Implementation notes
+
+[App navigation](../../vocabulary_machine/app.py) owns the subject list, profile and history. [Vocabulary](../../vocabulary_machine/vocabulary.py) owns settings, selection, dictionary lookup and the plan. [Terminal controls](../../vocabulary_machine/terminal.py) support clicks, keys and plain prompts. The [user guide](../../README.md) describes the command transition.
+
+**AI suggestion, implemented** Save settings by language under the profile's vocabulary settings. A series selected from History temporarily overrides the plan until it is cleared or completed. The next round requires Learn today. Preserve the existing review files and record kinds for compatibility. No new grading method is included.
 
 ## Creator direction
 

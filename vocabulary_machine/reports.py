@@ -5,6 +5,27 @@ from collections import Counter
 from .session import RATINGS
 
 
+SOURCES = {
+    "predefined": "Predefined questions",
+    "generated": "Generated from related meanings",
+    "dictionary": "Predefined + dictionary",
+}
+FORMATS = {"choose": "Choose a meaning", "explain": "Explain in your own words"}
+
+
+def source_label(record):
+    source = record.get("question_source")
+    if source in SOURCES:
+        return SOURCES[source]
+    if record.get("kind") == "practice" and "practice_seed" in record:
+        return SOURCES["generated"]
+    if any(q.get("dictionary_card") for q in record.get("questions", [])):
+        return "Includes dictionary cards"
+    if record.get("data", {}).get("version") == "en-pilot-1" and record["kind"] == "test":
+        return SOURCES["predefined"]
+    return "Source unknown"
+
+
 def pairs(record):
     responses = {row["id"]: row for row in record["responses"]}
     return [(q, responses[q["id"]]) for q in record["questions"]]
@@ -54,11 +75,15 @@ def summary(record):
     count = stats["total"]
     choose = record["mode"] == "choose"
     learning = record["kind"] == "learn"
-    mode = ("Daily learning" if learning else "Choose practice" if record["kind"] == "practice"
-            else "Meaning recognition" if choose else "Explain")
+    mode = FORMATS[record["mode"]]
     who = "Human" if record["respondent"] == "human" else "AI"
     language = "English" if record["language"] == "en" else record["language"]
-    lines = [f"{language}  |  {mode}  |  {who}  |  {record['data']['version']}"]
+    lines = [f"{language}  |  Vocabulary  |  {who}  |  {record['completed'][:10]}",
+             f"{source_label(record)}  |  {mode}",
+             "Review dates updated" if learning else "Review dates unchanged"]
+    if learning and record.get("question_source") == "predefined" and any(
+            q.get("dictionary_card") for q in record["questions"]):
+        lines.append("Includes dictionary reviews.")
     if choose:
         outcomes = stats["outcomes"]
         correct = outcomes["correct"]
@@ -70,14 +95,11 @@ def summary(record):
             f"Hint opened {correct_fraction(stats['assisted_counts'])}",
             "", "FREQUENCY BANDS    Correct / sampled",
         ]
-        if record["kind"] == "practice":
-            lines.insert(1, f"Question set seed {record['practice_seed']}")
-            lines.insert(3, "Practice answers are saved for this session. No vocabulary level is calculated.")
         lines.extend(band_line(band, row) for band, row in stats["bands"].items())
-        if correct == count and record["kind"] == "practice":
-            lines += ["", "All practice questions answered correctly."]
-        elif correct == count:
-            lines += ["", "All sampled meanings recognized. No upper limit found."]
+        if "practice_seed" in record:
+            lines.append(f"Question set seed {record['practice_seed']}")
+        if correct == count:
+            lines += ["", "All sampled meanings recognized."]
         else:
             lines += ["", "These counts describe this sample only."]
     else:
@@ -90,6 +112,7 @@ def summary(record):
     words = [q["word"] for q, r in pairs(record) if revisit(r)]
     extra = f" (+{len(words) - 5} more)" if len(words) > 5 else ""
     lines.append("Revisit    " + (", ".join(words[:5]) + extra if words else "None"))
+    lines.append(f"Data version    {record['data']['version']}")
     return "\n".join(lines)
 
 

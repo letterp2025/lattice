@@ -4,7 +4,7 @@
 
 **Version**  0.4
 
-**Scope**  The [first CLI](../README.md) includes Choose and Explain tests, daily practice and an English pilot pack. The sample size, book frequency bands, controls and review schedule are proposed defaults. Learner evaluation is pending.
+**Scope**  The [guided CLI](../README.md) offers Choose and Explain under Learn today, with an English pilot pack and optional scheduled reviews. The sample size, book frequency bands, controls and review schedule are proposed defaults. Learner evaluation is pending.
 
 ## Recommendation
 
@@ -47,11 +47,11 @@ For a scored test, show reference explanations after the session so one answer d
 
 ### Word selection and classification
 
-**Accepted direction**  Lattice must support offline vocabulary question generation and scoring without AI. [Task order 04](TASKS/TASK-ORDER_OFFLINE_QUESTION_GENERATION.md) covers the offline generator and evaluation process. The [first evaluation](OFFLINE/EVALUATION.md) found potential ambiguity and weak alternatives. The current test still draws from authored items.
+**Accepted direction**  Lattice must support offline vocabulary question generation and scoring without AI. [Task order 04](TASKS/TASK-ORDER_OFFLINE_QUESTION_GENERATION.md) covers the offline generator and evaluation process. The [first evaluation](OFFLINE/EVALUATION.md) found potential ambiguity and weak alternatives. The Predefined source draws from authored items.
 
 **Proposed and tested mechanically.** The [contrast experiment](OFFLINE/CONTRASTS/EVALUATION.md) groups three words by a specific difference and uses each meaning as the key once. Equal exposure balances choice length across the group. Independent checks of ambiguity and learner appeal are still pending.
 
-**Available for practice, 2026-12-28.** The [matched question method](OFFLINE/MATCHED/EVALUATION.md) holds the sentence and hint constant across three targets. `lattice practice` uses these questions in the main app, saves each run and reports item-level accuracy. This feature does not calculate an overall vocabulary level. Independent question review and learner evidence are still needed before these items enter the scored assessment pack.
+**Available for practice, 2026-12-28.** The [matched question method](OFFLINE/MATCHED/EVALUATION.md) holds the sentence and hint constant across three targets. **Learn today** with **Generated** selected uses these questions in the main app, saves each run and reports item-level accuracy. This feature does not calculate an overall vocabulary level. Independent question review and learner evidence are still needed before these items enter the scored assessment pack.
 
 Use a documented frequency list for the selected target language to create common-to-less-common groups. Group lemmas by their list rank and keep words missing from the list marked **unranked**. Frequency is a practical way to sample a language; it is not a complete definition of difficulty or a guarantee that every learner knows words in that order.
 
@@ -63,7 +63,7 @@ Treat a **headword or lemma** as the item being tested. Do not infer that knowin
 
 ### Results and follow-up rounds
 
-The [result screen and follow-up commands](../README.md#review-or-continue) report one round at a time. The selection rule uses observed responses to choose fresh items. It does not estimate ability. Opening a hint tells us only that the hint was displayed. A correct answer with a hint retains full credit in the round summary.
+The [result screen and series selection](../README.md#review-or-continue) report one round at a time. The selection rule uses observed responses to choose fresh items. It does not estimate ability. Opening a hint tells us only that the hint was displayed. A correct answer with a hint retains full credit in the round summary.
 
 ### Proposed grading method
 

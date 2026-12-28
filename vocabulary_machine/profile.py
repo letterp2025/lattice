@@ -88,19 +88,21 @@ def activate(value, create=False):
     return root
 
 
-def select(explicit, prompt=None):
+def select(explicit, prompt=None, *, switch=False):
     if explicit:
         root = folder(explicit)
         manifest(root)
         return root
     path = registry()
     saved = read(path).get("active") if path.exists() else None
-    if saved and (Path(saved) / "profile.json").is_file():
+    if not switch and saved and (Path(saved) / "profile.json").is_file():
         manifest(Path(saved))
         return Path(saved)
     if prompt is None:
         raise ValueError("No available profile. Use profile create PATH, profile open PATH or --profile PATH.")
     message = "Saved profile unavailable." if saved else "Welcome to Lattice."
+    if switch:
+        message = "Open or create a profile."
     while True:
         create, value = prompt(message, Path.home() / "Lattice")
         if not value:
@@ -140,6 +142,11 @@ def series_items(root, data, previous):
     return seen
 
 
+def scope(record):
+    # Schema 1 records before guided navigation all came from Vocabulary.
+    return record.get("subject", record.get("language")), record.get("submodule", "vocabulary")
+
+
 def progress(root, language):
     path = root / "learning" / f"{language}.json"
     return read(path) if path.exists() else {}
@@ -161,10 +168,11 @@ def recover(root):
     if not deleting:
         record = read(path)
         runs.append({k: record[k] for k in (
-            "id", "kind", "completed", "respondent", "language", "mode", "summary"
+            "id", "kind", "completed", "respondent", "summary"
         )})
-        if "series_id" in record:
-            runs[-1]["series_id"] = record["series_id"]
+        for field in ("series_id", "subject", "submodule", "language", "mode", "question_source"):
+            if field in record:
+                runs[-1][field] = record[field]
     data["runs"] = runs
     language = change.get("learning")
     if language:
@@ -172,7 +180,7 @@ def recover(root):
             raise ValueError("Invalid language in pending change.")
         state = {}
         for entry in runs:
-            if entry["kind"] == "learn" and entry["language"] == language:
+            if entry["kind"] == "learn" and scope(entry) == (language, "vocabulary"):
                 for answer in read(result_path(root, entry["id"]))["responses"]:
                     state[answer["item_id"]] = answer["progress"]
         write(root / "learning" / f"{language}.json", state)
@@ -192,7 +200,7 @@ def commit(root, record, *, delete=False):
     change = {"id": record["id"], "action": "delete" if delete else "save"}
     if not delete:
         change["record"] = record
-    if record["kind"] == "learn":
+    if record["kind"] == "learn" and scope(record) == (record.get("language"), "vocabulary"):
         change["learning"] = record["language"]
     write(root / ".pending.json", change)
     recover(root)

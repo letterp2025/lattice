@@ -4,7 +4,7 @@
 
 ## External respondents
 
-The CLI can exchange questions and answers with any program that reads JSON. It includes no model or network service. Use an active profile or put `--profile PATH` before `test`. An absent profile produces an error without a prompt. The example uses a single question for clarity.
+For interactive use, open `lattice` and choose English / Vocabulary / Learn today. The CLI can exchange questions and answers with any program that reads JSON. It includes no model or network service. Use an active profile or put `--profile PATH` before `test`. An absent profile produces an error without a prompt. The example uses a single question for clarity.
 
 ```text
 vocab test start --interface json --respondent ai --mode choose --count 1 --output session.json
@@ -47,7 +47,7 @@ Finished sessions are consumed once. To resume an unfinished session, reuse the 
 
 ## Additional languages
 
-Supply `--pack PATH.json` to `test`, `test start`, `learn today` or `bands`. Put a UTF-8 file named `PATH.txt` beside it with the ranked headwords in descending frequency order, separated by whitespace. Exact matching lets each pack choose its spelling convention. Phrases without a matching single token are unranked. The UI uses English labels. The optional OEWN expansion and `lookup` command are specific to the built-in English dictionary.
+Supply `--pack PATH.json` to `test start`, `learn today` or `bands`. Put a UTF-8 file named `PATH.txt` beside it with the ranked headwords in descending frequency order, separated by whitespace. Exact matching lets each pack choose its spelling convention. Phrases without a matching single token are unranked. The UI uses English labels. The optional OEWN expansion and `lookup` command are specific to the built-in English dictionary.
 
 Use the [English pack](../vocabulary_machine/packs/en.json) as the schema example.
 
