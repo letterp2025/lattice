@@ -6,3 +6,4 @@
 | [02 • Readable results](TASK-ORDER_READABLE_RESULTS.md) | Implemented, runtime review pending | Summarize saved results and review individual responses. |
 | [03 • Follow-up rounds](TASK-ORDER_FOLLOW_UP_ROUNDS.md) | Implemented, grading method proposed | Continue a human test with fresh questions and document a grading proposal. |
 | [04 • Offline question generation](TASK-ORDER_OFFLINE_QUESTION_GENERATION.md) | [Matched questions](../OFFLINE/MATCHED/EVALUATION.md) usable through saved main-app practice, quality review ongoing | Generate Choose questions locally and check that both wrong options are plausible while only one answer is defensible. |
+| [05 • One guided vocabulary session](TASK-ORDER_GUIDED_VOCABULARY_SESSION.md) | Proposed | Launch with `lattice`, show the question source, answer style and review schedule, and start from one screen. |
