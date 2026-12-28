@@ -1,8 +1,8 @@
 # Can the sentence give away the answer?
 
-**2026-12-28 · Proposed method, tested mechanically.** The ungraded preview and independent review tools are ready to use. Human judgments and learner responses are pending. The scored test still uses the 40 authored items.
+**2026-12-28 · Available for saved practice.** `lattice practice` runs the matched questions through the main app and saves item-level results in the profile. Mechanical checks passed. Independent human judgments and learner responses are pending before any of these questions are added to the scored assessment pack.
 
-[Try the preview or start a study](../STUDY.md) · [Frozen questions with keys](drafts.json) · [Initial review record](REVIEW.md) · [Previous experiment](../CONTRASTS/EVALUATION.md) · [Task order 04](../../TASKS/TASK-ORDER_OFFLINE_QUESTION_GENERATION.md)
+[Run practice or start a question review](../STUDY.md) · [Frozen questions with keys](drafts.json) · [Initial review record](REVIEW.md) · [Previous question method](../CONTRASTS/EVALUATION.md) · [Task order 04](../../TASKS/TASK-ORDER_OFFLINE_QUESTION_GENERATION.md)
 
 ## What the experiment changed
 
@@ -40,7 +40,7 @@ The parts of a day remain on hold because afternoon and evening can overlap. The
 
 ## What is usable now
 
-The [preview](../STUDY.md#try-a-question-or-prepare-a-review) uses one question per group and explains the three meanings. It saves no answers and does not touch the profile. Each reviewer can work through a private worksheet in short sessions, with no need to edit JSON. For seed 42 each worksheet includes 60 drafts, five sampled rejects, eight authored comparisons and three deliberately flawed controls. Both blind worksheets must be complete and locked before either check sheet is issued.
+The main app's `lattice practice` command uses one question per group, records the response and shows the three meanings in the answer review. Its result is saved under the active profile and reports the performance from that run. It does not turn the result into a vocabulary-level grade. Each reviewer can work through a private worksheet in short sessions, with no need to edit JSON. For seed 42 each worksheet includes 60 drafts, five sampled rejects, eight authored comparisons and three deliberately flawed controls. Both blind worksheets must be complete and locked before either check sheet is issued.
 
 The [pilot](../STUDY.md#ungraded-learner-pilot) prioritizes unseen items with fewer first attempts. A concern about a second defensible choice or a giveaway pauses the entire group for future visits. A missed ambiguous control blocks the pilot. Selection counts and inspection flags cannot establish the quality of a participant's explanation.
 

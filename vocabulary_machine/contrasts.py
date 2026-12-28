@@ -225,3 +225,17 @@ def generate(seed, per_band, evaluation=True, *, prepared=None, matched=False):
                 dictionary=pack["dictionary"], frequency=pack["frequency"], source=CREDIT,
                 status="draft", items=items, skipped=skipped, rejected_sample=list(samples.values())[:5],
                 rejected=dict(Counter(reason for reason, _ in rejected)))
+
+
+def practice(seed, count):
+    """Pick one key rotation from each matched topic for a saved practice run."""
+    pack = generate(seed, 12, matched=True)
+    groups = {}
+    for item in pack["items"]:
+        groups.setdefault(item["family"], []).append(item)
+    if count > len(groups):
+        raise ValueError(f"Choose at most {len(groups)} practice questions, one per topic.")
+    rng = Random(seed)
+    items = [rng.choice(group) for group in groups.values()]
+    rng.shuffle(items)
+    return pack, items[:count]

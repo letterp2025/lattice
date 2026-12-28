@@ -10,7 +10,7 @@ from contextlib import redirect_stdout
 from pathlib import Path
 from unittest.mock import patch
 
-from vocabulary_machine import cli, english, packs, profile, session, study, terminal
+from vocabulary_machine import cli, contrasts, english, packs, profile, session, study, terminal
 
 
 class Offline(unittest.TestCase):
@@ -54,6 +54,32 @@ class Offline(unittest.TestCase):
         result = json.loads(self.command("test", "submit", "--session", public, "--answers", answers))
         self.assertEqual(result["respondent"], "ai")
         self.assertEqual(len(profile.manifest(directory)["runs"]), 2)
+
+    def test_generated_practice_uses_main_profile_and_result_flow(self):
+        directory = self.base / "practice-profile"
+        self.command("profile", "create", directory)
+        generated, selected = contrasts.practice(42, 2)
+        first = self.command("practice", "--seed", 42, "--count", 2, "--plain",
+                             answers=["1", "4", ""])
+        manifest = profile.manifest(directory)
+        self.assertEqual(len(manifest["runs"]), 1)
+        result = profile.load_result(directory, manifest, "latest")
+        self.assertEqual(result["kind"], "practice")
+        self.assertEqual(result["mode"], "choose")
+        self.assertEqual(result["data"]["version"], "en-matched-1-matched-1-42-12-evaluation")
+        self.assertEqual(result["practice_seed"], 42)
+        self.assertEqual(result["data"]["version"], generated["version"])
+        self.assertEqual([q["item_id"] for q in result["questions"]],
+                         [i["id"] for i in selected])
+        self.assertEqual(result["summary"]["total"], 2)
+        self.assertIn("Choose practice", first)
+        self.assertIn("Question set seed 42", first)
+        self.assertIn("No vocabulary level is calculated", first)
+        self.assertTrue((directory / "results" / f"{result['id']}.json").exists())
+        listing = self.command("results", "list")
+        self.assertIn("practice", listing)
+        with self.assertRaisesRegex(ValueError, "at most 20"):
+            self.command("practice", "--count", 21, "--plain")
 
     def test_reproducible_scoring_all_orders(self):
         self.command("drafts", "generate", self.folder)
@@ -200,14 +226,6 @@ class Offline(unittest.TestCase):
         self.assertFalse(admitted)
         with self.assertRaisesRegex(ValueError, "blocked"):
             self.command("drafts", "pilot", self.folder, "--participant", 1)
-
-    def test_preview_without_profile_or_evidence(self):
-        output = self.command("drafts", "preview", "--seed", 42, "--count", 2, "--plain",
-                              answers=["/hint", "2", "4"])
-        self.assertIn("precede  —  to happen before another event  [your choice]", output)
-        self.assertIn("You chose Not sure.", output)
-        self.assertIn("No results saved", output)
-        self.assertEqual(list(self.base.iterdir()), [])
 
     def test_simulated_short_pilots_and_inspection_threshold(self):
         pack = profile.read(Path(__file__).resolve().parents[1] / "DOCS/OFFLINE/MATCHED/drafts.json")

@@ -1,6 +1,6 @@
 # Task order 04 • Generate vocabulary questions offline and evaluate distractors
 
-**Status, 2026-12-28**  Ready for ungraded preview and independent review. The [matched sentence experiment](../OFFLINE/MATCHED/EVALUATION.md) passed automated checks on 100 batches. Both blind reviews and real learner evidence are pending. The [study procedure](../OFFLINE/STUDY.md) covers previews, resumable reviews, controls and group pauses. The scored test remains unchanged.
+**Status, 2026-12-28**  Matched questions are available in the main app through saved `lattice practice` runs. Automated checks covered 100 generated batches. Independent blind review and real learner evidence are pending before selected questions are moved into the scored assessment pack. The [study procedure](../OFFLINE/STUDY.md) covers question review, learner evidence and group pauses.
 
 **First experiment, tested 2026-12-27.** The [first evaluation](../OFFLINE/EVALUATION.md) found concerns in 18 of 50 drafts. All 50 remain ungraded pending independent reviewers and learner evidence.
 

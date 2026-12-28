@@ -4,6 +4,7 @@ import argparse
 import json
 import os
 import shutil
+import secrets
 import sys
 from collections import Counter
 from datetime import date
@@ -54,10 +55,6 @@ def parser():
 
     drafts = commands.add_parser("drafts", help="Generate and evaluate ungraded questions offline.")
     actions = drafts.add_subparsers(dest="action", required=True)
-    preview = actions.add_parser("preview", help="Try matched questions with feedback. Nothing is saved.")
-    preview.add_argument("--seed", type=int, help="Repeat a preview using its seed.")
-    preview.add_argument("--count", type=positive, default=5)
-    preview.add_argument("--plain", action="store_true")
     review = actions.add_parser("review", help="Work through one private blind or check worksheet.")
     review.add_argument("worksheet", help="Path to your blind-N.json or check-N.json.")
     review.add_argument("--count", type=positive, help="Stop after this many new judgments.")
@@ -90,6 +87,10 @@ def parser():
     test.add_argument("--session", help="Original public question file for submit or rate.")
     test.add_argument("--answers", help="JSON answer or self-rating file.")
     test.add_argument("--output", help="Write a new public question file on start.")
+    practice = commands.add_parser("practice", help="Practise generated English meaning questions and save the result.")
+    practice.add_argument("--count", type=positive, default=5, help="Questions to practise, up to 20.")
+    practice.add_argument("--seed", type=int, help="Repeat the same question selection.")
+    practice.add_argument("--plain", action="store_true", help="Use simple text prompts.")
     learn = commands.add_parser("learn", help="Review due words and learn new ones.")
     learn.add_argument("action", choices=("today",))
     learn.add_argument("--dictionary", action="store_true", help="Include additional OEWN practice material.")
@@ -149,6 +150,7 @@ def results(root, data, args):
 def prepare(args, root, data, automated, pack, ranks):
     settings = data["settings"]
     learning = args.command == "learn"
+    practicing = args.command == "practice"
     items = list(pack["items"])
     state = None
     if learning:
@@ -168,6 +170,20 @@ def prepare(args, root, data, automated, pack, ranks):
             if not args.pack and not args.dictionary:
                 print("For more words after the pilot bank, use learn today --dictionary.")
             return None
+    elif practicing:
+        if args.count > 20:
+            raise ValueError("Choose at most 20 practice questions, one per topic.")
+        from . import contrasts
+        seed = args.seed if args.seed is not None else secrets.randbelow(2**32)
+        generated, questions = contrasts.practice(seed, args.count)
+        mode = "choose"
+        respondent = "human"
+        run = session.create(pack, questions, mode, respondent, None)
+        run["kind"] = "practice"
+        run["data"].update(version=generated["version"], dictionary=generated["dictionary"],
+                           frequency=generated["frequency"])
+        run["practice_seed"] = seed
+        return run
     else:
         if args.previous:
             previous = profile.load_result(root, data, args.previous)
@@ -202,12 +218,14 @@ def play(root, data, pack, run_data, plain, count):
                 if before != after:
                     raise ValueError("Learning progress changed in another window. Restart today's session.")
                 fresh = None
-            else:
+            elif record["kind"] == "test":
                 seen = profile.series_items(root, current, record)
                 this_round = {q["item_id"] for q in record["questions"]}
                 if seen & this_round:
                     raise ValueError("Another window completed these questions. Continue the latest round.")
                 fresh = session.remaining(pack, record, seen | this_round)
+            else:
+                fresh = None
             profile.commit(root, record)
         # Saving precedes review. No profile lock is held while waiting for input.
         more = terminal.result_actions(record, plain, None if fresh is None else len(fresh))
@@ -260,8 +278,10 @@ def run(args, automated):
         if automated and args.action != "start":
             return automation.submit(root, args)
         if not automated and not interactive:
+            if args.command == "practice":
+                raise ValueError("Run practice in an interactive terminal.")
             raise ValueError("Use an interactive terminal or vocab test start --interface json.")
-        pack, ranks = packs.load(args.pack)
+        pack, ranks = packs.load(getattr(args, "pack", None))
         session_data = prepare(args, root, data, automated, pack, ranks)
         if not session_data:
             return

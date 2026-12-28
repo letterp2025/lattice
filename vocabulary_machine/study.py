@@ -241,36 +241,6 @@ def ask_item(item, rng, title, plain):
     return choices, picked, hint
 
 
-def preview(seed, count, plain):
-    if seed is None:
-        seed = random.SystemRandom().randrange(2**32)
-    pack = contrasts.generate(seed, 12, matched=True)
-    rng = random.Random(seed)
-    sample = pilot_sample(pack["items"], 1, [], rng)
-    if count > len(sample):
-        raise ValueError(f"Choose at most {len(sample)} questions, one per group.")
-    for index, item in enumerate(sample[:count], 1):
-        title = f"Ungraded preview  {index}/{count}  Seed {seed}"
-        _, picked, _ = ask_item(item, rng, title, plain)
-        words = [item["word"], *(e["candidate"] for e in item["evidence"])]
-        lines = [sentence(item), f"Focus  {item['axis']}", ""]
-        for number, (word, meaning) in enumerate(zip(words, meanings(item), strict=True)):
-            if number == 1:
-                lines.append("\nOther words in this group")
-            tag = "  [your choice]" if picked == number else ""
-            lines.append(f"{word}  —  {meaning}{tag}")
-        if picked == 3:
-            lines.append("You chose Not sure.")
-        lines.append("\nExperimental meanings. No score or saved answers.")
-        feedback = "\n".join(lines)
-        if plain:
-            print(feedback)
-        else:
-            action = "Next question" if index < count else "Finish"
-            terminal.screen(title, feedback, {"next": action}, menu=True)
-    print(f"Preview finished. Seed {seed}. No results saved.")
-
-
 def pilot(folder, pack, participant, count, plain):
     previous = list(attempts(folder, pack))
     admitted, *_ = decisions(folder, pack, tally(previous))
@@ -423,8 +393,6 @@ def report(folder, pack):
 
 
 def run(args, plain=False):
-    if args.action == "preview":
-        return preview(args.seed, args.count, plain)
     folder = Path(args.worksheet if args.action == "review" else args.folder).expanduser().resolve()
     if any((p / ".git").exists() for p in (folder, *folder.parents)):
         raise ValueError("Use a private study folder outside Git repositories.")

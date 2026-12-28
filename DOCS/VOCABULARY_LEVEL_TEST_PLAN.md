@@ -51,7 +51,7 @@ For a scored test, show reference explanations after the session so one answer d
 
 **Proposed and tested mechanically.** The [contrast experiment](OFFLINE/CONTRASTS/EVALUATION.md) groups three words by a specific difference and uses each meaning as the key once. Equal exposure balances choice length across the group. Independent checks of ambiguity and learner appeal are still pending.
 
-**Proposed and tested mechanically, 2026-12-28.** The [matched sentence experiment](OFFLINE/MATCHED/EVALUATION.md) also holds the sentence and hint constant when the word is hidden. The [ungraded preview](OFFLINE/STUDY.md) explains each alternative after a choice. Preview responses are discarded. The separate learner pilot pauses any group with a reported ambiguity or giveaway.
+**Available for practice, 2026-12-28.** The [matched question method](OFFLINE/MATCHED/EVALUATION.md) holds the sentence and hint constant across three targets. `lattice practice` uses these questions in the main app, saves each run and reports item-level accuracy. This feature does not calculate an overall vocabulary level. Independent question review and learner evidence are still needed before these items enter the scored assessment pack.
 
 Use a documented frequency list for the selected target language to create common-to-less-common groups. Group lemmas by their list rank and keep words missing from the list marked **unranked**. Frequency is a practical way to sample a language; it is not a complete definition of difficulty or a guarantee that every learner knows words in that order.
 

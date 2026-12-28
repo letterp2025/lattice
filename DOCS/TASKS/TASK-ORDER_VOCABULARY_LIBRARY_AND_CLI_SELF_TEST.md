@@ -171,7 +171,7 @@ The creator requires the respondent to be able to explain a word, not only selec
 
 The response language may be the target language or a language the learner selects. Store the response language because explaining a meaning in one's strongest language and explaining it in the target language are different tasks. The prototype accepts a response language tag with typed explanations.
 
-For a test session, use reviewed items, not arbitrary random dictionary entries. Show the result and reference explanations after the session so one answer does not teach the respondent answers to later questions. A later practice mode can show feedback after each word.
+For an assessment session, show results and reference explanations after the session so one answer does not teach the respondent answers to later questions. Lattice also has a saved `practice` command for the matched English question set. It uses the same profile and item-level result reporting. Its user vocabulary-level grading remains separate and undecided.
 
 ## Daily vocabulary learning
 
@@ -214,6 +214,7 @@ The following implementation details are AI suggestions pending evaluation. They
 - [x] Add keyboard, mouse, plain prompts and assisted counts.
 - [x] Inspect OEWN entries and synsets. Include dictionary lookup and optional expanded daily practice.
 - [x] Add a reusable pack schema and 40 original English pilot items with OEWN sense IDs.
+- [x] Add main-app English Choose practice from matched question groups. Save each run to the active profile and report question accuracy without assigning an overall vocabulary level.
 
 ### Pending evaluation
 

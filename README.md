@@ -6,9 +6,9 @@ Lattice is a learning app. It starts with vocabulary, with room to grow into bro
 
 Practise a word in context, explain its meaning in your own words, or choose a meaning and review your result. The CLI works locally. English is the first included language. The 40 pilot questions cover eight words in each of five book frequency bands. They have had an AI editorial pass only. Learner evaluation is pending.
 
-Try five experimental vocabulary questions with `lattice drafts preview`. Pick a meaning or **Not sure**. Each answer reveals the target meaning and the words the other two meanings describe. Use `--plain` for text prompts or `--seed 42` to repeat an example. The preview runs offline and saves nothing. If you plan to take part in a blind review or learner pilot, skip the preview to avoid seeing the answers.
+Practise generated vocabulary questions with `lattice practice`. Choose a meaning or **Not sure**, then review your answers in the usual result screen. Practice runs are saved in your profile and show your score for that set. They do not calculate an overall vocabulary level. Use `--plain` for text prompts or `--seed 42` to repeat a question set.
 
-For contributors, [generate and review ungraded English drafts](DOCS/OFFLINE/STUDY.md) with `lattice drafts`. The [matched sentence experiment](DOCS/OFFLINE/MATCHED/EVALUATION.md) tests whether the sentence or hint alone identifies the key. Independent review and learner testing are pending. The scored test still uses its original questions.
+For contributors, [generate and review English question drafts](DOCS/OFFLINE/STUDY.md) with `lattice drafts`. The [matched question report](DOCS/OFFLINE/MATCHED/EVALUATION.md) explains how the question set was built and how its quality is being checked before items are added to the scored test pack.
 
 ## Start on Windows
 
@@ -32,6 +32,8 @@ On first use, click **Create a new profile** or **Open an existing profile**. Ty
 vocab test
 vocab test --mode explain --count 5 --response-language es
 vocab test --mode choose --band 3 --count 4
+vocab practice --count 5
+vocab practice --seed 42 --count 5 --plain
 vocab test --plain
 vocab bands
 vocab lookup bridge
@@ -41,6 +43,7 @@ Without a mode, the terminal asks which way you want to answer. The default samp
 
 - **Explain** lets you write an answer for each word. After the last answer, compare each explanation with the reference and rate it. The response language defaults to the pack language. A different tag records which language you used. The CLI does no translation or grading.
 - **Choose** gives three meanings and a **Not sure** option. Accuracy divides correct choices by all sampled questions, including uncertain responses. The result shows the size of each sample alongside its frequency band.
+- **Practice** uses generated English meaning questions, with five questions by default. It saves your answers in the same profile as tests and shows their score in the usual result view. It can ask up to 20 questions, selecting at most one target word from each topic. `--seed` repeats the same selection. The run does not assign an overall vocabulary level.
 - **Hints** are recorded when opened, even if you hide them. The summary separates correct answers by whether the hint was opened. A dash means there were no responses in that group. Opening a hint has no point penalty and by itself does not put a word on the revisit list.
 
 | Action | Mouse | Keyboard |

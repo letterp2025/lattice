@@ -2,17 +2,17 @@
 
 **Tested**  The [first evaluation](EVALUATION.md) covers generation, automated checks and simulated review. Independent human evidence is pending. The process below is proposed for the first human trial. The coordinator should keep the report, this repository and the answer keys away from reviewers and learners until their responses are recorded.
 
-## Try a question or prepare a review
+## Use practice questions or prepare a review
 
-**Proposed workflow, tested with synthetic responses.** The newest [matched sentence experiment](MATCHED/EVALUATION.md) uses the same sentence with three different target words. Anyone planning to participate as a blind reviewer or learner should avoid previews, reports and public answer keys for this material.
+The [matched question method](MATCHED/EVALUATION.md) is available through the main app's saved `lattice practice` command. It gives an item-level score and stores the run in the active profile. The blind review and learner pilot in this guide evaluate question quality before questions are added to the scored assessment pack.
 
-After [installing Lattice](../../README.md#start-on-windows), try five questions from the repository root. This command uses the mouse or keyboard, shows feedback after each choice and saves nothing. Add `--plain` for simple prompts. Omit the seed to get a fresh selection. A preview permits up to 20 questions, one per group.
+Run a practice session with `lattice practice`. It uses the mouse or keyboard, saves the completed run to the active profile and opens the usual summary and answer review. Add `--plain` for simple prompts. Omit the seed to get a fresh selection. A session allows up to 20 questions, one per topic. A fixed seed repeats the selection.
 
 ```powershell
-.\.venv\Scripts\lattice.exe drafts preview --seed 42
+.\.venv\Scripts\lattice.exe practice --seed 42 --count 5
 ```
 
-For the coordinator, create a private study outside Git in a new folder. The same folder holds both review slots. Keep it separate from personal profiles.
+For question development, create a private study outside Git in a new folder. The same folder holds both review slots. Keep it separate from personal profiles.
 
 ```powershell
 $study = Join-Path $HOME "LatticeStudies\matched-42"
