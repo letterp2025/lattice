@@ -36,6 +36,21 @@ Discuss and decide how Lattice should make vocabulary learning enjoyable and eas
 
 Treat these as design directions to evaluate. Decide how topic lessons, word families, etymological walks and personal documents can work together without making a session feel like a disconnected list or overwhelming the learner with unfamiliar material.
 
+### Selectable learning ways
+
+These are different ways to learn vocabulary. Make each one selectable by the user and give each a stable internal ID. Keep its learner-facing name separate from the ID so names and descriptions can change without breaking saved preferences or progress.
+
+| Stable ID | Learning way | Main activity |
+|---|---|---|
+| `topic_path` | Topic path | Learn common words through themes such as Place, Greeting, People, Food and Job. |
+| `word_family` | Word family | Explore a root, affixes and related forms together. |
+| `etymology_walk` | Etymology walk | Follow one selected word through its history and changes in meaning. |
+| `document_words` | Words from my document | Explore words found in a user-provided PDF or text and see their frequency bands. |
+
+The selected learning way must be saved with the learner's settings and recorded in each session and result. It determines how Lattice selects the next word and frames the learning activity. AI question generation can support each way while preserving the selected word and sense.
+
+These IDs identify the learning activity. They do not decide which activity the learner should do next. Keep selection and progress data suitable for future recommendations, but leave the recommended order of learning ways undecided until a later design and evaluation step. The learner remains able to choose a learning way directly.
+
 ## Build the question during learning
 
 For a selected target, give the AI the exact source word, part of speech, sense, definition and suitable context. Ask it to prepare a clear learner-facing prompt, an example or context when needed, a useful hint, and an answer activity in the learner's saved format.
@@ -99,7 +114,9 @@ Evaluate word selection separately from question quality. Ask whether introduced
 8. Connect generated learning to the existing Learn today flow and saved user profile. Add a clear message and authoring instructions when the usable prepared set is exhausted.
 9. Define PDF and text import, frequency-band reporting, word-form mapping, privacy handling and AI data boundaries.
 10. Evaluate usefulness of selected words, question clarity, distractor quality, report usefulness, progress updates and learner experience.
-11. Update the method guide, task index and coverage reporting to reflect the accepted runtime method. Retire static data only when the new flow has been implemented and its migration impact is understood.
+11. Register the learning ways under stable IDs, let the learner select one, and store the selected ID in preferences and learning records.
+12. Keep automatic recommendations for the order of learning ways as a later task. Use evidence from learner progress and evaluations before recommending a sequence.
+13. Update the method guide, task index and coverage reporting to reflect the accepted runtime method. Retire static data only when the new flow has been implemented and its migration impact is understood.
 
 ## Acceptance criteria
 
@@ -115,4 +132,7 @@ Evaluate word selection separately from question quality. Ask whether introduced
 - [ ] When usable prepared questions run out, Lattice tells the learner how to call AI to add more.
 - [ ] An external AI can use the CLI to create, validate, revise and safely save entries for uncovered words.
 - [ ] The learning design evaluates topic paths, common words, word families, etymological walks, and learner-provided documents.
+- [ ] Each learning way has a stable ID, a separate learner-facing name, and can be selected directly by the learner.
+- [ ] The selected learning way is saved in preferences and recorded in session and result data.
+- [ ] Any future recommended order of learning ways is based on learner evidence and remains separate from direct user selection.
 - [ ] Document import can identify words and report their source-based frequency bands with documented privacy behavior.
