@@ -170,15 +170,6 @@ def body_rows(tree, width, height, progress):
 
 def footer_rows(tree, width, record=None):
     """Keep the answer field above the pinned navigation controls."""
-    if tree.visible_count:
-        link = tree.branch.links[tree.pos.column]
-        detail = link.example
-        if not detail and not tree.testing:
-            detail = tree.records[link.sense]["definition"][0]
-        detail_row = [(MUTED, clip(f"{link.word}  ·  {detail}", width), "d")] if detail else []
-    else:
-        detail_row = [(MUTED, "No links here. Search or try Surprise me.", None)]
-
     row_one = [(MUTED, "\u2191", "up"), (MUTED, "\u2193 Branch   ", "down"),
                (MUTED, "\u2190", "left"), (MUTED, "\u2192 Word   ", "right"),
                (LABEL, "Enter Open", "enter")]
@@ -186,8 +177,7 @@ def footer_rows(tree, width, record=None):
     gap = (MUTED, "  " if width < 70 else "   ", None)
     row_two = [(LABEL, "T Explore" if tree.testing else "T Test", "test"), gap,
                (LABEL, "/ Search", "/"), gap, (LABEL, surprise, "r"), gap,
-               (LABEL, "Esc Back", "escape"), gap, (LABEL, "Q Close", "q"), gap,
-               (LABEL, "+ All", "all")]
+               (LABEL, "Esc Back", "escape"), gap, (LABEL, "Q Close", "q")]
     reveal = []
     if tree.has_more:
         left = len(tree.branches) - tree.visible_count
@@ -203,7 +193,8 @@ def footer_rows(tree, width, record=None):
     elif tree.testing:
         prompt = [(GROUP, clip(f"Explain {tree.pos.word} in your own words", width), "explain")]
         field = [(NODE, " > Click or press E to type".ljust(width), "explain")]
-    return [reveal, prompt, field, history, [], detail_row, row_one, row_two]
+    notice = [] if tree.visible_count else [(MUTED, "No links here. Search or try Surprise me.", None)]
+    return [reveal, prompt, field, [], history, notice, row_one, row_two]
 
 
 def wrap_entries(entries, width):

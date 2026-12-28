@@ -74,7 +74,7 @@ class ExploreProgressStatusTests(unittest.TestCase):
                 self.assertIn("A stand of trees", history)
                 self.assertEqual(store.status("forest", "a")[1]["test_count"], 3)
 
-    def test_test_mode_hides_both_definitions_and_keeps_topic_examples(self):
+    def test_graph_footer_omits_link_previews_and_all_in_both_modes(self):
         link = SimpleNamespace(word="wood", sense="a", example="")
         tree = SimpleNamespace(pos=Position("forest", "a"), testing=True, trail=[],
                                senses={"forest": ["a"]}, info="noun", definition="A wooded area",
@@ -87,6 +87,7 @@ class ExploreProgressStatusTests(unittest.TestCase):
                     rows = explore.header_rows(tree, width, store) + explore.footer_rows(tree, width)
                     self.assertEqual([action for _, _, action in rows[-2]],
                                      ["up", "down", "left", "right", "enter"])
+                    self.assertNotIn("all", [action for _, _, action in rows[-1]])
                     return "\n".join("".join(cell[1] for cell in row) for row in rows)
 
                 tree.testing = False
@@ -94,14 +95,15 @@ class ExploreProgressStatusTests(unittest.TestCase):
                 header = explore.header_rows(tree, width, store)
                 self.assertEqual(len(header), explore.HEADER_ROWS)
                 self.assertEqual(header[3:], [[], [(explore.TEXT, tree.definition, "d")], []])
-                self.assertEqual(render().count(tree.definition), 2)
+                self.assertEqual(render().count(tree.definition), 1)
+                link.example = "They walked through the wood."
+                self.assertNotIn(link.example, render())
                 self.assertNotIn("Missed", render())
                 tree.testing = True
                 self.assertEqual(explore.header_rows(tree, width, store)[3:], [[], [], []])
                 self.assertNotIn(tree.definition, render())
                 self.assertNotIn("Missed", render())
-                link.example = "They walked through the wood."
-                self.assertIn(link.example, render())
+                self.assertNotIn(link.example, render())
 
     def test_long_comparisons_fit_and_can_be_read_in_full(self):
         answer = "木" * 170
