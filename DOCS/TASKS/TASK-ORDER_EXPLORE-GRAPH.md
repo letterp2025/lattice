@@ -1,6 +1,6 @@
 # Explore Graph for English vocabulary
 
-**Status** Three interactive terminal designs are ready for comparison. The final design and integration with Vocabulary are open.
+**Status** B · Tree is the preferred layout. Branch names, additional paths and integration with Vocabulary are open.
 
 ## Creator direction
 
@@ -123,7 +123,38 @@ Try opening **rainforest** with Enter. Press Esc to return, then M to see the ot
 
 Reviewed the 72-column color comparison and a simulated 60 × 16 terminal. Switching views, opening *rainforest*, returning to *forest* and changing its meaning preserved the expected focus. The preview starts on the first noun meaning with three example branches placed first for comparison. It uses synset members and broader and narrower links, with one representative spelling per related meaning. It offers no global search or full map yet. Native Windows Terminal mouse behavior and learner preferences still need review.
 
-**AI suggestion.** Use A as the starting design for discovery. Consider borrowing C's definition preview so a learner can inspect a branch without leaving the map. Keep this choice open for learner review.
+## Tree design review
+
+**Creator direction**
+
+> I prefer going with B - Tree as it more clear than the other two. It is known so it is intuitive. What we are missing on the tree is more path access
+
+> "More specific" is doing a lot of things.
+
+> We can have more random word association but this needs more higher level grouping.
+
+> I dont understand "Broader"?
+
+**Current behavior.** For the first noun meaning of *forest*, the dictionary describes the plants growing together. Follow **Broader** to ask what a forest is a kind of. Follow **More specific** to ask what kinds of forest there are. The eight results come from a single relationship. The display shows three at a time. Moving down past rainforest reveals the next set.
+
+**AI suggestion for review.** Give each branch a question the learner can answer by reading the words underneath. Show a visible way to reach the remaining entries in a branch. Keep the familiar tree structure.
+
+```text
+forest  ·  trees and plants growing together
+│
+├── What is it a kind of?
+│   vegetation
+├── Other words for this meaning
+│   wood   woods
+├── Kinds of forest
+│   grove   jungle   rainforest   [5 more]
+╰── What makes up a forest?
+    tree   underbrush
+```
+
+**Inspected locally.** The last branch comes from the two `mero_member` links on `08455525-n`. A learner could follow **forest → tree → trunk** by following a member link to tree (`13124818-n`), then a part link to trunk (`13186713-n`). The preview currently reads neither relation. Keep the two link types distinct when choosing labels for other words.
+
+**AI suggestion for associations.** Let the learner pick a theme first, then offer **Surprise me** inside that theme. For example, a future **Forest sounds** group might contain *rustle*, *chirp* and *crackle*. These are suggested associations for [topic groups](TASK-ORDER_AI-GUIDED-VOCABULARY-LEARNING.md#selectable-learning-ways). Keep a short explanation of the connection visible, such as *leaves rustle in the wind*. A learner could follow a sound into a new theme while keeping the path back to forest. The grouping and selection rules remain open.
 
 ## Possible later browser comparison
 
@@ -137,4 +168,4 @@ For a future prototype, use the same dictionary index and the same tasks in both
 4. Capture both views, including a small terminal. Record time to first usable word, time to open a neighbor, peak memory and any label overlap or loss of focus. Measure the full map separately using actual OEWN data.
 5. Record which view makes it easiest to discover an unexpected word, explain the connection and return to a previous branch. Decide whether the full map adds enough value to keep, and whether opening a browser interrupts exploration.
 
-The next decision is which terminal layout to refine. Topic authoring, recommendations, grading and changes to Learn today remain separate work.
+The next design decision is how to group additional paths in Tree. Topic authoring, recommendations, grading and changes to Learn today remain separate work.
