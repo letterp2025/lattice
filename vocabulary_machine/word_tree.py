@@ -1,6 +1,7 @@
 """Browse English meanings and authored topic groups without starting a session."""
 
 from collections import defaultdict
+from collections.abc import Sequence
 from dataclasses import dataclass, replace
 import json
 import random
@@ -17,9 +18,62 @@ class Link:
 
 @dataclass(frozen=True)
 class Branch:
+    branch_id: str
+    branch_type: str
+    relation_id: str | None
+    label: str
+    prompt_id: str
+    prompt_args: dict
+    conversational_label: str
+    short_label: str
+    links: Sequence[Link]
+
+    @property
+    def id(self):
+        return self.branch_id
+
+    @property
+    def is_topic(self):
+        return self.branch_type == "topic_group"
+
+
+class Choices(Sequence[Link]):
+    """Resolve only requested links, skipping the current member in shared groups."""
+
+    def __init__(self, items, resolve=None, skip=None):
+        self.items = items
+        self.resolve = resolve
+        self.skip = skip
+
+    def __len__(self):
+        return len(self.items) - (self.skip is not None)
+
+    def __getitem__(self, index):
+        indices = range(len(self))
+        if isinstance(index, slice):
+            return [self[i] for i in indices[index]]
+        i = indices[index]
+        if self.skip is not None and i >= self.skip:
+            i += 1
+        item = self.items[i]
+        return self.resolve(item) if self.resolve else item
+
+
+@dataclass(frozen=True)
+class Topic:
     id: str
     label: str
-    links: list[Link]
+    members: tuple[Link, ...]
+    prompt_id: str
+    prompt_args: dict
+    overrides: dict
+
+
+def render_prompt(prompts, prompt_id, args):
+    try:
+        return prompts[prompt_id].format_map(args)
+    except (KeyError, IndexError, ValueError) as error:
+        raise ValueError(f"Invalid branch prompt {prompt_id!r} or missing argument: {error}") from error
 
 
 @dataclass(frozen=True)
@@ -46,18 +100,59 @@ class WordTree:
             senses.sort(key=lambda key: (key[-1] != "n", key))
         # Keep the design walkthrough's grove, jungle and rainforest together.
         self.kinds["08455525-n"].sort(key=lambda s: s not in {"08455920-n", "08456014-n", "08456118-n"})
-        source = packs.ENGLISH.with_name("en-topics.json")
-        for group_id, group in json.loads(source.read_text(encoding="utf8"))["groups"].items():
-            members = [Link(*entry) for entry in group["members"]]
-            for member in members:
-                if member.sense not in self.senses.get(member.word, ()):
-                    raise ValueError(f"Unknown word sense for {member.word} in {group_id}")
-                others = [item for item in members if item.sense != member.sense]
-                self.topics[member.sense].append(Branch(group_id, group["label"], others))
+        catalog = json.loads(packs.ENGLISH.with_name("en-branch-prompts.json").read_text(encoding="utf8"))
+        self.prompts = catalog["prompts"]
+        self.relations = catalog["dictionary"]
+        self.load_topics(json.loads(packs.ENGLISH.with_name("en-topics.json").read_text(encoding="utf8")))
         self.trail = []
         if start not in self.senses:
             raise ValueError(f"No exact dictionary entry for {start!r}.")
         self.restore(Position(start, self.senses[start][0]))
+
+    def load_topics(self, data):
+        """Keep one member list per topic and one index entry per membership."""
+        for group_id, group in data["groups"].items():
+            members = []
+            overrides = {}
+            seen = set()
+            prompt = group["prompt_id"]
+            args = group.get("prompt_args", {})
+            render_prompt(self.prompts, prompt, args)
+            for item in group["members"]:
+                word, sense = item["word"], item["synset_id"]
+                if sense not in self.senses.get(word, ()) or sense in seen:
+                    raise ValueError(f"Unknown or duplicate meaning for {word} in {group_id}")
+                seen.add(sense)
+                members.append(Link(word, sense, item.get("example", "")))
+                if "prompt_id" in item:
+                    override = (item["prompt_id"], item.get("prompt_args", {}))
+                    render_prompt(self.prompts, *override)
+                    overrides[sense] = override
+            if len(members) < 2:
+                raise ValueError(f"Topic {group_id} needs at least two meanings.")
+            topic = Topic(group_id, group["label"], tuple(members), prompt, args, overrides)
+            for index, member in enumerate(members):
+                self.topics[member.sense].append((topic, index))
+
+    def representative(self, sense):
+        names = (n for n in self.records[sense]["members"] if isinstance(n, str))
+        return Link(min(names, key=lambda n: n.count(" ")), sense)
+
+    def dictionary_branch(self, relation, links):
+        entry = self.relations[relation]
+        prompt = entry["prompt_id"]
+        specific = f"{prompt}.{packs.POS[self.pos.sense[-1]]}"
+        if specific in self.prompts:
+            prompt = specific
+        if len(links) == 1 and prompt + ".one" in self.prompts:
+            prompt += ".one"
+        args = {"word": self.pos.word}
+        label = render_prompt(self.prompts, prompt, args)
+        short = self.prompts.get(prompt + ".short", entry["label"])
+        return Branch(branch_id=f"oewn:2026:{self.pos.sense}:{relation}",
+                      branch_type="dictionary_relation", relation_id=relation, label=entry["label"],
+                      prompt_id=prompt, prompt_args=args, conversational_label=label,
+                      short_label=short, links=links)
 
     def restore(self, position):
         self.pos = position
@@ -68,24 +163,24 @@ class WordTree:
         self.info = f"{packs.POS[sense[-1]]}  ·  {meanings.index(sense) + 1}/{len(meanings)}"
         self.branches = []
 
-        def add(key, label, ids):
-            if ids:
-                links = []
-                for target in ids:
-                    names = [n for n in self.records[target]["members"] if isinstance(n, str)]
-                    links.append(Link(min(names, key=lambda n: n.count(" ")), target))
-                self.branches.append(Branch(key, label, links))
+        for relation in self.relations:
+            if relation == "synonyms":
+                names = record["members"]
+                links = Choices(names, lambda name: Link(name, sense), skip=names.index(word))
+            else:
+                ids = self.kinds.get(sense, ()) if relation == "hyponym" else record.get(relation, ())
+                links = Choices(ids, self.representative)
+            if links:
+                self.branches.append(self.dictionary_branch(relation, links))
 
-        add("hypernym", "Category", record.get("hypernym"))
-        synonyms = [Link(n, sense) for n in record["members"] if isinstance(n, str) and n != word]
-        if synonyms:
-            self.branches.append(Branch("synonyms", "Same meaning", synonyms))
-        label = f"Ways to {word}" if sense.endswith("-v") else f"Types of {word}"
-        add("types", label, self.kinds.get(sense))
-        add("mero_member", "Includes", record.get("mero_member"))
-        add("mero_part", f"Parts of {word}", record.get("mero_part"))
-        add("mero_substance", "Made of", record.get("mero_substance"))
-        self.branches.extend(self.topics.get(sense, []))
+        for topic, index in self.topics.get(sense, ()):
+            prompt, args = topic.overrides.get(sense, (topic.prompt_id, topic.prompt_args))
+            label = render_prompt(self.prompts, prompt, args)
+            self.branches.append(Branch(
+                branch_id=topic.id, branch_type="topic_group", relation_id=None, label=topic.label,
+                prompt_id=prompt, prompt_args=args, conversational_label=label,
+                short_label=topic.label, links=Choices(topic.members, skip=index),
+            ))
 
     @property
     def branch(self):

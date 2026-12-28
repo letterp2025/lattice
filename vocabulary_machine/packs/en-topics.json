@@ -3,71 +3,200 @@
   "groups": {
     "en.topic.forest": {
       "label": "In the woods",
+      "prompt_id": "topic.woodland",
       "members": [
-        ["forest", "08455525-n", "A forest provides food and cover for wildlife."],
-        ["wildlife", "08010218-n", "Deer and owls live in forests."],
-        ["camping", "01057089-n", "We pitched our tent among the trees."],
-        ["conservation", "00820935-n", "Conservation can protect a forest from clearing."]
+        {
+          "word": "forest",
+          "synset_id": "08455525-n",
+          "example": "A forest provides food and cover for wildlife."
+        },
+        {
+          "word": "wildlife",
+          "synset_id": "08010218-n",
+          "example": "Deer and owls live in forests."
+        },
+        {
+          "word": "camping",
+          "synset_id": "01057089-n",
+          "example": "We pitched our tent among the trees."
+        },
+        {
+          "word": "conservation",
+          "synset_id": "00820935-n",
+          "example": "Conservation can protect a forest from clearing."
+        }
       ]
     },
     "en.topic.forest_activities": {
       "label": "Forest activities",
+      "prompt_id": "topic.walk",
       "members": [
-        ["forest", "08455525-n", "A forest trail winds between the trees."],
-        ["hiking", "00289814-n", "We spent the morning hiking through the woods."],
-        ["hunting", "00453279-n", "Tracks in the mud led the hunting party deeper into the woods."],
-        ["explore", "00651134-v", "We followed the stream to explore the forest."]
+        {
+          "word": "forest",
+          "synset_id": "08455525-n",
+          "example": "A forest trail winds between the trees.",
+          "prompt_id": "topic.activities"
+        },
+        {
+          "word": "hiking",
+          "synset_id": "00289814-n",
+          "example": "We spent the morning hiking through the woods."
+        },
+        {
+          "word": "hunting",
+          "synset_id": "00453279-n",
+          "example": "Tracks in the mud led the hunting party deeper into the woods."
+        },
+        {
+          "word": "explore",
+          "synset_id": "00651134-v",
+          "example": "We followed the stream to explore the forest."
+        }
       ]
     },
     "en.topic.forest_sounds": {
       "label": "Forest sounds",
+      "prompt_id": "topic.listen",
       "members": [
-        ["forest", "08455525-n", "Listen to the sounds of the forest."],
-        ["rustle", "07407383-n", "A breeze stirred the leaves with a soft rustle."],
-        ["chirp", "07394009-n", "A bird's chirp came from the canopy."],
-        ["crackle", "07396278-n", "Dry twigs broke with a crackle underfoot."]
+        {
+          "word": "forest",
+          "synset_id": "08455525-n",
+          "example": "Listen to the sounds of the forest.",
+          "prompt_id": "topic.what_might_you_hear",
+          "prompt_args": {
+            "place": "in a forest"
+          }
+        },
+        {
+          "word": "rustle",
+          "synset_id": "07407383-n",
+          "example": "A breeze stirred the leaves with a soft rustle."
+        },
+        {
+          "word": "chirp",
+          "synset_id": "07394009-n",
+          "example": "A bird's chirp came from the canopy."
+        },
+        {
+          "word": "crackle",
+          "synset_id": "07396278-n",
+          "example": "Dry twigs broke with a crackle underfoot."
+        }
       ]
     },
     "en.topic.camping": {
       "label": "At the campsite",
+      "prompt_id": "topic.campsite",
       "members": [
-        ["camping", "01057089-n", "We went camping beside the lake."],
-        ["shelter", "04198638-n", "We built a shelter before the rain arrived."],
-        ["tent", "04418399-n", "We pitched a tent on level ground."],
-        ["campfire", "07318203-n", "We cooked our dinner over a campfire."]
+        {
+          "word": "camping",
+          "synset_id": "01057089-n",
+          "example": "We went camping beside the lake."
+        },
+        {
+          "word": "shelter",
+          "synset_id": "04198638-n",
+          "example": "We built a shelter before the rain arrived."
+        },
+        {
+          "word": "tent",
+          "synset_id": "04418399-n",
+          "example": "We pitched a tent on level ground."
+        },
+        {
+          "word": "campfire",
+          "synset_id": "07318203-n",
+          "example": "We cooked our dinner over a campfire."
+        }
       ]
     },
     "en.topic.buildings": {
       "label": "Buildings and design",
+      "prompt_id": "topic.buildings",
       "members": [
-        ["shelter", "04198638-n", "Even a simple shelter needs a sturdy frame."],
-        ["architecture", "06132970-n", "In architecture, the design must suit the site."],
-        ["cabin", "02935784-n", "The cabin had a steep roof to shed snow."]
+        {
+          "word": "shelter",
+          "synset_id": "04198638-n",
+          "example": "Even a simple shelter needs a sturdy frame."
+        },
+        {
+          "word": "architecture",
+          "synset_id": "06132970-n",
+          "example": "In architecture, the design must suit the site."
+        },
+        {
+          "word": "cabin",
+          "synset_id": "02935784-n",
+          "example": "The cabin had a steep roof to shed snow."
+        }
       ]
     },
     "en.topic.campfire": {
       "label": "Around a campfire",
+      "prompt_id": "topic.campfire",
       "members": [
-        ["campfire", "07318203-n", "We gathered around the campfire after dark."],
-        ["crackle", "07396278-n", "We heard the crackle of burning wood."],
-        ["firewood", "15125211-n", "We stacked dry firewood beside the fire pit."]
+        {
+          "word": "campfire",
+          "synset_id": "07318203-n",
+          "example": "We gathered around the campfire after dark."
+        },
+        {
+          "word": "crackle",
+          "synset_id": "07396278-n",
+          "example": "We heard the crackle of burning wood."
+        },
+        {
+          "word": "firewood",
+          "synset_id": "15125211-n",
+          "example": "We stacked dry firewood beside the fire pit."
+        }
       ]
     },
     "en.topic.forest_animals": {
       "label": "Forest wildlife",
+      "prompt_id": "topic.wildlife",
       "members": [
-        ["wildlife", "08010218-n", "We watched for wildlife from a distance."],
-        ["deer", "02432691-n", "A deer stepped into a clearing."],
-        ["owl", "01623768-n", "An owl watched from a high branch."],
-        ["bird", "01505702-n", "A bird built a nest in the fork of a tree."]
+        {
+          "word": "wildlife",
+          "synset_id": "08010218-n",
+          "example": "We watched for wildlife from a distance."
+        },
+        {
+          "word": "deer",
+          "synset_id": "02432691-n",
+          "example": "A deer stepped into a clearing."
+        },
+        {
+          "word": "owl",
+          "synset_id": "01623768-n",
+          "example": "An owl watched from a high branch."
+        },
+        {
+          "word": "bird",
+          "synset_id": "01505702-n",
+          "example": "A bird built a nest in the fork of a tree."
+        }
       ]
     },
     "en.topic.birdsong": {
       "label": "Bird calls",
+      "prompt_id": "topic.birds",
       "members": [
-        ["bird", "01505702-n", "We heard the bird before we saw it."],
-        ["chirp", "07394009-n", "A sharp chirp rang out from the hedge."],
-        ["owl", "01623768-n", "An owl called across the clearing."]
+        {
+          "word": "bird",
+          "synset_id": "01505702-n",
+          "example": "We heard the bird before we saw it."
+        },
+        {
+          "word": "chirp",
+          "synset_id": "07394009-n",
+          "example": "A sharp chirp rang out from the hedge."
+        },
+        {
+          "word": "owl",
+          "synset_id": "01623768-n",
+          "example": "An owl called across the clearing."
+        }
       ]
     }
   }

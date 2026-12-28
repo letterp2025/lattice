@@ -306,7 +306,17 @@ def capture_tree(folder):
         ("home", "1"), ("english", "1"), ("plan", "0"), ("forest", "click:+5 more"),
         ("remaining", "click:Back"), ("again", "click:camping"), ("camping", "click:shelter"),
         ("shelter", "click:architecture"), ("architecture", "click:Esc Back"),
-        ("restored", "click:Q Close"), ("returned", "click:Home"), ("end", "4"),
+        ("restored", "click:Esc Back"), ("camping-back", "click:Esc Back"),
+        ("forest-back", "click:chirp"), ("chirp", "click:Esc Back"),
+        ("sound-selected", "d"), ("topic-details", "1"), ("forest-again", "m"),
+        ("forest-land", "m"), ("forest-verb", "click:Q Close"),
+        ("returned", "click:Home"), ("end", "4"),
+    ]))
+    capture(folder, [Size(16, 60)], steps=iter([
+        ("home", "1"), ("english", "1"), ("plan", "0"), ("forest", "\x1b[A"),
+        ("sounds", "\x1b[C"), ("chirp-preview", "\r"), ("chirp", "click:Esc Back"),
+        ("back", "/"), ("search", "rainforest\r"), ("rainforest", "q"),
+        ("returned", "click:Home"), ("end", "4"),
     ]))
 
 

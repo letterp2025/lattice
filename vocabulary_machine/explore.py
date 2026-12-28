@@ -22,6 +22,7 @@ GROUP = "bold #60d9c7"
 WORD = "bold #ffcc87"
 FOCUS = "bold bg:#60d9c7 #102334"
 NODE = "bg:#203448 #edf2fa"
+TOPIC_MARK = "  · topic"
 
 
 def clip(text, width):
@@ -31,6 +32,13 @@ def clip(text, width):
     while get_cwidth(text) >= width:
         text = text[:-1]
     return text + "…"
+
+
+def heading(branch, width=None):
+    text = branch.conversational_label
+    if width is not None and get_cwidth(text) > width:
+        return clip(branch.short_label, width)
+    return text
 
 
 def tree_rows(tree, width, height):
@@ -63,9 +71,10 @@ def tree_rows(tree, width, height):
     for row in range(start, end):
         branch = tree.branches[row]
         last = row == count - 1
-        heading = "Topic  /  " + branch.label if branch.id.startswith("en.topic.") else branch.label
+        marker = TOPIC_MARK if branch.is_topic else ""
+        title = heading(branch, width - 4 - get_cwidth(marker))
         rows.append([(LINE, "╰── " if last else "├── ", None),
-                     (GROUP, clip(heading, width - 4), ("branch", row))])
+                     (GROUP, title, ("branch", row)), (MUTED, marker, ("branch", row))])
         chips = [(LINE, "    " if last else "│   ", None)]
         n = len(branch.links)
         offset = pos.column // 3 * 3 if pos.row == row else 0
@@ -167,7 +176,7 @@ def screen(tree):
 
 
 def pick(title, choices, plain, *, surprise=False, more=False):
-    """Page through all matching words, including long branches."""
+    """Return the absolute index so later pages never need a scan from the start."""
     start = 3 if more else 0
     while True:
         page = choices[start:start + (3 if more and start == 0 else 5)]
@@ -189,13 +198,14 @@ def pick(title, choices, plain, *, surprise=False, more=False):
         if key in ("previous", "next"):
             start = start + len(page) if key == "next" else max(0, start - 5)
         else:
-            return choices[int(key.removeprefix("item-"))]
+            return int(key.removeprefix("item-"))
 
 
 def text_menu(tree):
     start = tree.pos.row // 5 * 5
     branches = tree.branches[start:start + 5]
-    options = {f"branch-{i}": f"{b.label} ({len(b.links)})" for i, b in enumerate(branches, start)}
+    options = {f"branch-{i}": f"{heading(b)}{TOPIC_MARK if b.is_topic else ''} ({len(b.links)})"
+               for i, b in enumerate(branches, start)}
     if len(tree.branches) > 5:
         options["next"] = "More branches" if start + 5 < len(tree.branches) else "First branches"
     options.update(search="Search", meaning="Next meaning", close="Close graph", back="Back")
@@ -229,24 +239,28 @@ def explore(plain=False, start="forest"):
             except terminal.Back:
                 continue
             matches = tree.matches(query)
-            link = matches[0] if matches and matches[0].word == query else pick("Search", matches, use_text)
-            if link:
-                tree.open(link)
+            index = 0 if matches and matches[0].word == query else pick("Search", matches, use_text)
+            if index is not None:
+                tree.open(matches[index])
         elif (isinstance(action, tuple) or action == "all") and tree.branches:
             mode, row = action if isinstance(action, tuple) else ("all", tree.pos.row)
             branch = tree.branches[row]
-            link = pick(branch.label, branch.links, use_text, surprise=True, more=mode == "more")
-            if link == "random":
+            marker = TOPIC_MARK if branch.is_topic else ""
+            title = heading(branch, max(24, min(w - 4, 96) - 10 - get_cwidth(marker))) + marker
+            index = pick(title, branch.links, use_text, surprise=True, more=mode == "more")
+            if index == "random":
                 tree.pos = replace(tree.pos, row=row, column=0)
                 tree.surprise()
-            elif link:
-                tree.pos = replace(tree.pos, row=row, column=branch.links.index(link))
-                tree.open(link)
+            elif index is not None:
+                tree.pos = replace(tree.pos, row=row, column=index)
+                tree.open(branch.links[index])
         elif action == "d":
             details = [f"{tree.pos.word}  {tree.info}", tree.definition]
             if tree.branches:
                 link = tree.branch.links[tree.pos.column]
-                details.extend(["", tree.branch.label, link.word, tree.records[link.sense]["definition"][0]])
+                source = "Lattice topic" if tree.branch.is_topic else "Open English Wordnet"
+                details.extend(["", heading(tree.branch), f"{source}  ·  {tree.branch.label}",
+                                link.word, tree.records[link.sense]["definition"][0]])
                 if link.example:
                     details.append(link.example)
             terminal.menu("Explore Graph", "\n".join(details), {"back": "Back"}, use_text)

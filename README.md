@@ -45,7 +45,9 @@ The method and answer format are separate choices. The current answer format app
 
 In **English → Vocabulary**, click **0. Explore Graph** or press **0**. The tree starts at *forest*. Enter on the Vocabulary menu still starts **Learn today** when available. Browsing uses the local English dictionary and leaves learning records and review dates untouched.
 
-Follow **Includes → tree** to find parts of a tree, or try **camping → shelter → architecture**. Branches marked **Topic** are written for Lattice. Eight starter groups connect specific dictionary meanings. Dictionary links are available independently of those groups.
+Under **What can it include?**, open **tree** to explore its parts. Or follow **camping → shelter → architecture**. A small **· topic** marks a connection written for Lattice. Eight starter groups connect specific dictionary meanings. Press **D** to see the dictionary relationship or topic name and the selected word’s definition.
+
+Headings adapt to the word you’re exploring. From *forest*, **What might you hear in a forest?** leads to *rustle*, *chirp* and *crackle*. Open *chirp* and the same group invites you to **Imagine the sounds of the woods…** with a path back to *forest*. All headings come from local language files.
 
 Click a word to open it. Use ↑ and ↓ to choose a branch, ← and → to preview a word, and Enter to open it. Click **+5 more** to see the remaining five words in a group of eight, or press **+** for the entire branch. **R** picks a random word from the selected branch. **M** changes the meaning, **D** shows the full definitions, and **/** searches by spelling or prefix. **Esc** retraces your path and **Q** closes the tree. Small windows and plain mode use numbered menus.
 

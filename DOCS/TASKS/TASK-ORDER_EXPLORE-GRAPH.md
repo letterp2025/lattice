@@ -1,6 +1,6 @@
 # Explore Graph for English vocabulary
 
-**Status** B · Tree is implemented in English → Vocabulary. The creator prefers this layout. Conversational branch wording is proposed. The browser map remains a proposal.
+**Status** B · Tree is implemented in English → Vocabulary. [Conversational headings and stable branch IDs](#branches-that-speak-to-the-learner) are in the app. Learner review is open. The browser map remains a proposal.
 
 ## Current implementation
 
@@ -8,13 +8,13 @@ Open **0. Explore Graph** from the built-in English Vocabulary screen. [Controls
 
 The [word tree](../../vocabulary_machine/word_tree.py) indexes OEWN synset members, meanings and incoming category links when opened. It also reads member, part and substance relations. The [terminal view](../../vocabulary_machine/explore.py) displays a few choices per branch with access to all remaining choices. Search looks up spellings or prefixes independently of rank, question availability or topic membership. Back restores the previous word, sense, branch and selection for the duration of the visit. Browsing creates no learning record.
 
-Eight [starter topic groups](../../vocabulary_machine/packs/en-topics.json) use stable IDs under `en.topic.`. Each member gives a spelling, a specific OEWN synset and a Lattice-authored example. Other members of the same group are available from that meaning. The tree labels these associations **Topic**. This is a small example collection for exploration. The separate [learning ways proposal](TASK-ORDER_AI-GUIDED-VOCABULARY-LEARNING.md#selectable-learning-ways) still covers future topic selection in Learn today.
+Eight [starter topic groups](../../vocabulary_machine/packs/en-topics.json) use stable IDs under `en.topic.`. Each member gives a spelling, a specific OEWN synset and a Lattice-authored example. The tree marks authored invitations with **· topic**. Details names the source. The separate [learning ways proposal](TASK-ORDER_AI-GUIDED-VOCABULARY-LEARNING.md#selectable-learning-ways) still covers future topic selection in Learn today.
 
 **Previewed.** From the repository root, run the commands below separately to open Tree directly or capture the integrated walkthrough with an isolated profile.
 
 ```powershell
 .\.venv\Scripts\python.exe preview_graph.py
-.\.venv\Scripts\python.exe preview_graph.py --capture build\tree
+.\.venv\Scripts\python.exe preview_graph.py --capture build\branch-prompts
 ```
 
 Reviewed the 104 × 34 rendered screen in `build/tree/104x34-forest.html`. Simulated menu input opened 0, showed the five remaining forest types, followed **forest → camping → shelter → architecture**, returned to shelter with architecture selected, and closed to Vocabulary. A separate 60 × 16 preview scrolled to Forest sounds, opened chirp, restored the selection and searched for rainforest. Native terminal mouse behavior remains unverified.
@@ -156,141 +156,70 @@ Reviewed the 72-column color comparison and a simulated 60 × 16 terminal. Switc
 
 ## Branches that speak to the learner
 
-**Design direction from the creator.** Make branch headings feel like a person inviting the learner to notice or follow something. Familiar words such as “Category” and “Topic” describe database organization. They do not give the learner a reason to open a word. Write a short phrase that fits the current word and the choices shown below it.
+**Implemented for review.** The creator chose Tree and asked for conversational branch names. The exact English phrases are AI suggestions now available for learner review. The [English prompt catalog](../../vocabulary_machine/packs/en-branch-prompts.json) holds the wording. The [topic pack](../../vocabulary_machine/packs/en-topics.json) holds group membership, examples and prompt choices.
 
-**AI suggestion for dictionary relationships.** Use a small set of sentence patterns tied to what the source relation actually says.
-
-| Relationship | Branch heading | With the forest meaning shown |
+| Dictionary relationship | Example heading | Choices from the dictionary |
 |---|---|---|
-| Broader category | “A forest is a kind of...” | **vegetation** |
-| Same meaning | “You might also call this...” | **wood** · **woods** |
-| More specific kinds | “A forest can be...” | **grove** · **jungle** · **rainforest** |
-| Member or component | “A forest can include...” | **underbrush** · **tree** |
-| Parts | “A tree has...” | **trunk** · **crown** · **limb** |
-| Substance | “A leaf can be made of...” | Source-linked material words |
+| Category | What group does this belong to? | vegetation |
+| Same meaning | You could also say… | wood, woods |
+| More specific nouns | Explore different kinds of forest | grove, jungle, rainforest and five more |
+| More specific verbs | What are some ways to do this? | re-afforest, reforest |
+| Members | What can it include? | underbrush, tree |
+| Parts of a tree | What parts does it have? | trunk, crown, limb and others |
+| Materials | What’s it made of? | sapwood, heartwood for the tree meaning |
 
-Read each heading and a choice aloud as one thought. For example, “A forest can be a rainforest.” and “A tree has a trunk.” If a phrase stops sounding natural with a word in the row, revise the phrase or move that word to another branch. Keep the source relation available in branch details so the conversational wording can be checked against the data.
+**Design decisions.** A question can introduce choices that differ in number or grammatical form. A fixed opening such as “A {word} is a kind of…” can introduce an incorrect article or treat an uncountable noun as countable. The current headings use questions or invitations. The first preview also produced “How might you forest?” for the verb. The revised verb pattern works when a verb needs an object. A single result gets its own phrase, as in “Here’s one kind of chirp” above *tweet*.
 
-**AI suggestion for authored topic groups.** Topic branches can invite the learner into a scene or interest. Use “If you want to spend time in a forest, you could...” before **hiking**, **camping** and **exploring**. Use “What might you hear in a forest?” before **rustle**, **chirp** and **crackle**. Use “If you’re curious about life in the woods, follow...” before **wildlife**, **deer** and **owl**. These are Lattice-authored associations. They should sound like invitations, with a visible indication that this is a topic path rather than a dictionary-defined relation.
-
-Try a few voice styles in a rendered screen before settling the copy. Candidate styles include a direct observation (“A forest can be...”), a gentle prompt (“What else might be in a forest?”), and an invitation (“If forests interest you, explore...”). Keep headings short enough to scan, understandable on first reading, and appropriate for different ages. Avoid assuming that a learner likes a topic or already knows a word.
-
-### Copy rules to carry into implementation
-
-- Describe the connection in everyday language and let the learner infer how a choice fits.
-- Make the heading work with every word in its branch, including phrases and alternate spellings.
-- Use the selected word’s meaning and part of speech when wording a prompt. A word with several meanings may need different branches under each meaning.
-- Keep topic invitations separate from dictionary relations. Preserve the topic group ID and show its authored example when a learner wants context.
-- Avoid teaching a false relation through a catchy phrase. If a dictionary link is too loose or confusing to state naturally, show its source meaning and allow the learner to skip it.
-- Give larger branches an obvious continuation such as “Five more kinds of forest...” so the sentence still introduces the full group.
-- Keep keyboard and mouse selection, the path trail, and back behavior the same while copy is explored.
+Topic copy must work in both directions. From *forest*, “What might you hear in a forest?” introduces *rustle*, *chirp* and *crackle*. From *chirp*, the same group offers *forest*, *rustle* and *crackle*. Calling every option a sound would be misleading. The default invitation “Imagine the sounds of the woods…” fits that row. The more specific question belongs to the *forest* member.
 
 ## Branch data at scale
 
-**Proposed model.** Yes, branches need stable IDs, choices, and conversational wording. Use different storage for dictionary relationships and Lattice-authored topic groups.
+**Implemented.** The [word tree](../../vocabulary_machine/word_tree.py) builds a branch for the current meaning. Its `branch_id` stays independent of the wording, position and page. The [terminal view](../../vocabulary_machine/explore.py) uses `conversational_label` in the tree, plain menu, full choice list and Details. A compact alternative is available for long headings. Details shows the full heading, source and short descriptive label.
 
-### Dictionary branches are derived
+| Field | How it works |
+|---|---|
+| `branch_id` | A dictionary relationship uses the source, release, synset and relation, as in `oewn:2026:08455525-n:hypernym`. An authored group uses its JSON key, such as `en.topic.forest_sounds`. |
+| `branch_type` and `relation_id` | The type is `dictionary_relation` or `topic_group`. A dictionary relation identifies the path through the data. `hyponym` uses the reverse of `hypernym`. `synonyms` uses the other spellings in a synset. |
+| `label` | The short relationship or group name used for attribution in Details. |
+| `prompt_id` and `prompt_args` | The key selects a reusable phrase. Arguments supply values such as the current word or a place. Dictionary keys can specialize by part of speech and choice count. An authored group has a default key and may override it for an individual starting meaning. |
+| `conversational_label` and `short_label` | The resolved heading and its narrow screen alternative. The word list and examples retain their source text. |
+| `links` | An indexed sequence of choices. Each link carries a spelling, an OEWN synset ID and an optional example. |
 
-Do not store millions of repeated branch records or word arrays for relationships already in OEWN. Store each source relation once on the meaning it describes. Build a reverse lookup from target sense to the senses that point to it. When a learner opens a meaning, assemble its branches from those indexes and page through the choices as needed.
+### Authoring a topic
 
-Use a deterministic branch ID formed from the dictionary source, release, current sense, and relationship. For example, `oewn:2026:08455525-n:hypernym` identifies the Category branch for the first noun sense of *forest*. The ID identifies the relationship even when its display text changes.
+Keep the group ID as the JSON key. Use a unique synset for each member and a spelling listed in that synset. The pack uses `synset_id` because OEWN uses a different identifier for a lexical sense. For example, `08455525-n` represents a shared meaning for *forest*, *wood* and *woods*. Opening any of those spellings on that meaning can show the group. Other meanings of *forest* have their own connections.
 
-Each choice needs the word and target sense ID. The spelling alone is insufficient because one word can have multiple meanings. Keep the original OEWN sense and relation IDs so the choice can be explained and checked. The current `Branch` object already carries an ID and linked word/sense pairs, and the existing index already derives incoming category branches.
-
-### Topic branches are authored groups
-
-Keep an authored branch as a group keyed by a stable ID. Its members are records that point to a spelling and exact dictionary sense, with an optional short example that shows why the word is in the group. Do not expand a group into every possible pair of words on disk. For the selected member, fetch and page through the other members when the branch opens.
+This is the member that changes the invitation in `en.topic.forest_sounds`. Its `prompt_id` applies when entering from this meaning. The group default applies to the other members.
 
 ```json
 {
-  "branch_id": "en.topic.forest_sounds",
-  "branch_type": "topic_group",
+  "word": "forest",
+  "synset_id": "08455525-n",
+  "example": "Listen to the sounds of the forest.",
   "prompt_id": "topic.what_might_you_hear",
-  "prompt_args": {
-    "place": "forest"
-  },
-  "members": [
-    {
-      "word": "forest",
-      "sense_id": "08455525-n",
-      "example": "Listen to the sounds of the forest."
-    },
-    {
-      "word": "chirp",
-      "sense_id": "07394009-n",
-      "example": "A bird's chirp came from the canopy."
-    },
-    {
-      "word": "crackle",
-      "sense_id": "07396278-n",
-      "example": "Dry twigs broke with a crackle underfoot."
-    }
-  ]
+  "prompt_args": {"place": "in a forest"}
 }
 ```
 
-The viewer builds a branch for the current member from this group ID and the remaining sense-aware members. It renders `prompt_id` using the current language's copy and `prompt_args`. For English, the template `topic.what_might_you_hear` could render “What might you hear in a forest?” The visible sentence is conversational copy. The stable ID remains the same if that sentence is revised or translated.
+Use the same prompt key when rewording or translating the same invitation. Add a new key for a different question. Review the alternatives from each starting meaning. Keep examples specific to the selected meaning. Topic loading checks for missing words, invalid or duplicate synsets within a group, groups with fewer than two meanings and missing prompt keys or arguments.
 
-### Keep branch identity and wording separate
+### What scales and what still costs memory
 
-Use `branch_id` to identify the specific path or group. Use `branch_type` to identify its source and `prompt_id` to choose how it speaks to the learner.
+The original loader built a list of every other member for each member. A group of 1,000 distinct meanings would have created 999,000 neighbor references. The new loader stores one shared tuple of 1,000 members and 1,000 index entries pointing into it. The viewer skips the current member by position. Adding a topic costs space proportional to its membership.
 
-| Field | Role | Example |
-|---|---|---|
-| `branch_id` | Stable identity of this branch instance | `oewn:2026:08455525-n:hypernym` or `en.topic.forest_sounds` |
-| `branch_type` | Source and broad behavior | `dictionary_relation` or `topic_group` |
-| `relation_id` | OEWN relation when the branch comes from dictionary data | `hypernym`, `hyponym`, `mero_member` |
-| `prompt_id` | Stable key for localized conversational copy | `dictionary.kind_of.noun`, `topic.what_might_you_hear` |
-| `prompt_args` | Values inserted into the selected copy template | `{"word":"forest"}` |
-| `members` or indexed targets | Word and sense choices, with examples where useful | `{"word":"rainforest","sense_id":"08456118-n"}` |
+The dictionary supplies category links directly. The tree indexes their reverse direction once per visit. Opening a branch resolves the requested choices by index. The tree displays up to three per row and the full chooser pages through up to five at a time. Selecting a later page uses the absolute index. Counts and random selection use the same sequence.
 
-For common dictionary links, the `prompt_id` comes from the relation type and part of speech. For example, noun hypernyms can use a “A {word} is a kind of...” template. A verb relationship can use a separate pattern so it reads naturally. For a topic group, the author chooses a suitable prompt key and its arguments.
+The local dictionary, topic data and lookup indexes still load into memory when the tree opens. Prefix search still scans the spelling index. These storage comparisons describe the data structures. Large custom packs and peak memory have yet to be measured. Branch identity is scoped to the dictionary release. Saved paths across releases and translation packs remain future work.
 
-This avoids copying the conversational sentence onto every word entry. It also lets the app change the voice consistently, add another language, and keep progress or saved paths tied to stable branch IDs. Group membership still grows with authored content. Index it by member sense so opening one word does not scan every group.
+### Preview review
 
-At runtime, page through large branches without loading or drawing all choices at once. A branch can report its full count and show a clear continuation such as “Five more kinds of forest.” Search and direct lookup remain available for every dictionary word, whether or not an authored topic branch includes it.
+**Reviewed in the terminal simulator.** Compare the original local `build/tree/104x34-forest.html` with `build/branch-prompts/104x34-forest.html`. The latter directory also contains the 60 × 16 previews. Captures are local and ignored by Git.
 
-This schema is proposed. Before adopting it, check how revised topic groups affect a learner's saved path, how stable IDs behave across dictionary releases, and how copy keys are stored for non-English groups.
+- The wide tree showed all seven forest branches. The five remaining kinds opened from **+5 more**. The path through camping, shelter and architecture returned to shelter with architecture selected.
+- At 60 × 16, the topic invitation and marker fit together. Opening *chirp* changed the invitation. Back restored the selection, and search opened *rainforest*.
+- In the wide view, Details identified the Forest sounds topic and displayed the authored example. Changing the noun meaning and switching to the verb showed different connections.
 
-The next design review should compare the existing labels with the candidate phrases above in the actual Tree. Review whether each heading and each example choice reads naturally, whether topic rows feel inviting, and whether dictionary and authored connections remain clear. The copy is proposed until the creator reviews it.
-
-### Copy review work
-
-1. Map each dictionary relation used by the tree to its meaning and a conversational pattern. Name the patterns independently from their displayed English wording so the same relation can have language-specific phrasing later.
-2. Try the patterns on concrete and abstract nouns, phrases, verbs, alternate spellings and words with several meanings. Check that all choices under one heading complete the thought naturally.
-3. Write topic invitations that describe the scene or interest and preserve the authored example that explains each connection. Keep the invitation short enough to scan beside its choices.
-4. Render the same word and sense with both the current labels and proposed phrases. Review at 60 × 16 and 104 × 34. Check branch identity, overflow, continuation controls, selection, search results and path return.
-5. Keep candidate copy marked proposed until the creator selects a style. Record any wording that needs a specific relation or cannot use one shared pattern.
-
-### Acceptance criteria for branch wording
-
-- [ ] A learner can understand what to expect by reading each branch phrase and a word beneath it.
-- [ ] Dictionary branch copy states the relationship accurately for every displayed choice and current sense.
-- [ ] Topic copy invites exploration while showing that the connection comes from a Lattice-authored group.
-- [ ] Larger branches tell the learner how many more choices are available.
-- [ ] Phrases remain readable at 60 × 16 and do not obscure the current word, definition, selection or return path.
-- [ ] The chosen wording style is recorded as accepted before it replaces the current branch labels.
-
-**Original prototype.** For the first noun meaning of *forest*, the dictionary describes the plants growing together. The earlier labels **Broader** and **More specific** became **Category** and **Types of forest**. The eight results come from a single relationship.
-
-**AI suggestion for review.** Give each branch a question the learner can answer by reading the words underneath. Show a visible way to reach the remaining entries in a branch. Keep the familiar tree structure.
-
-```text
-forest  ·  trees and plants growing together
-│
-├── What is it a kind of?
-│   vegetation
-├── Other words for this meaning
-│   wood   woods
-├── Kinds of forest
-│   grove   jungle   rainforest   [5 more]
-╰── What makes up a forest?
-    tree   underbrush
-```
-
-**Inspected locally.** The last branch comes from the two `mero_member` links on `08455525-n`. Follow **forest → tree → trunk** using a member link to tree (`13124818-n`), then a part link to trunk (`13186713-n`). The labels are **Includes** and **Parts of tree**.
-
-**AI suggestion for associations.** Let the learner pick a theme first, then offer **Surprise me** inside that theme. For example, a future **Forest sounds** group might contain *rustle*, *chirp* and *crackle*. These are suggested associations for [topic groups](TASK-ORDER_AI-GUIDED-VOCABULARY-LEARNING.md#selectable-learning-ways). Keep a short explanation of the connection visible, such as *leaves rustle in the wind*. A learner could follow a sound into a new theme while keeping the path back to forest. The grouping and selection rules remain open.
+**Open review.** Check whether learners can predict the connection before opening a word. Review unusual phrases, abstract nouns and long words across more entries. Native terminal clicks and the quality of every dictionary relationship remain unverified.
 
 ## Possible later browser comparison
 

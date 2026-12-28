@@ -1,0 +1,34 @@
+{
+  "dictionary": {
+    "hypernym": {"label": "Category", "prompt_id": "dictionary.kind_of"},
+    "synonyms": {"label": "Same meaning", "prompt_id": "dictionary.also_called"},
+    "hyponym": {"label": "More specific meanings", "prompt_id": "dictionary.kinds"},
+    "mero_member": {"label": "Members", "prompt_id": "dictionary.includes"},
+    "mero_part": {"label": "Parts", "prompt_id": "dictionary.parts"},
+    "mero_substance": {"label": "Materials", "prompt_id": "dictionary.materials"}
+  },
+  "prompts": {
+    "dictionary.kind_of.noun": "What group does this belong to?",
+    "dictionary.kind_of.verb": "What kind of action is this?",
+    "dictionary.also_called": "You could also say…",
+    "dictionary.kinds.noun": "Explore different kinds of {word}",
+    "dictionary.kinds.noun.one": "Here’s one kind of {word}",
+    "dictionary.kinds.verb": "What are some ways to do this?",
+    "dictionary.kinds.verb.one": "Here’s one way to do it",
+    "dictionary.kinds.noun.short": "What kinds are there?",
+    "dictionary.kinds.noun.one.short": "Here’s a more specific term",
+    "dictionary.includes": "What can it include?",
+    "dictionary.parts": "What parts does it have?",
+    "dictionary.materials": "What’s it made of?",
+    "topic.woodland": "If you like the woods, you might like…",
+    "topic.walk": "Imagine a day on a forest trail…",
+    "topic.activities": "What would you do in the woods?",
+    "topic.listen": "Imagine the sounds of the woods…",
+    "topic.what_might_you_hear": "What might you hear {place}?",
+    "topic.campsite": "Picture your first night at camp…",
+    "topic.buildings": "Curious about how shelters are built?",
+    "topic.campfire": "Gather around the campfire…",
+    "topic.wildlife": "What might you spot in the woods?",
+    "topic.birds": "Listen for birds in the trees…"
+  }
+}
