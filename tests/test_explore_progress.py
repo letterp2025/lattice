@@ -113,16 +113,38 @@ class ExploreProgressStatusTests(unittest.TestCase):
                 link.example = ""
                 header = explore.header_rows(tree, width, store)
                 self.assertEqual(len(header), explore.HEADER_ROWS)
-                self.assertEqual(header[3:], [[], [(explore.TEXT, tree.definition, "d")], []])
+                self.assertEqual(header[2], [])
+                self.assertEqual(header[-3:], [[], [(explore.TEXT, tree.definition, "d")], []])
+                self.assertEqual(header[3][1][1].strip(), "forest")
+                for row in header[3:6]:
+                    self.assertEqual(row[0][0], explore.STATUS_STYLES["explored"])
+                    self.assertIn("▀", row[0][1])
                 self.assertEqual(render().count(tree.definition), 1)
                 link.example = "They walked through the wood."
                 self.assertNotIn(link.example, render())
                 self.assertNotIn("Missed", render())
                 tree.testing = True
-                self.assertEqual(explore.header_rows(tree, width, store)[3:], [[], [], []])
+                self.assertEqual(explore.header_rows(tree, width, store)[-3:], [[], [], []])
                 self.assertNotIn(tree.definition, render())
                 self.assertNotIn("Missed", render())
                 self.assertNotIn(link.example, render())
+
+    def test_headword_spacing_and_fallback_across_terminal_sizes(self):
+        with tempfile.TemporaryDirectory() as folder, closing(Store(Path(folder))) as store:
+            for word in ("forest", "café", "a very long dictionary phrase"):
+                tree = SimpleNamespace(pos=Position(word, "a"), testing=False, trail=[],
+                                       senses={word: ["a"]}, info="noun  ·  1/1", definition="Example")
+                store.show(tree.pos)
+                for height in (16, 17, 18, 19, 34):
+                    top = explore.header_height(height)
+                    rows = explore.header_rows(tree, 58, store, top)
+                    self.assertEqual(len(rows), top)
+                    self.assertGreaterEqual(height - top - explore.FOOTER_ROWS, 2)
+                    self.assertEqual(rows[1 if height == 16 else 2], [])
+                    for row in rows:
+                        self.assertLessEqual(sum(explore.get_cwidth(text) for _, text, _ in row), 58)
+                    if height >= 19:
+                        self.assertIn(word, str(rows[3]))
 
     def test_long_comparisons_fit_and_can_be_read_in_full(self):
         answer = "木" * 170

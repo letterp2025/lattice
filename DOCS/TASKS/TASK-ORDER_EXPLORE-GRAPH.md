@@ -20,7 +20,7 @@ Keep the word and coverage header pinned at the top and the controls pinned at t
 
 ### Explore progress and recall checks
 
-The six-row header leaves one blank line above the definition and one below. Test mode reserves the same space so switching modes keeps the branches in place. At 16 rows, branch navigation shares the heading line to keep the word buttons visible.
+Leave a blank line above the open word and on both sides of the definition. At 19 rows or taller, show the open word in three rows of block lettering with its original spelling alongside. Use bold text for longer words that do not fit, unsupported characters and shorter terminals. The timer and rating never determine the size of the lettering. Test mode reserves the same space so switching modes keeps the branches in place. At 16 rows the title shares a row with coverage, and branch navigation shares the heading line to keep the word buttons visible.
 
 The bold, unfilled **[ T Start test ]** button sits immediately to the left of **H History**. The entire button is clickable. It stays in place when there is no history and changes to **[ T Exit test ]** in Test mode. The header identifies the active mode.
 

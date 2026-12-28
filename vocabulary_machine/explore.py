@@ -39,7 +39,7 @@ STATUS_STYLES = {
     "got_it": "bg:#286859 #eafff7",
 }
 STATUS_LABELS = {"new": "New", "explored": "Seen", **RATINGS}
-HEADER_ROWS = 6
+HEADER_ROWS = 9
 FOOTER_ROWS = 8
 
 STATUS_CONTEXT = {
@@ -88,7 +88,48 @@ def format_status(progress, word, status, entry):
     return " · ".join(details)
 
 
-def header_rows(tree, width, progress):
+# Three terminal rows per letter. Keep the exact dictionary spelling beside
+# the display capitals so learners can still read case and copy the word.
+_LETTERS = {
+    "A": ("▄▀▄", "█▀█", "▀ ▀"), "B": ("█▀▄", "█▀▄", "▀▀ "),
+    "C": ("█▀▀", "█  ", "▀▀▀"), "D": ("█▀▄", "█ █", "▀▀ "),
+    "E": ("█▀▀", "█▀ ", "▀▀▀"), "F": ("█▀▀", "█▀ ", "▀  "),
+    "G": ("█▀▀", "█ █", "▀▀▀"), "H": ("█ █", "█▀█", "▀ ▀"),
+    "I": ("▀█▀", " █ ", "▀▀▀"), "J": ("  █", "▄ █", "▀▀▀"),
+    "K": ("█ ▄▀", "█▀▄ ", "▀  ▀"), "L": ("█  ", "█  ", "▀▀▀"),
+    "M": ("█▄ ▄█", "█ ▀ █", "▀   ▀"), "N": ("█▄  █", "█ ▀▄█", "▀   ▀"),
+    "O": ("█▀█", "█ █", "▀▀▀"), "P": ("█▀█", "█▀▀", "▀  "),
+    "Q": ("█▀█ ", "█ █ ", "▀▀▀▄"), "R": ("█▀█", "█▀▄", "▀ ▀"),
+    "S": ("█▀▀", "▀▀█", "▀▀▀"), "T": ("▀█▀", " █ ", " ▀ "),
+    "U": ("█ █", "█ █", "▀▀▀"), "V": ("█   █", "▀▄ ▄▀", "  ▀  "),
+    "W": ("█   █", "█ ▄ █", " ▀ ▀ "), "X": ("▀▄ ▄▀", " ▄▀▄ ", "▀   ▀"),
+    "Y": ("▀▄ ▄▀", "  █  ", "  ▀  "), "Z": ("▀▀▀█", " ▄▀ ", "▀▀▀▀"),
+    "-": ("   ", "▀▀▀", "   "), " ": (" ", " ", " "), "'": ("█", " ", " "),
+}
+
+
+def header_height(height):
+    # Keep at least the branch heading and one row of clickable words.
+    return HEADER_ROWS if height >= 19 else min(7, height - FOOTER_ROWS - 2)
+
+
+def word_rows(word, info, status, style, width):
+    letters = word.upper()
+    if word.isascii() and all(c in _LETTERS for c in letters):
+        banner = [" " + " ".join(_LETTERS[c][i] for c in letters) + " " for i in range(3)]
+        available = width - get_cwidth(banner[0]) - 3
+        parts = status.split(" · ")
+        # Choose the layout independently of the live timer and rating.
+        if available >= max(get_cwidth(word + "   " + info), 26):
+            return [[(style, banner[0], None), (LABEL, "   " + word, None), (MUTED, "   " + info, "m")],
+                    [(style, banner[1], None), (MUTED, "   " + clip(" · ".join(parts[:2]), available), None)],
+                    [(style, banner[2], None), (MUTED, "   " + clip(" · ".join(parts[2:]), available), None)]]
+    # Never substitute letters or drop accents to make a banner fit.
+    return [[("bold " + style, "  " + clip(word, width - 4) + "  ", None)],
+            [(MUTED, info, "m")], [(MUTED, clip(status, width), None)]]
+
+
+def header_rows(tree, width, progress, height=HEADER_ROWS):
     pos = tree.pos
     title = "LATTICE  /  Explore Graph" + ("  /  Test" if tree.testing else "")
     crumbs = "  \u203a  ".join(p.word for p in tree.trail[-3:])
@@ -97,17 +138,25 @@ def header_rows(tree, width, progress):
     state, entry = progress.status(pos.word, pos.sense)
     status = format_status(progress, pos.word, state, entry)
     word_style = STATUS_STYLES["explored" if entry else "new"]
-    word = clip(pos.word, width - get_cwidth(info) - 25)
-    remaining = width - get_cwidth(word) - get_cwidth(info) - 6
-    while get_cwidth(status) > remaining and " · " in status:
-        status = status.rsplit(" · ", 1)[0]
-    return [[(LABEL, title, None), (MUTED, "   " + clip(crumbs, width - get_cwidth(title) - 3), None)],
-            [(MUTED, f"Words explored  {explored:,} / {len(tree.senses):,}  \u00b7  {percentage:.4f}%", None)],
-            [(word_style, word, None), (MUTED, "   " + info, "m"),
-             (MUTED, "   " + clip(status, remaining), None)],
-            [],
-            [] if tree.testing else [(TEXT, clip(tree.definition, width), "d")],
-            []]
+    coverage = f"{explored:,} / {len(tree.senses):,}  ·  {percentage:.4f}%"
+    if height == 6:
+        title = "LATTICE  /  Test" if tree.testing else title
+        rows = [[(LABEL, title, None), (MUTED, "  " + coverage.replace("  ·  ", " · "), None)]]
+    else:
+        rows = [[(LABEL, title, None), (MUTED, "   " + clip(crumbs, width - get_cwidth(title) - 3), None)],
+                [(MUTED, "Words explored  " + coverage, None)]]
+    rows.append([])
+    if height == HEADER_ROWS:
+        rows.extend(word_rows(pos.word, info, status, word_style, width))
+    else:
+        word = " " + clip(pos.word, width - get_cwidth(info) - 27) + " "
+        remaining = width - get_cwidth(word) - get_cwidth(info) - 6
+        while get_cwidth(status) > remaining and " · " in status:
+            status = status.rsplit(" · ", 1)[0]
+        rows.append([("bold " + word_style, word, None), (MUTED, "   " + info, "m"),
+                     (MUTED, "   " + clip(status, remaining), None)])
+    definition = [] if tree.testing else [(TEXT, clip(tree.definition, width), "d")]
+    return [*rows, [], definition, []]
 
 
 def body_rows(tree, width, height, progress):
@@ -440,9 +489,10 @@ def screen(tree, progress):
         if columns < 60 or height < 16:
             return [(MUTED, "Resize to 60 × 16 or larger. Ctrl+C closes.")] if region == "header" else []
         width = min(columns - 2, 76)
-        body_height = height - HEADER_ROWS - FOOTER_ROWS
+        top = header_height(height)
+        body_height = height - top - FOOTER_ROWS
         if region == "header":
-            rows = header_rows(tree, width, progress)
+            rows = header_rows(tree, width, progress, top)
         elif region == "body":
             rows = body_rows(tree, width, body_height, progress)
         elif region == "prompt":
@@ -476,7 +526,8 @@ def screen(tree, progress):
         columns = app.output.get_size().columns
         return max(1, (columns - 76) // 2)
 
-    header = window("header", HEADER_ROWS)
+    header = Window(FormattedTextControl(lambda: content("header"), show_cursor=False),
+                    height=lambda: header_height(max(16, app.output.get_size().rows)), wrap_lines=False)
     body = window("body", 0, weight=1)
     form = HSplit([window("prompt", 2),
                    VSplit([Window(width=margin), editor, Window(width=margin)], height=1),
