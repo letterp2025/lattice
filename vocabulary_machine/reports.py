@@ -10,6 +10,7 @@ SOURCES = {
     "predefined": "Saved question bank",
     "generated": "Matched meaning builder",
     "dictionary": "Dictionary example cards",
+    "oewn_predefined": "METHOD-JUST-CREATE-IT-ONE-BY-ONE",
 }
 FORMATS = {"choose": "Multiple choice", "explain": "Explain in your own words"}
 
@@ -47,7 +48,9 @@ def detail(question, response):
     label = response["outcome"].replace("_", " ").capitalize() if choice else RATINGS[response["rating"]]
     if response["hint_used"]:
         label += "  |  Hint opened"
-    lines = [f"{question['word']} ({question['pos']})  |  {label}", question["context"], ""]
+    lines = [f"{question['word']} ({question['pos']})  |  {label}"]
+    if question.get("context"):
+        lines.extend([question["context"], ""])
     answer = question["choices"][response["choice"]] if choice else response["explanation"]
     lines.append(f"Your answer    {answer}")
     if not choice or answer != question["meaning"]:

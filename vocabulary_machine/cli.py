@@ -83,6 +83,8 @@ def parser():
     test = commands.add_parser("test", description="JSON sessions only. For learning, open lattice.")
     test.add_argument("action", nargs="?", choices=("start", "submit", "rate"))
     test.add_argument("--mode", choices=("explain", "choose"))
+    test.add_argument("--method", choices=("saved", "one-by-one"),
+                      help="Use the saved bank or the static OEWN reference bank.")
     test.add_argument("--continue", dest="previous", metavar="RUN_ID",
                       help=argparse.SUPPRESS)
     test.add_argument("--interface", choices=("json",))
@@ -152,15 +154,27 @@ def results(root, data, args):
 
 
 def start_json(args, root, data):
-    pack, _ = packs.load(args.pack)
-    mode = args.mode or "choose"
+    method = "oewn_predefined" if args.method == "one-by-one" else "predefined"
+    if method == "oewn_predefined":
+        if args.pack:
+            raise ValueError("--method one-by-one uses the built-in OEWN dataset and cannot be combined with --pack.")
+        pack, _ = packs.load_oewn_predefined()
+    else:
+        pack, _ = packs.load(args.pack)
+    mode = args.mode or ("explain" if method == "oewn_predefined" else "choose")
     if mode == "choose" and args.response_language:
         raise ValueError("--response-language applies to explanations.")
     count = args.count or data["settings"]["test_count"]
-    questions = packs.sample(pack["items"], count, args.band)
+    items = pack["items"]
+    if mode == "choose" and method == "oewn_predefined":
+        items = [item for item in items if "choose" in item.get("answer_formats", [])
+                 and isinstance(item.get("distractors"), list)
+                 and len(item["distractors"]) == 2]
+    questions = packs.sample(items, count, args.band)
     if not questions or (args.count and len(questions) < count):
         raise ValueError(f"Only {len(questions)} items available for this selection.")
     run = session.create(pack, questions, mode, args.respondent or "ai", args.response_language)
+    run["question_source"] = method
     if args.band:
         run["band_filter"] = args.band
     return automation.start(root, run, args.output)
@@ -202,7 +216,7 @@ def run(args, automated):
             raise ValueError("Use --output for a new session.")
         if args.action in ("submit", "rate") and not (args.session and args.answers):
             raise ValueError("Supply --session and --answers.")
-        if args.action in ("submit", "rate") and any((args.mode, args.respondent, args.pack,
+        if args.action in ("submit", "rate") and any((args.mode, args.method, args.respondent, args.pack,
                 args.output, args.count, args.band, args.response_language)):
             raise ValueError("Choose session settings only on test start.")
     root = profile.select(args.profile)

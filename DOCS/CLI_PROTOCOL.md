@@ -13,6 +13,8 @@ vocab test submit --session session.json --answers answers.json
 
 The start command writes public questions to a new file, or stdout if you omit `--output`. Automated tests default to an AI respondent and Choose mode. Set `--respondent human` for a person using an external interface. The session fixes the respondent, mode, languages, question order, option IDs and versions. Keep the original session file. It omits the key, reference fields and hints. The CLI saves the private session in the selected profile.
 
+Use `--method one-by-one` to sample the static OEWN reference bank. It defaults to Explain and has data for all 136,018 word/POS records. With `--mode choose`, it samples only the 40 items that currently have prepared choices; the all-word multiple-choice bank is not complete. The default method is the 40-item Saved question bank. The method ID is included in the session and result.
+
 Copy the session's top-level `id` into the answers file. For every question, use the question ID and one of its listed choice IDs. For example, if the first question offers choice `b`, a one-question answer file could contain
 
 ```json

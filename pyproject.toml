@@ -17,5 +17,5 @@ packages = ["vocabulary_machine", "vocabulary_machine.oewn"]
 package-dir = {"vocabulary_machine.oewn" = "DATA/dictionaries/oewn/2026"}
 
 [tool.setuptools.package-data]
-vocabulary_machine = ["packs/*.json", "packs/*.txt"]
+vocabulary_machine = ["packs/*.json", "packs/*.txt", "packs/*.jsonl.gz"]
 "vocabulary_machine.oewn" = ["*.zip", "*.txt", "*.md"]

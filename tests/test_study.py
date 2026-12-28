@@ -89,6 +89,35 @@ class Offline(unittest.TestCase):
                                                    "back", "home", "exit"])
         self.assertIn("Choose 1 to 20 questions", invalid)
 
+    def test_oewn_predefined_method_runs_through_learn_today(self):
+        directory = self.base / "oewn-profile"
+        self.command("profile", "create", directory)
+        output = self.command(
+            "--plain",
+            answers=["en", "vocabulary", "settings", "source", "oewn_predefined",
+                     "size", "1", "save", "learn", "A short explanation of the word.",
+                     "1", "", "home", "exit"],
+        )
+
+        manifest = profile.manifest(directory)
+        result = profile.load_result(directory, manifest, "latest")
+        self.assertEqual(result["question_source"], "oewn_predefined")
+        self.assertEqual(result["data"]["version"], "en-oewn-predefined-2026-1")
+        self.assertEqual(result["mode"], "explain")
+        self.assertEqual(result["summary"]["total"], 1)
+        self.assertIn("METHOD-JUST-CREATE-IT-ONE-BY-ONE", output)
+        self.assertIn("136,018 static Explain items", output)
+
+        public = self.base / "oewn-public.json"
+        self.command("test", "start", "--interface", "json", "--method", "one-by-one",
+                     "--mode", "explain", "--band", "unranked", "--count", 1,
+                     "--output", public)
+        prompt = profile.read(public)
+        self.assertEqual(prompt["question_source"], "oewn_predefined")
+        self.assertEqual(prompt["data"]["version"], "en-oewn-predefined-2026-1")
+        self.assertEqual(prompt["mode"], "explain")
+        self.assertTrue(prompt["questions"][0].get("prompt"))
+
     def test_reproducible_scoring_all_orders(self):
         self.command("drafts", "generate", self.folder)
         second = self.base / "other"

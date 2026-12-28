@@ -25,7 +25,9 @@ def create(pack, items, mode, respondent, response_language, state=None):
     questions = []
     for index, item in enumerate(items, 1):
         question = {k: item[k] for k in ("word", "pos", "context", "meaning", "hint",
-                                         "sense", "rank", "band")}
+                                         "sense", "rank", "band") if k in item}
+        if item.get("prompt"):
+            question["prompt"] = item["prompt"]
         question.update(id=f"q{index}", item_id=item["id"], source=item.get("source", pack["source"]))
         if state is not None:
             question["previous"] = state.get(item["id"])
@@ -89,8 +91,9 @@ def follow_up(pack, previous, fresh, count):
 
 def public(session):
     """Allowlist fields so an exported prompt never includes the scoring key."""
-    metadata = ("schema", "id", "kind", "mode", "respondent", "language", "response_language", "data")
-    fields = ("id", "word", "pos", "context", "choices")
+    metadata = ("schema", "id", "kind", "mode", "respondent", "language", "response_language",
+                "question_source", "data")
+    fields = ("id", "word", "pos", "context", "prompt", "choices")
     return {**{k: session[k] for k in metadata}, "questions": [
         {k: q[k] for k in fields if k in q} for q in session["questions"]
     ]}

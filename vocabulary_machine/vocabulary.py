@@ -40,7 +40,10 @@ class Settings:
         return getattr(self, self.size_key)
 
     def for_series(self, record):
-        return replace(self, source="predefined", answer=record["mode"], schedule=False,
+        source = record.get("question_source", "predefined")
+        if source not in reports.SOURCES:
+            source = "predefined"
+        return replace(self, source=source, answer=record["mode"], schedule=False,
                        band=record.get("band_filter"), response_language=record["response_language"])
 
 
@@ -76,11 +79,19 @@ def review(app, record, *, history=False):
     remaining = None
     if record["kind"] == "test" and record["respondent"] == "human":
         try:
-            pack, _ = packs.load(app.args.pack)
+            if record.get("question_source") == "oewn_predefined":
+                pack, _ = packs.load_oewn_predefined()
+            else:
+                pack, _ = packs.load(app.args.pack)
             with profile.lock(app.root):
                 profile.recover(app.root)
                 seen = profile.series_items(app.root, profile.manifest(app.root), record)
             remaining = len(session.remaining(pack, record, seen))
+            if record.get("question_source") == "oewn_predefined" and record["mode"] == "choose":
+                remaining = sum("choose" in item.get("answer_formats", [])
+                                and isinstance(item.get("distractors"), list)
+                                and len(item["distractors"]) == 2
+                                for item in session.remaining(pack, record, seen))
         except (OSError, ValueError, KeyError):
             # Missing or changed packs must not prevent review of saved answers.
             pass
@@ -99,7 +110,10 @@ def about_sources(app, built_in):
                         "offline.\n\nDictionary example cards\n"
                         "The app pairs an Open English Wordnet definition with one of its examples. "
                         "These cards add words to scheduled learning. They do not create reviewed "
-                        "multiple-choice distractors.")
+                        "multiple-choice distractors.\n\nMETHOD-JUST-CREATE-IT-ONE-BY-ONE\n"
+                        "A static bank with one Explain item for every OEWN 2026 word/POS record. "
+                        "The existing 40 authored items keep their multiple-choice options. "
+                        "No AI runs during a session.")
     app.notice("Question methods", explanation + "\n\nNo AI service runs during a session.")
 
 
@@ -111,14 +125,17 @@ def edit(app, settings, pack, previous):
         size_label = "New words per day" if settings.scheduled else "Questions this round"
         options = {"source": f"Question method   {reports.SOURCES[settings.source]}"}
         notes = []
-        if settings.source in ("predefined", "generated"):
+        if settings.source in ("predefined", "generated", "oewn_predefined"):
             options["answer"] = f"Answer   {reports.FORMATS[settings.mode]}"
             if settings.source == "predefined":
                 notes.append(f"{len(pack['items'])} saved items. The app samples this fixed question bank.")
-            else:
+            elif settings.source == "generated":
                 notes.append("The app assembles questions from prepared meaning groups and sentence patterns.")
                 notes.append("One word per topic, up to 20. It can repeat words in a later round.")
                 notes.append("This method does not update review dates.")
+            else:
+                notes.append("136,018 static Explain items: one for each OEWN 2026 word/POS record.")
+                notes.append("Multiple choice currently has 40 prepared items; Explain covers all words.")
         else:
             notes.append("Add Open English Wordnet definition and example cards to daily learning.")
             notes.append("Explain with scheduled reviews. The cards do not use multiple-choice distractors.")
@@ -126,8 +143,10 @@ def edit(app, settings, pack, previous):
             if settings.source == "predefined":
                 options["schedule"] = "Scheduled reviews   " + ("On" if settings.schedule else "Off")
             options["language"] = "Explanation language   " + (settings.response_language or pack["language"])
-        elif not generated:
+        elif settings.source == "predefined":
             notes.append("Choose leaves review dates unchanged. Use Explain to schedule reviews.")
+        elif settings.source == "oewn_predefined":
+            notes.append("Multiple choice uses only the entries with prepared answer choices.")
         options["size"] = f"{size_label}   {settings.size}"
         if generated:
             seed = "Random" if settings.seed is None else settings.seed
@@ -148,6 +167,8 @@ def edit(app, settings, pack, previous):
                            "generated": "Matched meaning builder  /  Prepared groups and sentence patterns"}
                 if built_in:
                     options.update(dictionary="Dictionary example cards  /  OEWN definitions and examples")
+                    options.update(oewn_predefined=(
+                        "METHOD-JUST-CREATE-IT-ONE-BY-ONE  /  Predefined data for all OEWN words"))
                 options.update(info="Explain these methods", back="Back")
                 selected = app.menu(title, "Choose a method for today's vocabulary session.", options)
                 if selected == "info":
@@ -193,6 +214,7 @@ def prepare(pack, settings, state, extra, previous, fresh, prepared):
     today = date.today().isoformat()
     language = pack["language"]
     items = list(pack["items"])
+    session_pack = pack
     due = sum(v["due"] <= today for v in state.values())
     run = None
     introduced = 0
@@ -207,6 +229,33 @@ def prepare(pack, settings, state, extra, previous, fresh, prepared):
         amount = f"{len(questions)} questions  /  One per topic"
         if settings.seed is not None:
             notes.append(f"Fixed selection seed {seed}")
+    elif settings.source == "oewn_predefined":
+        if not isinstance(prepared, tuple) or len(prepared) != 2:
+            raise ValueError("The predefined OEWN question bank is not loaded.")
+        session_pack, _ = prepared
+        items = list(session_pack["items"])
+        if settings.mode == "choose":
+            items = [item for item in items if "choose" in item.get("answer_formats", [])
+                     and isinstance(item.get("distractors"), list)
+                     and len(item["distractors"]) == 2]
+            notes.append(f"Multiple-choice-ready words: {len(items):,}.")
+        else:
+            notes.append("Predefined Explain data covers all OEWN word/POS records.")
+        if previous:
+            available = len(fresh)
+            if fresh:
+                run = session.follow_up(session_pack, previous, fresh, settings.count)
+            notes.append(f"Fresh questions from the series saved {previous['completed'][:10]}.")
+        else:
+            selection = [item for item in items if not settings.band or item["band"] == settings.band]
+            available = len(selection)
+            questions = packs.sample(selection, settings.count, None)
+            if questions:
+                run = session.create(session_pack, questions, settings.mode, "human",
+                                     settings.response_language if settings.mode == "explain" else None)
+        amount = f"{min(available, settings.count)} questions  /  {available} available"
+        if not available and settings.mode == "choose":
+            notes.append("This band has no prepared multiple-choice items yet. Choose Explain to reach its words.")
     elif settings.scheduled:
         if settings.source == "dictionary":
             items.extend(extra)
@@ -244,7 +293,7 @@ def prepare(pack, settings, state, extra, previous, fresh, prepared):
             available = sum(not settings.band or i["band"] == settings.band for i in items)
             questions = packs.sample(items, settings.count, settings.band)
             if questions:
-                run = session.create(pack, questions, settings.mode, "human",
+                run = session.create(session_pack, questions, settings.mode, "human",
                                      settings.response_language if settings.mode == "explain" else None)
         amount = f"{min(available, settings.count)} questions  /  {available} available"
     if run:
@@ -330,9 +379,13 @@ def open_module(app, language, previous=None):
         profile.recover(root)
         initial = profile.manifest(root)
     settings = preferences(initial, language, app.args)
-    extra = prepared = None
+    extra = prepared = oewn_bank = None
     while True:
         active = settings.for_series(previous) if previous else settings
+        if active.source == "oewn_predefined" and oewn_bank is None:
+            print("Loading the predefined OEWN question bank...", flush=True)
+            oewn_bank = packs.load_oewn_predefined()
+        session_pack = oewn_bank[0] if active.source == "oewn_predefined" else pack
         day = date.today()
         with profile.lock(root):
             profile.recover(root)
@@ -343,7 +396,11 @@ def open_module(app, language, previous=None):
             fresh = None
             if previous:
                 seen = profile.series_items(root, data, previous)
-                fresh = session.remaining(pack, previous, seen)
+                fresh = session.remaining(session_pack, previous, seen)
+                if previous.get("question_source") == "oewn_predefined" and previous["mode"] == "choose":
+                    fresh = [item for item in fresh if "choose" in item.get("answer_formats", [])
+                             and isinstance(item.get("distractors"), list)
+                             and len(item["distractors"]) == 2]
         try:
             if active.source == "dictionary" and extra is None:
                 print("Preparing local dictionary cards...", flush=True)
@@ -352,12 +409,13 @@ def open_module(app, language, previous=None):
                 from . import contrasts
                 print("Preparing related meanings from the local dictionary...", flush=True)
                 prepared = contrasts.catalog(dict(packs.synsets()), ranks, True, matched=True)
-            run, preview = prepare(pack, active, state, extra, previous, fresh, prepared)
+            method_data = oewn_bank if active.source == "oewn_predefined" else prepared
+            run, preview = prepare(pack, active, state, extra, previous, fresh, method_data)
         except (OSError, ValueError, BadZipFile, KeyError) as error:
             run = None
             preview = f"{reports.SOURCES[active.source]} unavailable.\n{error}\nChoose a source in Settings."
         options = {"learn": "Learn today"} if run else {}
-        if not previous and active.source in ("predefined", "generated"):
+        if not previous and active.source in ("predefined", "generated", "oewn_predefined"):
             options["answer"] = f"Answer format   {reports.FORMATS[active.mode]}"
         elif active.source == "dictionary":
             options["answer"] = "Answer format   Explain (required for dictionary cards)"

@@ -249,7 +249,8 @@ def collect(session, use_plain):
     learning = session["kind"] == "learn"
 
     def rate(q, counter):
-        prompt = (f"{q['word']}  ({q['pos']})\n{q['context']}\n\n"
+        context = f"\n{q['context']}" if q.get("context") else ""
+        prompt = (f"{q['word']}  ({q['pos']}){context}\n\n"
                   f"Your explanation  {answers[q['id']]}\nReference  {q['meaning']}\n"
                   "How close was your explanation?")
         ratings[q["id"]], _ = ask(f"Self-rating  {counter}", prompt, RATINGS, None)
@@ -261,8 +262,10 @@ def collect(session, use_plain):
             title = "Review" if q["previous"] else "New word"
             if q.get("dictionary_card"):
                 title += " / Dictionary"
-        instruction = "Choose the meaning." if "choices" in q else "Explain the meaning in your own words."
-        prompt = f"{q['word']}  ({q['pos']})\n{q['context']}\n\n{instruction}"
+        instruction = ("Choose the meaning." if "choices" in q else
+                       q.get("prompt", "Explain the meaning in your own words."))
+        context = f"\n{q['context']}" if q.get("context") else ""
+        prompt = f"{q['word']}  ({q['pos']}){context}\n\n{instruction}"
         answer, used = ask(f"{title}  {counter}", prompt, q.get("choices", {}), q["hint"])
         answers[q["id"]] = answer
         if used:

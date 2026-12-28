@@ -3,6 +3,7 @@
 import json
 import random
 import re
+import gzip
 from bisect import bisect_left
 from pathlib import Path
 from zipfile import ZipFile
@@ -10,6 +11,7 @@ from zipfile import ZipFile
 from .profile import read
 
 ENGLISH = Path(__file__).parent / "packs/en.json"
+OEWN_PREDEFINED = Path(__file__).parent / "packs/en-oewn-predefined.jsonl.gz"
 BANDS = ("1", "2", "3", "4", "5", "unranked")
 POS = {"n": "noun", "v": "verb", "a": "adjective", "s": "adjective", "r": "adverb"}
 
@@ -55,6 +57,38 @@ def load(path=None):
                 or len(set([item["meaning"], *wrong])) != 3):
             raise ValueError("Each item needs two distinct distractors.")
         item["rank"] = ranks.get(item["word"])
+        item["band"] = band(item["rank"])
+    return pack, ranks
+
+
+def load_oewn_predefined(path=OEWN_PREDEFINED):
+    """Load the static, all-word OEWN question bank when its method is selected."""
+    with gzip.open(path, "rt", encoding="utf-8") as stream:
+        header = json.loads(next(stream))
+        if header.get("_type") != "metadata":
+            raise ValueError("The predefined OEWN bank is missing its metadata header.")
+        items = [json.loads(line) for line in stream if line.strip()]
+    pack = {key: value for key, value in header.items() if key != "_type"}
+    pack["items"] = items
+    language_id(pack.get("language"))
+    if not all(isinstance(pack.get(key), str) and pack[key].strip()
+               for key in ("version", "dictionary", "frequency", "source")):
+        raise ValueError("The predefined OEWN bank needs version and source metadata.")
+    if len(items) != 136018:
+        raise ValueError(f"Expected 136,018 OEWN word/POS items, found {len(items):,}.")
+    ranks = {}
+    for position, word in enumerate(ENGLISH.with_suffix(".txt").read_text(encoding="utf-8").split(), 1):
+        ranks.setdefault(word.casefold(), position)
+    seen = set()
+    for item in items:
+        fields = ("id", "word", "pos", "sense", "meaning", "prompt")
+        if not isinstance(item, dict) or not all(
+                isinstance(item.get(key), str) and item[key].strip() for key in fields):
+            raise ValueError("Each predefined OEWN item needs an ID, word, POS, sense, meaning and prompt.")
+        if item["id"] in seen:
+            raise ValueError(f"Duplicate predefined OEWN item ID {item['id']}.")
+        seen.add(item["id"])
+        item["rank"] = ranks.get(item["word"].casefold())
         item["band"] = band(item["rank"])
     return pack, ranks
 
