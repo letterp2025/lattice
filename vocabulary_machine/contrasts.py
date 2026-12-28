@@ -1,6 +1,7 @@
 """Experimental English contrasts. One curated dimension per group, no free-form fallback."""
 
-from collections import Counter
+import re
+from collections import Counter, defaultdict
 from functools import lru_cache
 from itertools import combinations
 from random import Random
@@ -9,7 +10,9 @@ from . import english, packs, profile
 
 
 RULES = "contrast-2"
+MATCHED = "matched-1"
 LIBRARY = packs.ENGLISH.with_name("en-contrasts.json")
+TEMPLATES = packs.ENGLISH.with_name("en-matched.json")
 CREDIT = ("Lattice experimental English contexts, hints and contrasts, AI-authored offline study "
           "material. Sense references from Open English Wordnet 2026 core by the Open English "
           "Wordnet team, derived from Princeton University WordNet. CC BY 4.0 "
@@ -31,7 +34,7 @@ def issue(db, group, triple):
     """The whole set must work in each direction, including the two alternatives."""
     if not group["hint"].strip() or not group["axis"].strip():
         return "missing distinction or hint"
-    if group.get("hold"):
+    if group.get("hold") or any(row.get("hold") for row in triple):
         return "editorial hold"
     options = [row["meaning"] for row in triple]
     for row in triple:
@@ -73,8 +76,52 @@ def render(group, row, triple):
                                key_feature=row["value"]) for i in others])
 
 
-def catalog(db, ranks, evaluation, *, transfer_only=False):
+def masked_prompts(items):
+    """Group identical prompts after hiding the word and ignoring answer order."""
+    groups = defaultdict(list)
+    for item in items:
+        context, hits = re.subn(r"\b" + re.escape(item["word"]) + r"\b", "_",
+                                item["context"], flags=re.IGNORECASE)
+        if hits != 1:
+            raise ValueError("Expected a single target in each contrast sentence.")
+        options = tuple(sorted([item["meaning"], *item["distractors"]]))
+        groups[context, item["pos"], item["hint"], options].append(item["meaning"])
+    return groups
+
+
+def check_balance(items):
+    for (*_, options), keys in masked_prompts(items).items():
+        if len(set(options)) != 3 or sorted(keys) != list(options):
+            raise ValueError("The masked sentence, hint and choices must match across all three keys.")
+
+
+def apply_templates(library):
+    """Build a new version in memory. Keep the original study reproducible."""
+    data = profile.read(TEMPLATES)
+    if library["version"] != data["base"]:
+        raise ValueError("Use the matching contrast library for these templates.")
+    library["version"] = data["version"]
+    library["groups"].extend(dict(group, partition="transfer") for group in data["additional"])
+    for group in library["groups"]:
+        topic = group["topic"]
+        template = data["contexts"].get(topic, "")
+        if template.count("{}") != 1:
+            raise ValueError(f"Expected one target slot for {topic}.")
+        group["hint"] = data["hints"].get(topic, group["hint"])
+        if topic in data["holds"]:
+            group["hold"] = data["holds"][topic]
+        for entry in group["entries"]:
+            word = entry["word"]
+            entry["context"] = template.format(word)
+            entry["value"] = data["values"].get(word, entry["value"])
+            if word in data["excluded"]:
+                entry["hold"] = data["excluded"][word]
+
+
+def catalog(db, ranks, evaluation, *, transfer_only=False, matched=False):
     library = profile.read(LIBRARY)
+    if matched:
+        apply_templates(library)
     options, rejected, rows = {}, [], []
     seen = set()
     for group in library["groups"]:
@@ -150,11 +197,17 @@ def select(options, rng, per_band):
     return [item for group in selected for item in group]
 
 
-def generate(seed, per_band, evaluation=True, *, prepared=None):
+def generate(seed, per_band, evaluation=True, *, prepared=None, matched=False):
     pack, ranks = packs.load()
-    version, options, rejected, rows = prepared or catalog(dict(packs.synsets()), ranks, evaluation)
+    version, options, rejected, rows = prepared or catalog(dict(packs.synsets()), ranks, evaluation,
+                                                          matched=matched)
+    rules = MATCHED if matched else RULES
     rng = Random(seed)
     items = select(options, rng, per_band)
+    if matched:
+        check_balance(items)
+        original = {e["word"] for g in profile.read(LIBRARY)["groups"] for e in g["entries"]}
+        items = [dict(i, revised=i["word"] in original) for i in items]
     rng.shuffle(items)
     selected = {i["word"] for i in items}
     viable = {i["word"] for groups in options.values() for triple in groups for i in triple}
@@ -167,8 +220,8 @@ def generate(seed, per_band, evaluation=True, *, prepared=None):
             if row["word"] not in selected:
                 samples.setdefault(row["family"], dict(row, reason=reason, id="reject-" + row["id"]))
     partition = "evaluation" if evaluation else "development"
-    return dict(language="en", version=f"{version}-{RULES}-{seed}-{per_band}-{partition}",
-                seed=seed, rules=RULES, per_band=per_band, partition=partition, library=version,
+    return dict(language="en", version=f"{version}-{rules}-{seed}-{per_band}-{partition}",
+                seed=seed, rules=rules, per_band=per_band, partition=partition, library=version,
                 dictionary=pack["dictionary"], frequency=pack["frequency"], source=CREDIT,
                 status="draft", items=items, skipped=skipped, rejected_sample=list(samples.values())[:5],
                 rejected=dict(Counter(reason for reason, _ in rejected)))

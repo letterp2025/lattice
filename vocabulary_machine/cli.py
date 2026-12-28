@@ -54,19 +54,28 @@ def parser():
 
     drafts = commands.add_parser("drafts", help="Generate and evaluate ungraded questions offline.")
     actions = drafts.add_subparsers(dest="action", required=True)
+    preview = actions.add_parser("preview", help="Try matched questions with feedback. Nothing is saved.")
+    preview.add_argument("--seed", type=int, help="Repeat a preview using its seed.")
+    preview.add_argument("--count", type=positive, default=5)
+    preview.add_argument("--plain", action="store_true")
+    review = actions.add_parser("review", help="Work through one private blind or check worksheet.")
+    review.add_argument("worksheet", help="Path to your blind-N.json or check-N.json.")
+    review.add_argument("--count", type=positive, help="Stop after this many new judgments.")
+    review.add_argument("--plain", action="store_true")
     for name in ("generate", "reveal", "pilot", "report"):
         action = actions.add_parser(name)
         action.add_argument("folder", help="Private study folder outside the repository.")
         if name == "generate":
             action.add_argument("--seed", type=int, default=42)
-            action.add_argument("--method", choices=("siblings", "contrasts"), default="siblings",
-                                help="Use dictionary siblings or curated contrast groups.")
+            action.add_argument("--method", choices=("siblings", "contrasts", "matched"), default="siblings",
+                                help="Dictionary siblings, contrasts or contrasts with a shared sentence.")
             action.add_argument("--per-band", type=positive,
-                                help="Band cap. Defaults to 10 for siblings and 12 for contrasts.")
+                                help="Band cap. Defaults to 10 for siblings and 12 otherwise.")
             action.add_argument("--development", action="store_true")
         if name == "reveal":
             action.add_argument("--slot", choices=("1", "2"), required=True)
         if name == "pilot":
+            action.add_argument("--plain", action="store_true")
             action.add_argument("--participant", type=positive, required=True,
                                 help="Reuse the same anonymous study number for repeat visits.")
             action.add_argument("--count", type=positive, default=10)
@@ -210,9 +219,12 @@ def play(root, data, pack, run_data, plain, count):
 
 
 def run(args, automated):
+    size = shutil.get_terminal_size()
+    plain = (getattr(args, "plain", False) or os.getenv("TERM") == "dumb"
+             or size.columns < 60 or size.lines < 18)
     if args.command == "drafts":
         from . import study
-        return study.run(args)
+        return study.run(args, plain or not (sys.stdin.isatty() and sys.stdout.isatty()))
     if args.command in ("lookup", "bands"):
         return show_data(args)
     if args.command == "profile" and args.action in ("create", "open"):
@@ -233,9 +245,6 @@ def run(args, automated):
         if args.action in ("submit", "rate") and any((args.mode, args.respondent, args.pack,
                 args.output, args.count, args.band, args.response_language)):
             raise ValueError("Choose session settings only on test start.")
-    size = shutil.get_terminal_size()
-    plain = (getattr(args, "plain", False) or os.getenv("TERM") == "dumb"
-             or size.columns < 60 or size.lines < 18)
     prompt = partial(terminal.profile_prompt, use_plain=plain) if interactive else None
     root = profile.select(args.profile, prompt)
     if interactive and args.command == "test" and not args.mode and not args.previous:

@@ -1,0 +1,2421 @@
+{
+  "language": "en",
+  "version": "en-matched-1-matched-1-42-12-evaluation",
+  "seed": 42,
+  "rules": "matched-1",
+  "per_band": 12,
+  "partition": "evaluation",
+  "library": "en-matched-1",
+  "dictionary": "OEWN 2026 core",
+  "frequency": "Google Books via Norvig 61753219",
+  "source": "Lattice experimental English contexts, hints and contrasts, AI-authored offline study material. Sense references from Open English Wordnet 2026 core by the Open English Wordnet team, derived from Princeton University WordNet. CC BY 4.0 https://creativecommons.org/licenses/by/4.0/ https://en-word.net/ See WNDB_License.txt. Ranks from Google Books via Peter Norvig.",
+  "status": "draft",
+  "items": [
+    {
+      "id": "contrast-01549783-v-lie",
+      "draft": true,
+      "word": "lie",
+      "pos": "verb",
+      "rank": 1868,
+      "band": "2",
+      "sense": "01549783-v",
+      "context": "The instructor asked us to lie on the mat.",
+      "hint": "Imagine which parts of you touch the floor.",
+      "meaning": "to rest with your body flat",
+      "distractors": [
+        "to rest your weight on your bottom",
+        "to be upright on your feet"
+      ],
+      "family": "posture",
+      "axis": "how the body is supported",
+      "value": "rest with your body flat",
+      "evidence": [
+        {
+          "sense": "01545905-v",
+          "candidate": "sit",
+          "contrast": "rest your weight on your bottom",
+          "key_feature": "rest with your body flat"
+        },
+        {
+          "sense": "01548893-v",
+          "candidate": "stand",
+          "contrast": "be upright on your feet",
+          "key_feature": "rest with your body flat"
+        }
+      ],
+      "revised": true
+    },
+    {
+      "id": "contrast-01908923-v-walk",
+      "draft": true,
+      "word": "walk",
+      "pos": "verb",
+      "rank": 1731,
+      "band": "2",
+      "sense": "01908923-v",
+      "context": "Some animals can walk faster than others.",
+      "hint": "Picture how the animal gets from place to place.",
+      "meaning": "to move on foot by taking steps",
+      "distractors": [
+        "to move through water using your body",
+        "to move through the air above the ground"
+      ],
+      "family": "travel",
+      "axis": "how the traveller moves",
+      "value": "on foot by taking steps",
+      "evidence": [
+        {
+          "sense": "01964770-v",
+          "candidate": "swim",
+          "contrast": "through water using your body",
+          "key_feature": "on foot by taking steps"
+        },
+        {
+          "sense": "01944262-v",
+          "candidate": "fly",
+          "contrast": "through the air above the ground",
+          "key_feature": "on foot by taking steps"
+        }
+      ],
+      "revised": true
+    },
+    {
+      "id": "contrast-13901273-n-square",
+      "draft": true,
+      "word": "square",
+      "pos": "noun",
+      "rank": 1327,
+      "band": "2",
+      "sense": "13901273-n",
+      "context": "The teacher drew a square on the board.",
+      "hint": "Imagine tracing the outline with a pencil.",
+      "meaning": "a flat shape with four equal sides and four right angles",
+      "distractors": [
+        "a flat shape with a round edge equally far from its centre",
+        "a flat shape with three straight sides and three corners"
+      ],
+      "family": "flat shapes",
+      "axis": "shape of the boundary",
+      "value": "four equal sides and four right angles",
+      "evidence": [
+        {
+          "sense": "13896141-n",
+          "candidate": "circle",
+          "contrast": "a round edge equally far from its centre",
+          "key_feature": "four equal sides and four right angles"
+        },
+        {
+          "sense": "13901977-n",
+          "candidate": "triangle",
+          "contrast": "three straight sides and three corners",
+          "key_feature": "four equal sides and four right angles"
+        }
+      ],
+      "revised": true
+    },
+    {
+      "id": "contrast-05318579-n-eye",
+      "draft": true,
+      "word": "eye",
+      "pos": "noun",
+      "rank": 978,
+      "band": "1",
+      "sense": "05318579-n",
+      "context": "The doctor examined the injury to my eye.",
+      "hint": "Think about the kind of information the organ receives.",
+      "meaning": "the body part used for seeing things",
+      "distractors": [
+        "the body part used for tasting food",
+        "the body part used for detecting smells"
+      ],
+      "family": "sense organs",
+      "axis": "sense involved",
+      "value": "seeing things",
+      "evidence": [
+        {
+          "sense": "05308571-n",
+          "candidate": "tongue",
+          "contrast": "tasting food",
+          "key_feature": "seeing things"
+        },
+        {
+          "sense": "05605902-n",
+          "candidate": "nose",
+          "contrast": "detecting smells",
+          "key_feature": "seeing things"
+        }
+      ],
+      "revised": true
+    },
+    {
+      "id": "contrast-00626756-v-read",
+      "draft": true,
+      "word": "read",
+      "pos": "verb",
+      "rank": 467,
+      "band": "1",
+      "sense": "00626756-v",
+      "context": "We are learning to read in French.",
+      "hint": "Think about what the person does with the words.",
+      "meaning": "to understand words on a page",
+      "distractors": [
+        "to mark words on a surface",
+        "to say words using your voice"
+      ],
+      "family": "language skills",
+      "axis": "what happens to the words",
+      "value": "understand words on a page",
+      "evidence": [
+        {
+          "sense": "01694952-v",
+          "candidate": "write",
+          "contrast": "mark words on a surface",
+          "key_feature": "understand words on a page"
+        },
+        {
+          "sense": "00944022-v",
+          "candidate": "speak",
+          "contrast": "say words using your voice",
+          "key_feature": "understand words on a page"
+        }
+      ],
+      "revised": true
+    },
+    {
+      "id": "contrast-15181147-n-yesterday",
+      "draft": true,
+      "word": "yesterday",
+      "pos": "noun",
+      "rank": 4209,
+      "band": "4",
+      "sense": "15181147-n",
+      "context": "The date circled on the calendar is yesterday.",
+      "hint": "Start with the date on which the speaker is talking.",
+      "meaning": "the day just before the one we are in",
+      "distractors": [
+        "the day that includes the present moment",
+        "the day directly following the current one"
+      ],
+      "family": "calendar dates",
+      "axis": "relation to the present",
+      "value": "just before the one we are in",
+      "evidence": [
+        {
+          "sense": "15180961-n",
+          "candidate": "today",
+          "contrast": "that includes the present moment",
+          "key_feature": "just before the one we are in"
+        },
+        {
+          "sense": "15180851-n",
+          "candidate": "tomorrow",
+          "contrast": "directly following the current one",
+          "key_feature": "just before the one we are in"
+        }
+      ],
+      "revised": true
+    },
+    {
+      "id": "contrast-00539559-a-convex",
+      "draft": true,
+      "word": "convex",
+      "pos": "adjective",
+      "rank": 10903,
+      "band": "5",
+      "sense": "00539559-a",
+      "context": "The technician tested a mirror with a convex surface.",
+      "hint": "Imagine looking at the object from the side.",
+      "meaning": "having a surface that bulges outward like a ball",
+      "distractors": [
+        "having a surface that curves inward like a bowl",
+        "having a surface that lies in a single plane without bending"
+      ],
+      "family": "surface curvature",
+      "axis": "which way the surface bends",
+      "value": "bulges outward like a ball",
+      "evidence": [
+        {
+          "sense": "00537672-a",
+          "candidate": "concave",
+          "contrast": "curves inward like a bowl",
+          "key_feature": "bulges outward like a ball"
+        },
+        {
+          "sense": "00913184-s",
+          "candidate": "flat",
+          "contrast": "lies in a single plane without bending",
+          "key_feature": "bulges outward like a ball"
+        }
+      ],
+      "revised": true
+    },
+    {
+      "id": "contrast-01964770-v-swim",
+      "draft": true,
+      "word": "swim",
+      "pos": "verb",
+      "rank": 9080,
+      "band": "5",
+      "sense": "01964770-v",
+      "context": "Some animals can swim faster than others.",
+      "hint": "Picture how the animal gets from place to place.",
+      "meaning": "to move through water using your body",
+      "distractors": [
+        "to move through the air above the ground",
+        "to move on foot by taking steps"
+      ],
+      "family": "travel",
+      "axis": "how the traveller moves",
+      "value": "through water using your body",
+      "evidence": [
+        {
+          "sense": "01944262-v",
+          "candidate": "fly",
+          "contrast": "through the air above the ground",
+          "key_feature": "through water using your body"
+        },
+        {
+          "sense": "01908923-v",
+          "candidate": "walk",
+          "contrast": "on foot by taking steps",
+          "key_feature": "through water using your body"
+        }
+      ],
+      "revised": true
+    },
+    {
+      "id": "contrast-00642914-v-subtract",
+      "draft": true,
+      "word": "subtract",
+      "pos": "verb",
+      "rank": 16430,
+      "band": "5",
+      "sense": "00642914-v",
+      "context": "For this arithmetic problem, you need to subtract.",
+      "hint": "Picture the symbol you would use in this calculation.",
+      "meaning": "to take one number away from another",
+      "distractors": [
+        "to find the product of two numbers",
+        "to split a number into equal groups"
+      ],
+      "family": "arithmetic",
+      "axis": "operation on the numbers",
+      "value": "take one number away from another",
+      "evidence": [
+        {
+          "sense": "00643334-v",
+          "candidate": "multiply",
+          "contrast": "find the product of two numbers",
+          "key_feature": "take one number away from another"
+        },
+        {
+          "sense": "00643760-v",
+          "candidate": "divide",
+          "contrast": "split a number into equal groups",
+          "key_feature": "take one number away from another"
+        }
+      ],
+      "revised": true
+    },
+    {
+      "id": "contrast-01545905-v-sit",
+      "draft": true,
+      "word": "sit",
+      "pos": "verb",
+      "rank": 2079,
+      "band": "3",
+      "sense": "01545905-v",
+      "context": "The instructor asked us to sit on the mat.",
+      "hint": "Imagine which parts of you touch the floor.",
+      "meaning": "to rest your weight on your bottom",
+      "distractors": [
+        "to be upright on your feet",
+        "to rest with your body flat"
+      ],
+      "family": "posture",
+      "axis": "how the body is supported",
+      "value": "rest your weight on your bottom",
+      "evidence": [
+        {
+          "sense": "01548893-v",
+          "candidate": "stand",
+          "contrast": "be upright on your feet",
+          "key_feature": "rest your weight on your bottom"
+        },
+        {
+          "sense": "01549783-v",
+          "candidate": "lie",
+          "contrast": "rest with your body flat",
+          "key_feature": "rest your weight on your bottom"
+        }
+      ],
+      "revised": true
+    },
+    {
+      "id": "contrast-11521799-n-rain",
+      "draft": true,
+      "word": "rain",
+      "pos": "noun",
+      "rank": 2440,
+      "band": "3",
+      "sense": "11521799-n",
+      "context": "We watched the rain fall outside our window.",
+      "hint": "Imagine what lands on your coat.",
+      "meaning": "water falling as drops of liquid",
+      "distractors": [
+        "water falling as soft white flakes",
+        "water falling as balls of ice"
+      ],
+      "family": "precipitation",
+      "axis": "form of the falling water",
+      "value": "drops of liquid",
+      "evidence": [
+        {
+          "sense": "11528800-n",
+          "candidate": "snow",
+          "contrast": "soft white flakes",
+          "key_feature": "drops of liquid"
+        },
+        {
+          "sense": "11485929-n",
+          "candidate": "hail",
+          "contrast": "balls of ice",
+          "key_feature": "drops of liquid"
+        }
+      ],
+      "revised": true
+    },
+    {
+      "id": "contrast-00022332-r-sometimes",
+      "draft": true,
+      "word": "sometimes",
+      "pos": "adverb",
+      "rank": 431,
+      "band": "1",
+      "sense": "00022332-r",
+      "context": "She sometimes takes the bus to work.",
+      "hint": "Think about how regularly this happens.",
+      "meaning": "on certain occasions only",
+      "distractors": [
+        "on every single occasion",
+        "on no occasion at all"
+      ],
+      "family": "frequency",
+      "axis": "number of occasions on which it happens",
+      "value": "certain occasions only",
+      "evidence": [
+        {
+          "sense": "00019801-r",
+          "candidate": "always",
+          "contrast": "every single occasion",
+          "key_feature": "certain occasions only"
+        },
+        {
+          "sense": "00021214-r",
+          "candidate": "never",
+          "contrast": "no occasion at all",
+          "key_feature": "certain occasions only"
+        }
+      ],
+      "revised": false
+    },
+    {
+      "id": "contrast-00944022-v-speak",
+      "draft": true,
+      "word": "speak",
+      "pos": "verb",
+      "rank": 961,
+      "band": "1",
+      "sense": "00944022-v",
+      "context": "We are learning to speak in French.",
+      "hint": "Think about what the person does with the words.",
+      "meaning": "to say words using your voice",
+      "distractors": [
+        "to understand words on a page",
+        "to mark words on a surface"
+      ],
+      "family": "language skills",
+      "axis": "what happens to the words",
+      "value": "say words using your voice",
+      "evidence": [
+        {
+          "sense": "00626756-v",
+          "candidate": "read",
+          "contrast": "understand words on a page",
+          "key_feature": "say words using your voice"
+        },
+        {
+          "sense": "01694952-v",
+          "candidate": "write",
+          "contrast": "mark words on a surface",
+          "key_feature": "say words using your voice"
+        }
+      ],
+      "revised": true
+    },
+    {
+      "id": "contrast-00346415-v-begin",
+      "draft": true,
+      "word": "begin",
+      "pos": "verb",
+      "rank": 1203,
+      "band": "2",
+      "sense": "00346415-v",
+      "context": "The team decided to begin work on the project.",
+      "hint": "Picture what the team does next.",
+      "meaning": "to take the first steps in an activity",
+      "distractors": [
+        "to keep going with an activity",
+        "to bring an activity to completion"
+      ],
+      "family": "project stages",
+      "axis": "what happens to an activity",
+      "value": "take the first steps in an activity",
+      "evidence": [
+        {
+          "sense": "02690747-v",
+          "candidate": "continue",
+          "contrast": "keep going with an activity",
+          "key_feature": "take the first steps in an activity"
+        },
+        {
+          "sense": "00485097-v",
+          "candidate": "finish",
+          "contrast": "bring an activity to completion",
+          "key_feature": "take the first steps in an activity"
+        }
+      ],
+      "revised": false
+    },
+    {
+      "id": "contrast-08613087-n-latitude",
+      "draft": true,
+      "word": "latitude",
+      "pos": "noun",
+      "rank": 6946,
+      "band": "5",
+      "sense": "08613087-n",
+      "context": "The survey team recorded the latitude of the site.",
+      "hint": "Think about the reference point used for the reading.",
+      "meaning": "a measure of angular distance north or south of the equator",
+      "distractors": [
+        "a measure of angular distance east or west of the prime meridian",
+        "a measure of vertical distance above mean sea level"
+      ],
+      "family": "map readings",
+      "axis": "what the measurement describes",
+      "value": "angular distance north or south of the equator",
+      "evidence": [
+        {
+          "sense": "08614224-n",
+          "candidate": "longitude",
+          "contrast": "angular distance east or west of the prime meridian",
+          "key_feature": "angular distance north or south of the equator"
+        },
+        {
+          "sense": "05138912-n",
+          "candidate": "altitude",
+          "contrast": "vertical distance above mean sea level",
+          "key_feature": "angular distance north or south of the equator"
+        }
+      ],
+      "revised": true
+    },
+    {
+      "id": "contrast-10100638-n-father",
+      "draft": true,
+      "word": "father",
+      "pos": "noun",
+      "rank": 324,
+      "band": "1",
+      "sense": "10100638-n",
+      "context": "My father joined us for the family picnic.",
+      "hint": "Picture his position on the family tree.",
+      "meaning": "someone's male parent",
+      "distractors": [
+        "someone's male sibling",
+        "someone's male child"
+      ],
+      "family": "male relatives",
+      "axis": "generation in the family",
+      "value": "parent",
+      "evidence": [
+        {
+          "sense": "09895920-n",
+          "candidate": "brother",
+          "contrast": "sibling",
+          "key_feature": "parent"
+        },
+        {
+          "sense": "10643436-n",
+          "candidate": "son",
+          "contrast": "child",
+          "key_feature": "parent"
+        }
+      ],
+      "revised": true
+    },
+    {
+      "id": "contrast-01944262-v-fly",
+      "draft": true,
+      "word": "fly",
+      "pos": "verb",
+      "rank": 3201,
+      "band": "4",
+      "sense": "01944262-v",
+      "context": "Some animals can fly faster than others.",
+      "hint": "Picture how the animal gets from place to place.",
+      "meaning": "to move through the air above the ground",
+      "distractors": [
+        "to move through water using your body",
+        "to move on foot by taking steps"
+      ],
+      "family": "travel",
+      "axis": "how the traveller moves",
+      "value": "through the air above the ground",
+      "evidence": [
+        {
+          "sense": "01964770-v",
+          "candidate": "swim",
+          "contrast": "through water using your body",
+          "key_feature": "through the air above the ground"
+        },
+        {
+          "sense": "01908923-v",
+          "candidate": "walk",
+          "contrast": "on foot by taking steps",
+          "key_feature": "through the air above the ground"
+        }
+      ],
+      "revised": true
+    },
+    {
+      "id": "contrast-01364779-a-sad",
+      "draft": true,
+      "word": "sad",
+      "pos": "adjective",
+      "rank": 3750,
+      "band": "4",
+      "sense": "01364779-a",
+      "context": "She felt sad when she heard the news.",
+      "hint": "Think about the emotion the person describes.",
+      "meaning": "feeling sorrow or grief",
+      "distractors": [
+        "feeling pleasure or joy",
+        "feeling fear or worry"
+      ],
+      "family": "feelings",
+      "axis": "kind of emotion",
+      "value": "sorrow or grief",
+      "evidence": [
+        {
+          "sense": "01151786-a",
+          "candidate": "happy",
+          "contrast": "pleasure or joy",
+          "key_feature": "sorrow or grief"
+        },
+        {
+          "sense": "00078253-a",
+          "candidate": "afraid",
+          "contrast": "fear or worry",
+          "key_feature": "sorrow or grief"
+        }
+      ],
+      "revised": true
+    },
+    {
+      "id": "contrast-13173519-n-leaf",
+      "draft": true,
+      "word": "leaf",
+      "pos": "noun",
+      "rank": 3663,
+      "band": "4",
+      "sense": "13173519-n",
+      "context": "The class examined a leaf under the microscope.",
+      "hint": "Consider the job this part does for the plant.",
+      "meaning": "the plant part that captures sunlight to make food",
+      "distractors": [
+        "the plant part that takes up water from the soil",
+        "the plant part that produces pollen or receives it"
+      ],
+      "family": "plant parts",
+      "axis": "main role in the plant",
+      "value": "captures sunlight to make food",
+      "evidence": [
+        {
+          "sense": "13145876-n",
+          "candidate": "root",
+          "contrast": "takes up water from the soil",
+          "key_feature": "captures sunlight to make food"
+        },
+        {
+          "sense": "11689786-n",
+          "candidate": "flower",
+          "contrast": "produces pollen or receives it",
+          "key_feature": "captures sunlight to make food"
+        }
+      ],
+      "revised": true
+    },
+    {
+      "id": "contrast-00913184-s-flat",
+      "draft": true,
+      "word": "flat",
+      "pos": "adjective",
+      "rank": 2185,
+      "band": "3",
+      "sense": "00913184-s",
+      "context": "The technician tested a mirror with a flat surface.",
+      "hint": "Imagine looking at the object from the side.",
+      "meaning": "having a surface that lies in a single plane without bending",
+      "distractors": [
+        "having a surface that curves inward like a bowl",
+        "having a surface that bulges outward like a ball"
+      ],
+      "family": "surface curvature",
+      "axis": "which way the surface bends",
+      "value": "lies in a single plane without bending",
+      "evidence": [
+        {
+          "sense": "00537672-a",
+          "candidate": "concave",
+          "contrast": "curves inward like a bowl",
+          "key_feature": "lies in a single plane without bending"
+        },
+        {
+          "sense": "00539559-a",
+          "candidate": "convex",
+          "contrast": "bulges outward like a ball",
+          "key_feature": "lies in a single plane without bending"
+        }
+      ],
+      "revised": true
+    },
+    {
+      "id": "contrast-05144430-n-height",
+      "draft": true,
+      "word": "height",
+      "pos": "noun",
+      "rank": 1855,
+      "band": "2",
+      "sense": "05144430-n",
+      "context": "The engineer checked the height of the shipping container.",
+      "hint": "Imagine which way you would hold a measuring tape.",
+      "meaning": "the distance from base to top",
+      "distractors": [
+        "the distance from end to end",
+        "the distance from side to side"
+      ],
+      "family": "dimensions",
+      "axis": "direction of measurement",
+      "value": "from base to top",
+      "evidence": [
+        {
+          "sense": "05136466-n",
+          "candidate": "length",
+          "contrast": "from end to end",
+          "key_feature": "from base to top"
+        },
+        {
+          "sense": "05143415-n",
+          "candidate": "width",
+          "contrast": "from side to side",
+          "key_feature": "from base to top"
+        }
+      ],
+      "revised": true
+    },
+    {
+      "id": "contrast-00643334-v-multiply",
+      "draft": true,
+      "word": "multiply",
+      "pos": "verb",
+      "rank": 8529,
+      "band": "5",
+      "sense": "00643334-v",
+      "context": "For this arithmetic problem, you need to multiply.",
+      "hint": "Picture the symbol you would use in this calculation.",
+      "meaning": "to find the product of two numbers",
+      "distractors": [
+        "to take one number away from another",
+        "to split a number into equal groups"
+      ],
+      "family": "arithmetic",
+      "axis": "operation on the numbers",
+      "value": "find the product of two numbers",
+      "evidence": [
+        {
+          "sense": "00642914-v",
+          "candidate": "subtract",
+          "contrast": "take one number away from another",
+          "key_feature": "find the product of two numbers"
+        },
+        {
+          "sense": "00643760-v",
+          "candidate": "divide",
+          "contrast": "split a number into equal groups",
+          "key_feature": "find the product of two numbers"
+        }
+      ],
+      "revised": true
+    },
+    {
+      "id": "contrast-05136466-n-length",
+      "draft": true,
+      "word": "length",
+      "pos": "noun",
+      "rank": 695,
+      "band": "1",
+      "sense": "05136466-n",
+      "context": "The engineer checked the length of the shipping container.",
+      "hint": "Imagine which way you would hold a measuring tape.",
+      "meaning": "the distance from end to end",
+      "distractors": [
+        "the distance from side to side",
+        "the distance from base to top"
+      ],
+      "family": "dimensions",
+      "axis": "direction of measurement",
+      "value": "from end to end",
+      "evidence": [
+        {
+          "sense": "05143415-n",
+          "candidate": "width",
+          "contrast": "from side to side",
+          "key_feature": "from end to end"
+        },
+        {
+          "sense": "05144430-n",
+          "candidate": "height",
+          "contrast": "from base to top",
+          "key_feature": "from end to end"
+        }
+      ],
+      "revised": true
+    },
+    {
+      "id": "contrast-00019801-r-always",
+      "draft": true,
+      "word": "always",
+      "pos": "adverb",
+      "rank": 212,
+      "band": "1",
+      "sense": "00019801-r",
+      "context": "She always takes the bus to work.",
+      "hint": "Think about how regularly this happens.",
+      "meaning": "on every single occasion",
+      "distractors": [
+        "on certain occasions only",
+        "on no occasion at all"
+      ],
+      "family": "frequency",
+      "axis": "number of occasions on which it happens",
+      "value": "every single occasion",
+      "evidence": [
+        {
+          "sense": "00022332-r",
+          "candidate": "sometimes",
+          "contrast": "certain occasions only",
+          "key_feature": "every single occasion"
+        },
+        {
+          "sense": "00021214-r",
+          "candidate": "never",
+          "contrast": "no occasion at all",
+          "key_feature": "every single occasion"
+        }
+      ],
+      "revised": false
+    },
+    {
+      "id": "contrast-10643436-n-son",
+      "draft": true,
+      "word": "son",
+      "pos": "noun",
+      "rank": 524,
+      "band": "1",
+      "sense": "10643436-n",
+      "context": "My son joined us for the family picnic.",
+      "hint": "Picture his position on the family tree.",
+      "meaning": "someone's male child",
+      "distractors": [
+        "someone's male parent",
+        "someone's male sibling"
+      ],
+      "family": "male relatives",
+      "axis": "generation in the family",
+      "value": "child",
+      "evidence": [
+        {
+          "sense": "10100638-n",
+          "candidate": "father",
+          "contrast": "parent",
+          "key_feature": "child"
+        },
+        {
+          "sense": "09895920-n",
+          "candidate": "brother",
+          "contrast": "sibling",
+          "key_feature": "child"
+        }
+      ],
+      "revised": true
+    },
+    {
+      "id": "contrast-01151786-a-happy",
+      "draft": true,
+      "word": "happy",
+      "pos": "adjective",
+      "rank": 1411,
+      "band": "2",
+      "sense": "01151786-a",
+      "context": "She felt happy when she heard the news.",
+      "hint": "Think about the emotion the person describes.",
+      "meaning": "feeling pleasure or joy",
+      "distractors": [
+        "feeling sorrow or grief",
+        "feeling fear or worry"
+      ],
+      "family": "feelings",
+      "axis": "kind of emotion",
+      "value": "pleasure or joy",
+      "evidence": [
+        {
+          "sense": "01364779-a",
+          "candidate": "sad",
+          "contrast": "sorrow or grief",
+          "key_feature": "pleasure or joy"
+        },
+        {
+          "sense": "00078253-a",
+          "candidate": "afraid",
+          "contrast": "fear or worry",
+          "key_feature": "pleasure or joy"
+        }
+      ],
+      "revised": true
+    },
+    {
+      "id": "contrast-08614224-n-longitude",
+      "draft": true,
+      "word": "longitude",
+      "pos": "noun",
+      "rank": 14054,
+      "band": "5",
+      "sense": "08614224-n",
+      "context": "The survey team recorded the longitude of the site.",
+      "hint": "Think about the reference point used for the reading.",
+      "meaning": "a measure of angular distance east or west of the prime meridian",
+      "distractors": [
+        "a measure of angular distance north or south of the equator",
+        "a measure of vertical distance above mean sea level"
+      ],
+      "family": "map readings",
+      "axis": "what the measurement describes",
+      "value": "angular distance east or west of the prime meridian",
+      "evidence": [
+        {
+          "sense": "08613087-n",
+          "candidate": "latitude",
+          "contrast": "angular distance north or south of the equator",
+          "key_feature": "angular distance east or west of the prime meridian"
+        },
+        {
+          "sense": "05138912-n",
+          "candidate": "altitude",
+          "contrast": "vertical distance above mean sea level",
+          "key_feature": "angular distance east or west of the prime meridian"
+        }
+      ],
+      "revised": true
+    },
+    {
+      "id": "contrast-15180851-n-tomorrow",
+      "draft": true,
+      "word": "tomorrow",
+      "pos": "noun",
+      "rank": 4118,
+      "band": "4",
+      "sense": "15180851-n",
+      "context": "The date circled on the calendar is tomorrow.",
+      "hint": "Start with the date on which the speaker is talking.",
+      "meaning": "the day directly following the current one",
+      "distractors": [
+        "the day that includes the present moment",
+        "the day just before the one we are in"
+      ],
+      "family": "calendar dates",
+      "axis": "relation to the present",
+      "value": "directly following the current one",
+      "evidence": [
+        {
+          "sense": "15180961-n",
+          "candidate": "today",
+          "contrast": "that includes the present moment",
+          "key_feature": "directly following the current one"
+        },
+        {
+          "sense": "15181147-n",
+          "candidate": "yesterday",
+          "contrast": "just before the one we are in",
+          "key_feature": "directly following the current one"
+        }
+      ],
+      "revised": true
+    },
+    {
+      "id": "contrast-04475240-n-train",
+      "draft": true,
+      "word": "train",
+      "pos": "noun",
+      "rank": 2031,
+      "band": "3",
+      "sense": "04475240-n",
+      "context": "We took a train to the next city.",
+      "hint": "Picture the route the vehicle follows.",
+      "meaning": "a vehicle that runs on rails in connected sections",
+      "distractors": [
+        "a vehicle that carries people across water",
+        "a vehicle that flies through the air on fixed wings"
+      ],
+      "family": "transport",
+      "axis": "how the vehicle travels",
+      "value": "runs on rails in connected sections",
+      "evidence": [
+        {
+          "sense": "02861626-n",
+          "candidate": "boat",
+          "contrast": "carries people across water",
+          "key_feature": "runs on rails in connected sections"
+        },
+        {
+          "sense": "02694015-n",
+          "candidate": "plane",
+          "contrast": "flies through the air on fixed wings",
+          "key_feature": "runs on rails in connected sections"
+        }
+      ],
+      "revised": true
+    },
+    {
+      "id": "contrast-11528800-n-snow",
+      "draft": true,
+      "word": "snow",
+      "pos": "noun",
+      "rank": 2528,
+      "band": "3",
+      "sense": "11528800-n",
+      "context": "We watched the snow fall outside our window.",
+      "hint": "Imagine what lands on your coat.",
+      "meaning": "water falling as soft white flakes",
+      "distractors": [
+        "water falling as drops of liquid",
+        "water falling as balls of ice"
+      ],
+      "family": "precipitation",
+      "axis": "form of the falling water",
+      "value": "soft white flakes",
+      "evidence": [
+        {
+          "sense": "11521799-n",
+          "candidate": "rain",
+          "contrast": "drops of liquid",
+          "key_feature": "soft white flakes"
+        },
+        {
+          "sense": "11485929-n",
+          "candidate": "hail",
+          "contrast": "balls of ice",
+          "key_feature": "soft white flakes"
+        }
+      ],
+      "revised": true
+    },
+    {
+      "id": "contrast-02722040-v-accompany",
+      "draft": true,
+      "word": "accompany",
+      "pos": "verb",
+      "rank": 6528,
+      "band": "5",
+      "sense": "02722040-v",
+      "context": "A change in temperature may accompany a storm.",
+      "hint": "Imagine the events on a timeline.",
+      "meaning": "to happen alongside another event",
+      "distractors": [
+        "to happen before another event",
+        "to happen after another event"
+      ],
+      "family": "time order",
+      "axis": "when the events occur",
+      "value": "alongside another event",
+      "evidence": [
+        {
+          "sense": "02718318-v",
+          "candidate": "precede",
+          "contrast": "before another event",
+          "key_feature": "alongside another event"
+        },
+        {
+          "sense": "02718647-v",
+          "candidate": "follow",
+          "contrast": "after another event",
+          "key_feature": "alongside another event"
+        }
+      ],
+      "revised": true
+    },
+    {
+      "id": "contrast-02718318-v-precede",
+      "draft": true,
+      "word": "precede",
+      "pos": "verb",
+      "rank": 13650,
+      "band": "5",
+      "sense": "02718318-v",
+      "context": "A change in temperature may precede a storm.",
+      "hint": "Imagine the events on a timeline.",
+      "meaning": "to happen before another event",
+      "distractors": [
+        "to happen alongside another event",
+        "to happen after another event"
+      ],
+      "family": "time order",
+      "axis": "when the events occur",
+      "value": "before another event",
+      "evidence": [
+        {
+          "sense": "02722040-v",
+          "candidate": "accompany",
+          "contrast": "alongside another event",
+          "key_feature": "before another event"
+        },
+        {
+          "sense": "02718647-v",
+          "candidate": "follow",
+          "contrast": "after another event",
+          "key_feature": "before another event"
+        }
+      ],
+      "revised": true
+    },
+    {
+      "id": "contrast-01117608-v-tie",
+      "draft": true,
+      "word": "tie",
+      "pos": "verb",
+      "rank": 4758,
+      "band": "4",
+      "sense": "01117608-v",
+      "context": "Our club could tie the soccer game on Saturday.",
+      "hint": "Imagine looking at the scoreboard.",
+      "meaning": "to finish with the same score as the other team",
+      "distractors": [
+        "to finish with more goals than the other side",
+        "to finish with fewer goals than the opposing team"
+      ],
+      "family": "match results",
+      "axis": "result for one team at the final whistle",
+      "value": "the same score as the other team",
+      "evidence": [
+        {
+          "sense": "01102556-v",
+          "candidate": "win",
+          "contrast": "more goals than the other side",
+          "key_feature": "the same score as the other team"
+        },
+        {
+          "sense": "01102003-v",
+          "candidate": "lose",
+          "contrast": "fewer goals than the opposing team",
+          "key_feature": "the same score as the other team"
+        }
+      ],
+      "revised": false
+    },
+    {
+      "id": "contrast-10713754-n-teacher",
+      "draft": true,
+      "word": "teacher",
+      "pos": "noun",
+      "rank": 1105,
+      "band": "2",
+      "sense": "10713754-n",
+      "context": "She works as a teacher in our town.",
+      "hint": "Think about the service this person provides.",
+      "meaning": "a professional who helps students learn",
+      "distractors": [
+        "a professional who treats sick people",
+        "a professional who gives legal advice"
+      ],
+      "family": "occupations",
+      "axis": "main professional duty",
+      "value": "helps students learn",
+      "evidence": [
+        {
+          "sense": "10040615-n",
+          "candidate": "doctor",
+          "contrast": "treats sick people",
+          "key_feature": "helps students learn"
+        },
+        {
+          "sense": "10269647-n",
+          "candidate": "lawyer",
+          "contrast": "gives legal advice",
+          "key_feature": "helps students learn"
+        }
+      ],
+      "revised": true
+    },
+    {
+      "id": "contrast-05138912-n-altitude",
+      "draft": true,
+      "word": "altitude",
+      "pos": "noun",
+      "rank": 7569,
+      "band": "5",
+      "sense": "05138912-n",
+      "context": "The survey team recorded the altitude of the site.",
+      "hint": "Think about the reference point used for the reading.",
+      "meaning": "a measure of vertical distance above mean sea level",
+      "distractors": [
+        "a measure of angular distance north or south of the equator",
+        "a measure of angular distance east or west of the prime meridian"
+      ],
+      "family": "map readings",
+      "axis": "what the measurement describes",
+      "value": "vertical distance above mean sea level",
+      "evidence": [
+        {
+          "sense": "08613087-n",
+          "candidate": "latitude",
+          "contrast": "angular distance north or south of the equator",
+          "key_feature": "vertical distance above mean sea level"
+        },
+        {
+          "sense": "08614224-n",
+          "candidate": "longitude",
+          "contrast": "angular distance east or west of the prime meridian",
+          "key_feature": "vertical distance above mean sea level"
+        }
+      ],
+      "revised": true
+    },
+    {
+      "id": "contrast-10040615-n-doctor",
+      "draft": true,
+      "word": "doctor",
+      "pos": "noun",
+      "rank": 1596,
+      "band": "2",
+      "sense": "10040615-n",
+      "context": "She works as a doctor in our town.",
+      "hint": "Think about the service this person provides.",
+      "meaning": "a professional who treats sick people",
+      "distractors": [
+        "a professional who helps students learn",
+        "a professional who gives legal advice"
+      ],
+      "family": "occupations",
+      "axis": "main professional duty",
+      "value": "treats sick people",
+      "evidence": [
+        {
+          "sense": "10713754-n",
+          "candidate": "teacher",
+          "contrast": "helps students learn",
+          "key_feature": "treats sick people"
+        },
+        {
+          "sense": "10269647-n",
+          "candidate": "lawyer",
+          "contrast": "gives legal advice",
+          "key_feature": "treats sick people"
+        }
+      ],
+      "revised": true
+    },
+    {
+      "id": "contrast-15180961-n-today",
+      "draft": true,
+      "word": "today",
+      "pos": "noun",
+      "rank": 709,
+      "band": "1",
+      "sense": "15180961-n",
+      "context": "The date circled on the calendar is today.",
+      "hint": "Start with the date on which the speaker is talking.",
+      "meaning": "the day that includes the present moment",
+      "distractors": [
+        "the day just before the one we are in",
+        "the day directly following the current one"
+      ],
+      "family": "calendar dates",
+      "axis": "relation to the present",
+      "value": "that includes the present moment",
+      "evidence": [
+        {
+          "sense": "15181147-n",
+          "candidate": "yesterday",
+          "contrast": "just before the one we are in",
+          "key_feature": "that includes the present moment"
+        },
+        {
+          "sense": "15180851-n",
+          "candidate": "tomorrow",
+          "contrast": "directly following the current one",
+          "key_feature": "that includes the present moment"
+        }
+      ],
+      "revised": true
+    },
+    {
+      "id": "contrast-02718647-v-follow",
+      "draft": true,
+      "word": "follow",
+      "pos": "verb",
+      "rank": 856,
+      "band": "1",
+      "sense": "02718647-v",
+      "context": "A change in temperature may follow a storm.",
+      "hint": "Imagine the events on a timeline.",
+      "meaning": "to happen after another event",
+      "distractors": [
+        "to happen before another event",
+        "to happen alongside another event"
+      ],
+      "family": "time order",
+      "axis": "when the events occur",
+      "value": "after another event",
+      "evidence": [
+        {
+          "sense": "02718318-v",
+          "candidate": "precede",
+          "contrast": "before another event",
+          "key_feature": "after another event"
+        },
+        {
+          "sense": "02722040-v",
+          "candidate": "accompany",
+          "contrast": "alongside another event",
+          "key_feature": "after another event"
+        }
+      ],
+      "revised": true
+    },
+    {
+      "id": "contrast-13896141-n-circle",
+      "draft": true,
+      "word": "circle",
+      "pos": "noun",
+      "rank": 2001,
+      "band": "3",
+      "sense": "13896141-n",
+      "context": "The teacher drew a circle on the board.",
+      "hint": "Imagine tracing the outline with a pencil.",
+      "meaning": "a flat shape with a round edge equally far from its centre",
+      "distractors": [
+        "a flat shape with four equal sides and four right angles",
+        "a flat shape with three straight sides and three corners"
+      ],
+      "family": "flat shapes",
+      "axis": "shape of the boundary",
+      "value": "a round edge equally far from its centre",
+      "evidence": [
+        {
+          "sense": "13901273-n",
+          "candidate": "square",
+          "contrast": "four equal sides and four right angles",
+          "key_feature": "a round edge equally far from its centre"
+        },
+        {
+          "sense": "13901977-n",
+          "candidate": "triangle",
+          "contrast": "three straight sides and three corners",
+          "key_feature": "a round edge equally far from its centre"
+        }
+      ],
+      "revised": true
+    },
+    {
+      "id": "contrast-09895920-n-brother",
+      "draft": true,
+      "word": "brother",
+      "pos": "noun",
+      "rank": 1056,
+      "band": "2",
+      "sense": "09895920-n",
+      "context": "My brother joined us for the family picnic.",
+      "hint": "Picture his position on the family tree.",
+      "meaning": "someone's male sibling",
+      "distractors": [
+        "someone's male parent",
+        "someone's male child"
+      ],
+      "family": "male relatives",
+      "axis": "generation in the family",
+      "value": "sibling",
+      "evidence": [
+        {
+          "sense": "10100638-n",
+          "candidate": "father",
+          "contrast": "parent",
+          "key_feature": "sibling"
+        },
+        {
+          "sense": "10643436-n",
+          "candidate": "son",
+          "contrast": "child",
+          "key_feature": "sibling"
+        }
+      ],
+      "revised": true
+    },
+    {
+      "id": "contrast-01102556-v-win",
+      "draft": true,
+      "word": "win",
+      "pos": "verb",
+      "rank": 2935,
+      "band": "3",
+      "sense": "01102556-v",
+      "context": "Our club could win the soccer game on Saturday.",
+      "hint": "Imagine looking at the scoreboard.",
+      "meaning": "to finish with more goals than the other side",
+      "distractors": [
+        "to finish with fewer goals than the opposing team",
+        "to finish with the same score as the other team"
+      ],
+      "family": "match results",
+      "axis": "result for one team at the final whistle",
+      "value": "more goals than the other side",
+      "evidence": [
+        {
+          "sense": "01102003-v",
+          "candidate": "lose",
+          "contrast": "fewer goals than the opposing team",
+          "key_feature": "more goals than the other side"
+        },
+        {
+          "sense": "01117608-v",
+          "candidate": "tie",
+          "contrast": "the same score as the other team",
+          "key_feature": "more goals than the other side"
+        }
+      ],
+      "revised": false
+    },
+    {
+      "id": "contrast-13901977-n-triangle",
+      "draft": true,
+      "word": "triangle",
+      "pos": "noun",
+      "rank": 6497,
+      "band": "5",
+      "sense": "13901977-n",
+      "context": "The teacher drew a triangle on the board.",
+      "hint": "Imagine tracing the outline with a pencil.",
+      "meaning": "a flat shape with three straight sides and three corners",
+      "distractors": [
+        "a flat shape with four equal sides and four right angles",
+        "a flat shape with a round edge equally far from its centre"
+      ],
+      "family": "flat shapes",
+      "axis": "shape of the boundary",
+      "value": "three straight sides and three corners",
+      "evidence": [
+        {
+          "sense": "13901273-n",
+          "candidate": "square",
+          "contrast": "four equal sides and four right angles",
+          "key_feature": "three straight sides and three corners"
+        },
+        {
+          "sense": "13896141-n",
+          "candidate": "circle",
+          "contrast": "a round edge equally far from its centre",
+          "key_feature": "three straight sides and three corners"
+        }
+      ],
+      "revised": true
+    },
+    {
+      "id": "contrast-00537672-a-concave",
+      "draft": true,
+      "word": "concave",
+      "pos": "adjective",
+      "rank": 13165,
+      "band": "5",
+      "sense": "00537672-a",
+      "context": "The technician tested a mirror with a concave surface.",
+      "hint": "Imagine looking at the object from the side.",
+      "meaning": "having a surface that curves inward like a bowl",
+      "distractors": [
+        "having a surface that bulges outward like a ball",
+        "having a surface that lies in a single plane without bending"
+      ],
+      "family": "surface curvature",
+      "axis": "which way the surface bends",
+      "value": "curves inward like a bowl",
+      "evidence": [
+        {
+          "sense": "00539559-a",
+          "candidate": "convex",
+          "contrast": "bulges outward like a ball",
+          "key_feature": "curves inward like a bowl"
+        },
+        {
+          "sense": "00913184-s",
+          "candidate": "flat",
+          "contrast": "lies in a single plane without bending",
+          "key_feature": "curves inward like a bowl"
+        }
+      ],
+      "revised": true
+    },
+    {
+      "id": "contrast-02861626-n-boat",
+      "draft": true,
+      "word": "boat",
+      "pos": "noun",
+      "rank": 2222,
+      "band": "3",
+      "sense": "02861626-n",
+      "context": "We took a boat to the next city.",
+      "hint": "Picture the route the vehicle follows.",
+      "meaning": "a vehicle that carries people across water",
+      "distractors": [
+        "a vehicle that runs on rails in connected sections",
+        "a vehicle that flies through the air on fixed wings"
+      ],
+      "family": "transport",
+      "axis": "how the vehicle travels",
+      "value": "carries people across water",
+      "evidence": [
+        {
+          "sense": "04475240-n",
+          "candidate": "train",
+          "contrast": "runs on rails in connected sections",
+          "key_feature": "carries people across water"
+        },
+        {
+          "sense": "02694015-n",
+          "candidate": "plane",
+          "contrast": "flies through the air on fixed wings",
+          "key_feature": "carries people across water"
+        }
+      ],
+      "revised": true
+    },
+    {
+      "id": "contrast-11689786-n-flower",
+      "draft": true,
+      "word": "flower",
+      "pos": "noun",
+      "rank": 3587,
+      "band": "4",
+      "sense": "11689786-n",
+      "context": "The class examined a flower under the microscope.",
+      "hint": "Consider the job this part does for the plant.",
+      "meaning": "the plant part that produces pollen or receives it",
+      "distractors": [
+        "the plant part that takes up water from the soil",
+        "the plant part that captures sunlight to make food"
+      ],
+      "family": "plant parts",
+      "axis": "main role in the plant",
+      "value": "produces pollen or receives it",
+      "evidence": [
+        {
+          "sense": "13145876-n",
+          "candidate": "root",
+          "contrast": "takes up water from the soil",
+          "key_feature": "produces pollen or receives it"
+        },
+        {
+          "sense": "13173519-n",
+          "candidate": "leaf",
+          "contrast": "captures sunlight to make food",
+          "key_feature": "produces pollen or receives it"
+        }
+      ],
+      "revised": true
+    },
+    {
+      "id": "contrast-00078253-a-afraid",
+      "draft": true,
+      "word": "afraid",
+      "pos": "adjective",
+      "rank": 2452,
+      "band": "3",
+      "sense": "00078253-a",
+      "context": "She felt afraid when she heard the news.",
+      "hint": "Think about the emotion the person describes.",
+      "meaning": "feeling fear or worry",
+      "distractors": [
+        "feeling pleasure or joy",
+        "feeling sorrow or grief"
+      ],
+      "family": "feelings",
+      "axis": "kind of emotion",
+      "value": "fear or worry",
+      "evidence": [
+        {
+          "sense": "01151786-a",
+          "candidate": "happy",
+          "contrast": "pleasure or joy",
+          "key_feature": "fear or worry"
+        },
+        {
+          "sense": "01364779-a",
+          "candidate": "sad",
+          "contrast": "sorrow or grief",
+          "key_feature": "fear or worry"
+        }
+      ],
+      "revised": true
+    },
+    {
+      "id": "contrast-01694952-v-write",
+      "draft": true,
+      "word": "write",
+      "pos": "verb",
+      "rank": 911,
+      "band": "1",
+      "sense": "01694952-v",
+      "context": "We are learning to write in French.",
+      "hint": "Think about what the person does with the words.",
+      "meaning": "to mark words on a surface",
+      "distractors": [
+        "to understand words on a page",
+        "to say words using your voice"
+      ],
+      "family": "language skills",
+      "axis": "what happens to the words",
+      "value": "mark words on a surface",
+      "evidence": [
+        {
+          "sense": "00626756-v",
+          "candidate": "read",
+          "contrast": "understand words on a page",
+          "key_feature": "mark words on a surface"
+        },
+        {
+          "sense": "00944022-v",
+          "candidate": "speak",
+          "contrast": "say words using your voice",
+          "key_feature": "mark words on a surface"
+        }
+      ],
+      "revised": true
+    },
+    {
+      "id": "contrast-05605902-n-nose",
+      "draft": true,
+      "word": "nose",
+      "pos": "noun",
+      "rank": 3273,
+      "band": "4",
+      "sense": "05605902-n",
+      "context": "The doctor examined the injury to my nose.",
+      "hint": "Think about the kind of information the organ receives.",
+      "meaning": "the body part used for detecting smells",
+      "distractors": [
+        "the body part used for seeing things",
+        "the body part used for tasting food"
+      ],
+      "family": "sense organs",
+      "axis": "sense involved",
+      "value": "detecting smells",
+      "evidence": [
+        {
+          "sense": "05318579-n",
+          "candidate": "eye",
+          "contrast": "seeing things",
+          "key_feature": "detecting smells"
+        },
+        {
+          "sense": "05308571-n",
+          "candidate": "tongue",
+          "contrast": "tasting food",
+          "key_feature": "detecting smells"
+        }
+      ],
+      "revised": true
+    },
+    {
+      "id": "contrast-00643760-v-divide",
+      "draft": true,
+      "word": "divide",
+      "pos": "verb",
+      "rank": 4407,
+      "band": "4",
+      "sense": "00643760-v",
+      "context": "For this arithmetic problem, you need to divide.",
+      "hint": "Picture the symbol you would use in this calculation.",
+      "meaning": "to split a number into equal groups",
+      "distractors": [
+        "to take one number away from another",
+        "to find the product of two numbers"
+      ],
+      "family": "arithmetic",
+      "axis": "operation on the numbers",
+      "value": "split a number into equal groups",
+      "evidence": [
+        {
+          "sense": "00642914-v",
+          "candidate": "subtract",
+          "contrast": "take one number away from another",
+          "key_feature": "split a number into equal groups"
+        },
+        {
+          "sense": "00643334-v",
+          "candidate": "multiply",
+          "contrast": "find the product of two numbers",
+          "key_feature": "split a number into equal groups"
+        }
+      ],
+      "revised": true
+    },
+    {
+      "id": "contrast-01102003-v-lose",
+      "draft": true,
+      "word": "lose",
+      "pos": "verb",
+      "rank": 2233,
+      "band": "3",
+      "sense": "01102003-v",
+      "context": "Our club could lose the soccer game on Saturday.",
+      "hint": "Imagine looking at the scoreboard.",
+      "meaning": "to finish with fewer goals than the opposing team",
+      "distractors": [
+        "to finish with more goals than the other side",
+        "to finish with the same score as the other team"
+      ],
+      "family": "match results",
+      "axis": "result for one team at the final whistle",
+      "value": "fewer goals than the opposing team",
+      "evidence": [
+        {
+          "sense": "01102556-v",
+          "candidate": "win",
+          "contrast": "more goals than the other side",
+          "key_feature": "fewer goals than the opposing team"
+        },
+        {
+          "sense": "01117608-v",
+          "candidate": "tie",
+          "contrast": "the same score as the other team",
+          "key_feature": "fewer goals than the opposing team"
+        }
+      ],
+      "revised": false
+    },
+    {
+      "id": "contrast-13145876-n-root",
+      "draft": true,
+      "word": "root",
+      "pos": "noun",
+      "rank": 2260,
+      "band": "3",
+      "sense": "13145876-n",
+      "context": "The class examined a root under the microscope.",
+      "hint": "Consider the job this part does for the plant.",
+      "meaning": "the plant part that takes up water from the soil",
+      "distractors": [
+        "the plant part that produces pollen or receives it",
+        "the plant part that captures sunlight to make food"
+      ],
+      "family": "plant parts",
+      "axis": "main role in the plant",
+      "value": "takes up water from the soil",
+      "evidence": [
+        {
+          "sense": "11689786-n",
+          "candidate": "flower",
+          "contrast": "produces pollen or receives it",
+          "key_feature": "takes up water from the soil"
+        },
+        {
+          "sense": "13173519-n",
+          "candidate": "leaf",
+          "contrast": "captures sunlight to make food",
+          "key_feature": "takes up water from the soil"
+        }
+      ],
+      "revised": true
+    },
+    {
+      "id": "contrast-05308571-n-tongue",
+      "draft": true,
+      "word": "tongue",
+      "pos": "noun",
+      "rank": 2970,
+      "band": "3",
+      "sense": "05308571-n",
+      "context": "The doctor examined the injury to my tongue.",
+      "hint": "Think about the kind of information the organ receives.",
+      "meaning": "the body part used for tasting food",
+      "distractors": [
+        "the body part used for seeing things",
+        "the body part used for detecting smells"
+      ],
+      "family": "sense organs",
+      "axis": "sense involved",
+      "value": "tasting food",
+      "evidence": [
+        {
+          "sense": "05318579-n",
+          "candidate": "eye",
+          "contrast": "seeing things",
+          "key_feature": "tasting food"
+        },
+        {
+          "sense": "05605902-n",
+          "candidate": "nose",
+          "contrast": "detecting smells",
+          "key_feature": "tasting food"
+        }
+      ],
+      "revised": true
+    },
+    {
+      "id": "contrast-05143415-n-width",
+      "draft": true,
+      "word": "width",
+      "pos": "noun",
+      "rank": 3636,
+      "band": "4",
+      "sense": "05143415-n",
+      "context": "The engineer checked the width of the shipping container.",
+      "hint": "Imagine which way you would hold a measuring tape.",
+      "meaning": "the distance from side to side",
+      "distractors": [
+        "the distance from end to end",
+        "the distance from base to top"
+      ],
+      "family": "dimensions",
+      "axis": "direction of measurement",
+      "value": "from side to side",
+      "evidence": [
+        {
+          "sense": "05136466-n",
+          "candidate": "length",
+          "contrast": "from end to end",
+          "key_feature": "from side to side"
+        },
+        {
+          "sense": "05144430-n",
+          "candidate": "height",
+          "contrast": "from base to top",
+          "key_feature": "from side to side"
+        }
+      ],
+      "revised": true
+    },
+    {
+      "id": "contrast-11485929-n-hail",
+      "draft": true,
+      "word": "hail",
+      "pos": "noun",
+      "rank": 11479,
+      "band": "5",
+      "sense": "11485929-n",
+      "context": "We watched the hail fall outside our window.",
+      "hint": "Imagine what lands on your coat.",
+      "meaning": "water falling as balls of ice",
+      "distractors": [
+        "water falling as soft white flakes",
+        "water falling as drops of liquid"
+      ],
+      "family": "precipitation",
+      "axis": "form of the falling water",
+      "value": "balls of ice",
+      "evidence": [
+        {
+          "sense": "11528800-n",
+          "candidate": "snow",
+          "contrast": "soft white flakes",
+          "key_feature": "balls of ice"
+        },
+        {
+          "sense": "11521799-n",
+          "candidate": "rain",
+          "contrast": "drops of liquid",
+          "key_feature": "balls of ice"
+        }
+      ],
+      "revised": true
+    },
+    {
+      "id": "contrast-02690747-v-continue",
+      "draft": true,
+      "word": "continue",
+      "pos": "verb",
+      "rank": 1132,
+      "band": "2",
+      "sense": "02690747-v",
+      "context": "The team decided to continue work on the project.",
+      "hint": "Picture what the team does next.",
+      "meaning": "to keep going with an activity",
+      "distractors": [
+        "to take the first steps in an activity",
+        "to bring an activity to completion"
+      ],
+      "family": "project stages",
+      "axis": "what happens to an activity",
+      "value": "keep going with an activity",
+      "evidence": [
+        {
+          "sense": "00346415-v",
+          "candidate": "begin",
+          "contrast": "take the first steps in an activity",
+          "key_feature": "keep going with an activity"
+        },
+        {
+          "sense": "00485097-v",
+          "candidate": "finish",
+          "contrast": "bring an activity to completion",
+          "key_feature": "keep going with an activity"
+        }
+      ],
+      "revised": false
+    },
+    {
+      "id": "contrast-02694015-n-plane",
+      "draft": true,
+      "word": "plane",
+      "pos": "noun",
+      "rank": 1898,
+      "band": "2",
+      "sense": "02694015-n",
+      "context": "We took a plane to the next city.",
+      "hint": "Picture the route the vehicle follows.",
+      "meaning": "a vehicle that flies through the air on fixed wings",
+      "distractors": [
+        "a vehicle that runs on rails in connected sections",
+        "a vehicle that carries people across water"
+      ],
+      "family": "transport",
+      "axis": "how the vehicle travels",
+      "value": "flies through the air on fixed wings",
+      "evidence": [
+        {
+          "sense": "04475240-n",
+          "candidate": "train",
+          "contrast": "runs on rails in connected sections",
+          "key_feature": "flies through the air on fixed wings"
+        },
+        {
+          "sense": "02861626-n",
+          "candidate": "boat",
+          "contrast": "carries people across water",
+          "key_feature": "flies through the air on fixed wings"
+        }
+      ],
+      "revised": true
+    },
+    {
+      "id": "contrast-00021214-r-never",
+      "draft": true,
+      "word": "never",
+      "pos": "adverb",
+      "rank": 166,
+      "band": "1",
+      "sense": "00021214-r",
+      "context": "She never takes the bus to work.",
+      "hint": "Think about how regularly this happens.",
+      "meaning": "on no occasion at all",
+      "distractors": [
+        "on every single occasion",
+        "on certain occasions only"
+      ],
+      "family": "frequency",
+      "axis": "number of occasions on which it happens",
+      "value": "no occasion at all",
+      "evidence": [
+        {
+          "sense": "00019801-r",
+          "candidate": "always",
+          "contrast": "every single occasion",
+          "key_feature": "no occasion at all"
+        },
+        {
+          "sense": "00022332-r",
+          "candidate": "sometimes",
+          "contrast": "certain occasions only",
+          "key_feature": "no occasion at all"
+        }
+      ],
+      "revised": false
+    },
+    {
+      "id": "contrast-00485097-v-finish",
+      "draft": true,
+      "word": "finish",
+      "pos": "verb",
+      "rank": 4067,
+      "band": "4",
+      "sense": "00485097-v",
+      "context": "The team decided to finish work on the project.",
+      "hint": "Picture what the team does next.",
+      "meaning": "to bring an activity to completion",
+      "distractors": [
+        "to take the first steps in an activity",
+        "to keep going with an activity"
+      ],
+      "family": "project stages",
+      "axis": "what happens to an activity",
+      "value": "bring an activity to completion",
+      "evidence": [
+        {
+          "sense": "00346415-v",
+          "candidate": "begin",
+          "contrast": "take the first steps in an activity",
+          "key_feature": "bring an activity to completion"
+        },
+        {
+          "sense": "02690747-v",
+          "candidate": "continue",
+          "contrast": "keep going with an activity",
+          "key_feature": "bring an activity to completion"
+        }
+      ],
+      "revised": false
+    },
+    {
+      "id": "contrast-01548893-v-stand",
+      "draft": true,
+      "word": "stand",
+      "pos": "verb",
+      "rank": 1002,
+      "band": "2",
+      "sense": "01548893-v",
+      "context": "The instructor asked us to stand on the mat.",
+      "hint": "Imagine which parts of you touch the floor.",
+      "meaning": "to be upright on your feet",
+      "distractors": [
+        "to rest your weight on your bottom",
+        "to rest with your body flat"
+      ],
+      "family": "posture",
+      "axis": "how the body is supported",
+      "value": "be upright on your feet",
+      "evidence": [
+        {
+          "sense": "01545905-v",
+          "candidate": "sit",
+          "contrast": "rest your weight on your bottom",
+          "key_feature": "be upright on your feet"
+        },
+        {
+          "sense": "01549783-v",
+          "candidate": "lie",
+          "contrast": "rest with your body flat",
+          "key_feature": "be upright on your feet"
+        }
+      ],
+      "revised": true
+    },
+    {
+      "id": "contrast-10269647-n-lawyer",
+      "draft": true,
+      "word": "lawyer",
+      "pos": "noun",
+      "rank": 3602,
+      "band": "4",
+      "sense": "10269647-n",
+      "context": "She works as a lawyer in our town.",
+      "hint": "Think about the service this person provides.",
+      "meaning": "a professional who gives legal advice",
+      "distractors": [
+        "a professional who helps students learn",
+        "a professional who treats sick people"
+      ],
+      "family": "occupations",
+      "axis": "main professional duty",
+      "value": "gives legal advice",
+      "evidence": [
+        {
+          "sense": "10713754-n",
+          "candidate": "teacher",
+          "contrast": "helps students learn",
+          "key_feature": "gives legal advice"
+        },
+        {
+          "sense": "10040615-n",
+          "candidate": "doctor",
+          "contrast": "treats sick people",
+          "key_feature": "gives legal advice"
+        }
+      ],
+      "revised": true
+    }
+  ],
+  "rejected_sample": [
+    {
+      "id": "reject-contrast-00951320-v-add",
+      "draft": true,
+      "word": "add",
+      "pos": "verb",
+      "rank": 1151,
+      "band": "2",
+      "sense": "00951320-v",
+      "context": "For this arithmetic problem, you need to add.",
+      "hint": "Picture the symbol you would use in this calculation.",
+      "meaning": "to find the total of two numbers",
+      "distractors": [
+        "to take one number away from another",
+        "to find the product of two numbers"
+      ],
+      "family": "arithmetic",
+      "axis": "operation on the numbers",
+      "value": "find the total of two numbers",
+      "evidence": [
+        {
+          "sense": "00642914-v",
+          "candidate": "subtract",
+          "contrast": "take one number away from another",
+          "key_feature": "find the total of two numbers"
+        },
+        {
+          "sense": "00643334-v",
+          "candidate": "multiply",
+          "contrast": "find the product of two numbers",
+          "key_feature": "find the total of two numbers"
+        }
+      ],
+      "reason": "overlapping values"
+    },
+    {
+      "id": "reject-contrast-05141812-n-depth",
+      "draft": true,
+      "word": "depth",
+      "pos": "noun",
+      "rank": 2045,
+      "band": "3",
+      "sense": "05141812-n",
+      "context": "The engineer checked the depth of the shipping container.",
+      "hint": "Imagine which way you would hold a measuring tape.",
+      "meaning": "the distance down from the surface",
+      "distractors": [
+        "the distance from side to side",
+        "the distance from base to top"
+      ],
+      "family": "dimensions",
+      "axis": "direction of measurement",
+      "value": "down from the surface",
+      "evidence": [
+        {
+          "sense": "05143415-n",
+          "candidate": "width",
+          "contrast": "from side to side",
+          "key_feature": "down from the surface"
+        },
+        {
+          "sense": "05144430-n",
+          "candidate": "height",
+          "contrast": "from base to top",
+          "key_feature": "down from the surface"
+        }
+      ],
+      "reason": "editorial hold"
+    },
+    {
+      "id": "reject-contrast-15252642-n-hour",
+      "draft": true,
+      "word": "hour",
+      "pos": "noun",
+      "rank": 913,
+      "band": "1",
+      "sense": "15252642-n",
+      "context": "The waiting period lasts exactly one hour.",
+      "hint": "Think about the amount of time involved.",
+      "meaning": "a period of sixty minutes",
+      "distractors": [
+        "a period of seven days",
+        "a period of sixty seconds"
+      ],
+      "family": "duration",
+      "axis": "length of time",
+      "value": "sixty minutes",
+      "evidence": [
+        {
+          "sense": "15194920-n",
+          "candidate": "week",
+          "contrast": "seven days",
+          "key_feature": "sixty minutes"
+        },
+        {
+          "sense": "15259561-n",
+          "candidate": "minute",
+          "contrast": "sixty seconds",
+          "key_feature": "sixty minutes"
+        }
+      ],
+      "reason": "headword cue"
+    },
+    {
+      "id": "reject-contrast-01548431-v-kneel",
+      "draft": true,
+      "word": "kneel",
+      "pos": "verb",
+      "rank": 21215,
+      "band": "5",
+      "sense": "01548431-v",
+      "context": "The instructor asked us to kneel on the mat.",
+      "hint": "Imagine which parts of you touch the floor.",
+      "meaning": "to rest on one or both knees",
+      "distractors": [
+        "to rest your weight on your bottom",
+        "to rest with your body flat"
+      ],
+      "family": "posture",
+      "axis": "how the body is supported",
+      "value": "rest on one or both knees",
+      "evidence": [
+        {
+          "sense": "01545905-v",
+          "candidate": "sit",
+          "contrast": "rest your weight on your bottom",
+          "key_feature": "rest on one or both knees"
+        },
+        {
+          "sense": "01549783-v",
+          "candidate": "lie",
+          "contrast": "rest with your body flat",
+          "key_feature": "rest on one or both knees"
+        }
+      ],
+      "reason": "headword cue"
+    },
+    {
+      "id": "reject-contrast-00081836-r-daily",
+      "draft": true,
+      "word": "daily",
+      "pos": "adverb",
+      "rank": 1106,
+      "band": "2",
+      "sense": "00081836-r",
+      "context": "The club meets daily to discuss the project.",
+      "hint": "Think about how often the event repeats.",
+      "meaning": "once every day",
+      "distractors": [
+        "once every week",
+        "once every year"
+      ],
+      "family": "schedules",
+      "axis": "interval between occurrences",
+      "value": "day",
+      "evidence": [
+        {
+          "sense": "00081941-r",
+          "candidate": "weekly",
+          "contrast": "week",
+          "key_feature": "day"
+        },
+        {
+          "sense": "00252039-r",
+          "candidate": "annually",
+          "contrast": "year",
+          "key_feature": "day"
+        }
+      ],
+      "reason": "headword cue"
+    }
+  ],
+  "rejected": {
+    "headword cue": 9,
+    "editorial hold": 8,
+    "overlapping values": 2
+  },
+  "controls": [
+    {
+      "id": "water",
+      "word": "water",
+      "pos": "noun",
+      "sense": "14869913-n",
+      "context": "She filled the kettle with water.",
+      "hint": "Think about what comes from a tap.",
+      "meaning": "the clear liquid we drink",
+      "distractors": [
+        "a warm gas rising from a pot",
+        "a fine powder used for baking"
+      ],
+      "rank": 169,
+      "band": "1",
+      "origin": "authored",
+      "draft": true
+    },
+    {
+      "id": "island",
+      "word": "island",
+      "pos": "noun",
+      "sense": "09339360-n",
+      "context": "We spent a week on the island.",
+      "hint": "You could sail all the way around it.",
+      "meaning": "a piece of land surrounded by water",
+      "distractors": [
+        "a stretch of land connecting two coasts",
+        "a sheltered stretch of water beside a coast"
+      ],
+      "rank": 1031,
+      "band": "2",
+      "origin": "authored",
+      "draft": true
+    },
+    {
+      "id": "avoid",
+      "word": "avoid",
+      "pos": "verb",
+      "sense": "00813037-v",
+      "context": "I took a different route to avoid the crowds.",
+      "hint": "Think about keeping your distance.",
+      "meaning": "to stay away from something",
+      "distractors": [
+        "to make your way through something",
+        "to wait for something to leave"
+      ],
+      "rank": 1375,
+      "band": "2",
+      "origin": "authored",
+      "draft": true
+    },
+    {
+      "id": "bridge",
+      "word": "bridge",
+      "pos": "noun",
+      "sense": "02901994-n",
+      "context": "They walked across the bridge at dawn.",
+      "hint": "Think about the river below.",
+      "meaning": "a structure that carries a route over a gap",
+      "distractors": [
+        "a passage dug through rock",
+        "a barrier that holds back water"
+      ],
+      "rank": 2105,
+      "band": "3",
+      "origin": "authored",
+      "draft": true
+    },
+    {
+      "id": "protect",
+      "word": "protect",
+      "pos": "verb",
+      "sense": "01130619-v",
+      "context": "These covers protect the chairs.",
+      "hint": "Think about scratches and spills.",
+      "meaning": "to keep something safe from harm",
+      "distractors": [
+        "to make something easier to carry",
+        "to change how something looks"
+      ],
+      "rank": 2136,
+      "band": "3",
+      "origin": "authored",
+      "draft": true
+    },
+    {
+      "id": "shadow",
+      "word": "shadow",
+      "pos": "noun",
+      "sense": "14008429-n",
+      "context": "The tree cast a shadow across the path.",
+      "hint": "Think about blocking sunlight.",
+      "meaning": "a dark shape made when light is blocked",
+      "distractors": [
+        "a bright image reflected by glass",
+        "a mark left by a falling object"
+      ],
+      "rank": 3444,
+      "band": "4",
+      "origin": "authored",
+      "draft": true
+    },
+    {
+      "id": "repair",
+      "word": "repair",
+      "pos": "verb",
+      "sense": "00261534-v",
+      "context": "We need to repair the gate.",
+      "hint": "Think about a broken hinge.",
+      "meaning": "to fix something damaged",
+      "distractors": [
+        "to move something to a new place",
+        "to take something apart for storage"
+      ],
+      "rank": 3829,
+      "band": "4",
+      "origin": "authored",
+      "draft": true
+    },
+    {
+      "id": "postpone",
+      "word": "postpone",
+      "pos": "verb",
+      "sense": "02648898-v",
+      "context": "We had to postpone the meeting.",
+      "hint": "Think about changing a date on a calendar.",
+      "meaning": "to move an event to a later time",
+      "distractors": [
+        "to end an event before it finishes",
+        "to arrange an event at short notice"
+      ],
+      "rank": 15727,
+      "band": "5",
+      "origin": "authored",
+      "draft": true
+    },
+    {
+      "id": "control-eager",
+      "word": "eager",
+      "pos": "adjective",
+      "sense": "00814485-a",
+      "context": "They were eager to start the project.",
+      "hint": "Think about looking forward to something.",
+      "meaning": "keen to do something",
+      "distractors": [
+        "strongly wanting to do something",
+        "unsure how to begin something"
+      ],
+      "rank": 4772,
+      "band": "4",
+      "origin": "flaw",
+      "draft": true
+    },
+    {
+      "id": "control-narrow",
+      "word": "narrow",
+      "pos": "adjective",
+      "sense": "02572618-a",
+      "context": "They walked down a narrow lane.",
+      "hint": "Consider the distance from side to side.",
+      "meaning": "having little width",
+      "distractors": [
+        "having little space from side to side",
+        "having a steep slope"
+      ],
+      "rank": 1944,
+      "band": "2",
+      "origin": "flaw",
+      "draft": true
+    },
+    {
+      "word": "light",
+      "id": "control-light",
+      "pos": "adjective",
+      "sense": "01189951-a",
+      "context": "The bag was light.",
+      "hint": "Consider lifting the bag.",
+      "meaning": "having little weight",
+      "draft": true,
+      "origin": "flaw",
+      "distractors": [
+        "having a pale colour",
+        "having a rough surface"
+      ]
+    }
+  ],
+  "authored_version": "en-pilot-1",
+  "authored_source": "Vocabulary Machine original pilot items, AI editorial review only. OEWN sense identifiers."
+}

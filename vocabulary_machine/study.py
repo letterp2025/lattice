@@ -9,10 +9,11 @@ from pathlib import Path
 
 from filelock import FileLock
 
-from . import contrasts, english, packs, profile, terminal
+from . import contrasts, english, packs, profile, review, terminal
 
 
 SLOTS = ("1", "2")
+FIRST_TARGET = 20
 
 
 def questions(pack):
@@ -52,8 +53,9 @@ def packet(pack, slot):
 def generate(folder, args):
     if folder.exists():
         raise ValueError("Choose a new folder to keep prior evidence intact.")
-    if args.method == "contrasts":
-        pack = contrasts.generate(args.seed, args.per_band or 12, not args.development)
+    if args.method in ("contrasts", "matched"):
+        pack = contrasts.generate(args.seed, args.per_band or 12, not args.development,
+                                  matched=args.method == "matched")
         if not pack["items"]:
             raise ValueError("No complete contrast groups fit. Try a larger band cap.")
     else:
@@ -71,17 +73,14 @@ def generate(folder, args):
     print(f"{len(pack['items'])} drafts, {len(skipped)} skipped. Scoring disabled.")
 
 
-def read_batch(path, pack):
+def read_batch(path, pack, *, expected=None):
     data = profile.read(path)
-    if data.get("batch") != fingerprint(pack):
+    if data.get("batch") != (expected or fingerprint(pack)):
         raise ValueError("Study data changed. Generate a new batch and repeat review.")
     return data
 
 
-def reveal(folder, pack, slot):
-    destination = folder / f"check-{slot}.json"
-    if destination.exists():
-        raise ValueError("This review has already been revealed.")
+def blind_judgments(folder, pack, slot):
     data = read_batch(folder / f"blind-{slot}.json", pack)
     blank, order = packet(pack, slot)
     rows = []
@@ -104,7 +103,21 @@ def reveal(folder, pack, slot):
     path = folder / f"locked-{slot}.json"
     if path.exists() and profile.read(path) != locked:
         raise ValueError("Initial judgments are locked.")
-    profile.write(path, locked)
+    return locked, order
+
+
+def reveal(folder, pack, slot):
+    destination = folder / f"check-{slot}.json"
+    if destination.exists():
+        raise ValueError("This review has already been revealed.")
+    # Validate both before writing either. Neither reviewer can learn the key
+    # while the other still has an editable initial judgment.
+    responses = {s: blind_judgments(folder, pack, s) for s in SLOTS}
+    for s, (locked, _) in responses.items():
+        path = folder / f"locked-{s}.json"
+        if not path.exists():
+            profile.write(path, locked)
+    locked, order = responses[slot]
     profile.write(destination, check_sheet(locked, order, pack["source"]))
     print(f"Blind decisions saved. Complete check-{slot}.json separately.")
 
@@ -136,7 +149,9 @@ def judgments(folder, pack, slot):
     return results
 
 
-def decisions(folder, pack):
+def decisions(folder, pack, counts=None):
+    if counts is None:
+        counts = tally(attempts(folder, pack))
     items = questions(pack)
     reviews = [judgments(folder, pack, s) for s in SLOTS]
 
@@ -159,6 +174,8 @@ def decisions(folder, pack):
             status = "ambiguous or wrong key"
         elif a[1] or b[1] or a[2] != "pass" or b[2] != "pass":
             status = "hold"
+        elif counts.get(item["id"], {}).get("concerns") or counts.get(item["id"], {}).get("cue"):
+            status = "learner concern"
         else:
             status = "review passed"
             if (complete and not missed and pack["partition"] in ("held-out", "evaluation")
@@ -168,13 +185,33 @@ def decisions(folder, pack):
         statuses[item["id"]] = status
     # If any member is disputed, the remaining keys would no longer be balanced.
     sizes = Counter(i["family"] for i in admitted if "family" in i)
+    for item in admitted:
+        if "family" in item and sizes[item["family"]] != 3:
+            statuses[item["id"]] = "group paused"
     admitted = [i for i in admitted if "family" not in i or sizes[i["family"]] == 3]
     return admitted, statuses, missed, complete
 
 
 def attempts(folder, pack):
-    for path in sorted(folder.glob("trial-*.json")):
-        yield read_batch(path, pack)
+    expected = fingerprint(pack)
+    eligible = {i["id"]: i for i in questions(pack) if i["origin"] in ("generated", "authored")}
+    assignments = {}
+    for index, path in enumerate(sorted(folder.glob("trial-*.json")), 1):
+        row = read_batch(path, pack, expected=expected)
+        item = eligible.get(row.get("id"))
+        person = row.get("participant")
+        if (path.name != f"trial-{index:08}.json" or not item
+                or type(person) is not int or person <= 0 or type(row.get("hint")) is not bool
+                or type(row.get("choice")) is not int or row["choice"] not in range(4)
+                or not isinstance(row.get("choices"), list)
+                or sorted(row["choices"]) != sorted(meanings(item))
+                or any(not isinstance(row.get(k), str) for k in ("reason", "other", "cue"))):
+            raise ValueError(f"Invalid or out-of-sequence observation at {path.name}.")
+        if "family" in item:
+            key = person, item["family"]
+            if assignments.setdefault(key, item["id"]) != item["id"]:
+                raise ValueError(f"Multiple members of one group shown to one learner at {path.name}.")
+        yield row
 
 
 def pilot_sample(admitted, participant, previous, rng):
@@ -188,28 +225,71 @@ def pilot_sample(admitted, participant, previous, rng):
         selected.setdefault(item.get("family", item["id"]), item)
     result = list(selected.values())
     rng.shuffle(result)
-    result.sort(key=lambda i: i["id"] in seen)
+    result.sort(key=lambda i: (i["id"] in seen, counts.get(i["id"], Counter())["first"]))
     return result
 
 
-def pilot(folder, pack, admitted, participant, count):
-    if not admitted:
-        raise ValueError("Pilot blocked. Complete both reviews and check all ambiguous controls.")
+def ask_item(item, rng, title, plain):
+    choices = meanings(item)
+    rng.shuffle(choices)
+    options = dict(zip("abc", choices))
+    options["not_sure"] = "Not sure"
+    prompt = f"{item['word']} ({item['pos']})\n{sentence(item)}\n\nChoose the meaning."
+    ask = terminal.plain if plain else terminal.screen
+    choice, hint = ask(title, prompt, options, item["hint"])
+    picked = 3 if choice == "not_sure" else meanings(item).index(options[choice])
+    return choices, picked, hint
+
+
+def preview(seed, count, plain):
+    if seed is None:
+        seed = random.SystemRandom().randrange(2**32)
+    pack = contrasts.generate(seed, 12, matched=True)
+    rng = random.Random(seed)
+    sample = pilot_sample(pack["items"], 1, [], rng)
+    if count > len(sample):
+        raise ValueError(f"Choose at most {len(sample)} questions, one per group.")
+    for index, item in enumerate(sample[:count], 1):
+        title = f"Ungraded preview  {index}/{count}  Seed {seed}"
+        _, picked, _ = ask_item(item, rng, title, plain)
+        words = [item["word"], *(e["candidate"] for e in item["evidence"])]
+        lines = [sentence(item), f"Focus  {item['axis']}", ""]
+        for number, (word, meaning) in enumerate(zip(words, meanings(item), strict=True)):
+            if number == 1:
+                lines.append("\nOther words in this group")
+            tag = "  [your choice]" if picked == number else ""
+            lines.append(f"{word}  —  {meaning}{tag}")
+        if picked == 3:
+            lines.append("You chose Not sure.")
+        lines.append("\nExperimental meanings. No score or saved answers.")
+        feedback = "\n".join(lines)
+        if plain:
+            print(feedback)
+        else:
+            action = "Next question" if index < count else "Finish"
+            terminal.screen(title, feedback, {"next": action}, menu=True)
+    print(f"Preview finished. Seed {seed}. No results saved.")
+
+
+def pilot(folder, pack, participant, count, plain):
     previous = list(attempts(folder, pack))
+    admitted, *_ = decisions(folder, pack, tally(previous))
+    if not admitted:
+        raise ValueError("Pilot blocked. Check both reviews, ambiguous controls and learner concerns.")
     rng = random.SystemRandom()
     sample = pilot_sample(admitted, participant, previous, rng)
     print("Ungraded research pilot. Please leave names and personal details out of replies.")
-    for item in sample[:count]:
-        choices = meanings(item)
-        rng.shuffle(choices)
-        options = dict(zip("abc", choices))
-        options["not_sure"] = "Not sure"
-        prompt = f"{item['word']} ({item['pos']})\n{sentence(item)}"
-        choice, hint = terminal.plain("Choose a meaning", prompt, options, item["hint"])
+    for index, item in enumerate(sample[:count], 1):
+        title = f"Ungraded pilot  {index}/{min(count, len(sample))}"
+        choices, picked, hint = ask_item(item, rng, title, plain)
+        if not plain:
+            print(sentence(item))
+            for text in choices:
+                print("  " + text)
+            print("Your choice  " + (meanings(item) + ["Not sure"])[picked])
         reason = input("Why did you choose it? ").strip()
-        other = input("Did another answer fit? Explain, or leave blank for no. ").strip()
-        cue = input("Did grammar or length give it away? Explain, or leave blank for no. ").strip()
-        picked = 3 if choice == "not_sure" else meanings(item).index(options[choice])
+        other = review.concern("Did another answer fit?")
+        cue = review.concern("Did grammar or length give it away?")
         row = dict(batch=fingerprint(pack), id=item["id"], participant=participant,
                    choices=choices, choice=picked, hint=hint, reason=reason, other=other, cue=cue)
         path = folder / f"trial-{len(previous) + 1:08}.json"
@@ -252,9 +332,40 @@ def length_check(items):
     return middle, distinct
 
 
+def evidence_summary(pack, admitted, statuses, counts):
+    """Summarize progress without disclosing reasons, notes or participant IDs."""
+    available = {i["id"] for i in admitted}
+    print("\n## Generated questions by review stage\n")
+    print("Revised counts words carried over from the first contrast library. "
+          f"Ready for inspection requires {FIRST_TARGET} unhinted first attempts. "
+          "Each alternative needs a written explanation and fewer selections than the key. "
+          "A person still needs to assess the explanations.\n")
+    print("| Band | Part | Revised | New | Review concerns | Paused with group | "
+          "Pilot eligible | Ready for inspection | Released |")
+    print("|---|---|---:|---:|---:|---:|---:|---:|---:|")
+    totals = {}
+    for item in pack["items"]:
+        row = totals.setdefault((item["band"], item["pos"]), Counter())
+        key = item["id"]
+        row["revised" if item["revised"] else "new"] += 1
+        if statuses[key] == "group paused":
+            row["paused"] += 1
+        elif statuses[key] not in ("pending", "review passed"):
+            row["concerns"] += 1
+        if key in available:
+            row["eligible"] += 1
+            n = counts.get(key, Counter())
+            if n["first"] >= FIRST_TARGET and all(n[f"reason{k}"] and n[k] < n[0] for k in (1, 2)):
+                row["inspect"] += 1
+    for group, row in sorted(totals.items()):
+        fields = [*group, row["revised"], row["new"], row["concerns"], row["paused"],
+                  row["eligible"], row["inspect"], 0]
+        print("| " + " | ".join(map(str, fields)) + " |")
+
+
 def report(folder, pack):
-    admitted, statuses, missed, complete = decisions(folder, pack)
     counts = tally(attempts(folder, pack))
+    admitted, statuses, missed, complete = decisions(folder, pack, counts)
     print(f"# {pack['version']} review record\n")
     print("Both reviews complete." if complete else "Human review pending.")
     print(f"Missed control judgments recorded so far — {missed}.")
@@ -262,7 +373,7 @@ def report(folder, pack):
     middle, distinct = length_check(pack["items"])
     print(f"The middle choice by character count was the key on {middle} of {distinct} "
           "drafts with three different lengths.\n")
-    if pack["rules"] == contrasts.RULES:
+    if pack["rules"] in (contrasts.RULES, contrasts.MATCHED):
         print("This study uses complete groups of three. The table counts selected drafts. "
               "Preselection holds and sampling omissions count as skips.\n")
         print("Excluded groups of three by reason\n")
@@ -295,7 +406,7 @@ def report(folder, pack):
             flags.append("alternative defended")
         if n["cue"]:
             flags.append("grammar or length cue")
-        if n["first"] < 20:
+        if n["first"] < FIRST_TARGET:
             flags.append("insufficient data")
         for k in (1, 2):
             if n["first"] and not n[k]:
@@ -307,21 +418,27 @@ def report(folder, pack):
         fields = [i["origin"], i.get("band", "-"), i["pos"], i["word"], statuses[i["id"]],
                   n["first"], n[0], n[1], n[2], n[3], n["hinted_first"], n["repeats"], ", ".join(flags)]
         print("| " + " | ".join(map(str, fields)) + " |")
+    if pack["rules"] == contrasts.MATCHED:
+        evidence_summary(pack, admitted, statuses, counts)
 
 
-def run(args):
-    folder = Path(args.folder).expanduser().resolve()
+def run(args, plain=False):
+    if args.action == "preview":
+        return preview(args.seed, args.count, plain)
+    folder = Path(args.worksheet if args.action == "review" else args.folder).expanduser().resolve()
     if any((p / ".git").exists() for p in (folder, *folder.parents)):
         raise ValueError("Use a private study folder outside Git repositories.")
+    if args.action == "review":
+        return review.run(folder, args.count, plain)
     if args.action == "generate":
         return generate(folder, args)
     pack = profile.read(folder / "drafts.json")
-    if pack.get("status") != "draft" or pack.get("rules") not in (english.RULES, contrasts.RULES):
+    if pack.get("status") != "draft" or pack.get("rules") not in (
+            english.RULES, contrasts.RULES, contrasts.MATCHED):
         raise ValueError("Use a matching draft batch.")
     with FileLock(str(folder / "study.lock"), timeout=1):
         if args.action == "reveal":
             return reveal(folder, pack, args.slot)
         if args.action == "report":
             return report(folder, pack)
-        admitted, *_ = decisions(folder, pack)
-        pilot(folder, pack, admitted, args.participant, args.count)
+        pilot(folder, pack, args.participant, args.count, plain)

@@ -10,7 +10,7 @@ from contextlib import redirect_stdout
 from pathlib import Path
 from unittest.mock import patch
 
-from vocabulary_machine import cli, english, packs, profile, session, study
+from vocabulary_machine import cli, english, packs, profile, session, study, terminal
 
 
 class Offline(unittest.TestCase):
@@ -109,10 +109,10 @@ class Offline(unittest.TestCase):
         edited["questions"][0]["context"] = "Changed"
         profile.write(path, edited)
         with self.assertRaisesRegex(ValueError, "original blind"):
-            self.simulate_review(pack, "1")
+            self.simulate_blind(pack, "1")
+            self.command("drafts", "reveal", self.folder, "--slot", 1)
         profile.write(path, original)
-        self.simulate_review(pack, "1")
-        self.simulate_review(pack, "2")
+        self.simulate_reviews(pack)
         path = self.folder / "check-2.json"
         check = profile.read(path)
         item = study.decisions(self.folder, pack)[0][0]
@@ -122,7 +122,7 @@ class Offline(unittest.TestCase):
         self.assertEqual(statuses[item["id"]], "disagreement")
         self.assertNotIn(item, admitted)
 
-    def simulate_review(self, pack, slot, miss=False):
+    def simulate_blind(self, pack, slot, miss=False):
         path = self.folder / f"blind-{slot}.json"
         data = profile.read(path)
         for row, item in zip(data["questions"], study.packet(pack, slot)[1], strict=True):
@@ -133,6 +133,20 @@ class Offline(unittest.TestCase):
             row.update(defensible=[k for k, v in row["options"].items() if v in correct],
                        concerns="", reasons=dict.fromkeys("abc", "synthetic"))
         profile.write(path, data)
+
+    def simulate_reviews(self, pack, miss=False):
+        self.simulate_blind(pack, "1")
+        with self.assertRaisesRegex(ValueError, "Complete all"):
+            self.command("drafts", "reveal", self.folder, "--slot", 1)
+        self.assertFalse(list(self.folder.glob("check-*.json")))
+        self.assertFalse(list(self.folder.glob("locked-*.json")))
+        self.simulate_blind(pack, "2", miss)
+        self.simulate_check("1")
+        self.assertFalse(study.decisions(self.folder, pack)[0])
+        self.assertTrue((self.folder / "locked-2.json").exists())
+        self.simulate_check("2")
+
+    def simulate_check(self, slot):
         self.command("drafts", "reveal", self.folder, "--slot", slot)
         with self.assertRaisesRegex(ValueError, "already"):
             self.command("drafts", "reveal", self.folder, "--slot", slot)
@@ -151,8 +165,7 @@ class Offline(unittest.TestCase):
                          snapshot.with_name("REVIEW.md").read_text(encoding="utf-8"))
         with self.assertRaisesRegex(ValueError, "ungraded"):
             packs.load(self.folder / "drafts.json")
-        for slot in ("1", "2"):
-            self.simulate_review(pack, slot)
+        self.simulate_reviews(pack)
         admitted = study.decisions(self.folder, pack)[0]
         self.assertEqual(len(admitted), 68)
         previous, rng, used = [], random.Random(72), set()
@@ -180,8 +193,7 @@ class Offline(unittest.TestCase):
         pack = profile.read(self.folder / "drafts.json")
         with self.assertRaisesRegex(ValueError, "Complete all"):
             self.command("drafts", "reveal", self.folder, "--slot", 1)
-        self.simulate_review(pack, "1")
-        self.simulate_review(pack, "2", miss=True)
+        self.simulate_reviews(pack, miss=True)
         admitted, _, missed, complete = study.decisions(self.folder, pack)
         self.assertTrue(complete)
         self.assertEqual(missed, 3)
@@ -189,19 +201,106 @@ class Offline(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "blocked"):
             self.command("drafts", "pilot", self.folder, "--participant", 1)
 
+    def test_preview_without_profile_or_evidence(self):
+        output = self.command("drafts", "preview", "--seed", 42, "--count", 2, "--plain",
+                              answers=["/hint", "2", "4"])
+        self.assertIn("precede  —  to happen before another event  [your choice]", output)
+        self.assertIn("You chose Not sure.", output)
+        self.assertIn("No results saved", output)
+        self.assertEqual(list(self.base.iterdir()), [])
+
+    def test_simulated_short_pilots_and_inspection_threshold(self):
+        pack = profile.read(Path(__file__).resolve().parents[1] / "DOCS/OFFLINE/MATCHED/drafts.json")
+        items = [i for i in study.questions(pack) if i["origin"] in ("authored", "generated")]
+        trials, rng = [], random.Random(42)
+        for person in range(1, 138):
+            sample = study.pilot_sample(items, person, trials, rng)[:10]
+            self.assertEqual(len({i.get("family", i["id"]) for i in sample}), 10)
+            for item in sample:
+                trials.append(dict(id=item["id"], participant=person, hint=False, choice=0,
+                                   reason="", other="", cue=""))
+        counts = study.tally(trials)
+        self.assertEqual(len(counts), 68)
+        self.assertEqual(min(n["first"] for n in counts.values()), 20)
+        self.assertLess(min(n["first"] for n in study.tally(trials[:-10]).values()), 20)
+        first = items[0]
+        pack = dict(pack, items=[first])
+        statuses = {first["id"]: "review passed"}
+        for wrong, ready in [(0, 0), (1, 0), (2, 1)]:
+            answers = [row for row in trials if row["id"] == first["id"]]
+            answers[wrong].update(choice=wrong, reason="synthetic")
+            output = io.StringIO()
+            with redirect_stdout(output):
+                study.evidence_summary(pack, items, statuses, study.tally(answers))
+            self.assertTrue(output.getvalue().strip().endswith(f"| 1 | {ready} | 0 |"))
+
+    def test_review_resumes_and_locks_both_before_reveal(self):
+        self.command("drafts", "generate", self.folder, "--method", "matched")
+        batch = profile.read(self.folder / "drafts.json")
+        path = self.folder / "blind-1.json"
+        snapshot = Path(__file__).resolve().parents[1] / "DOCS/OFFLINE/MATCHED/drafts.json"
+        self.assertEqual(batch, profile.read(snapshot))
+        self.assertEqual(self.command("drafts", "report", self.folder),
+                         snapshot.with_name("REVIEW.md").read_text(encoding="utf-8"))
+        before = profile.read(path)
+        for choice in ("ca", "-"):
+            prompt = self.command("drafts", "review", path, "--plain", "--count", 1,
+                                  answers=[choice, "first", "second", "third", ""])
+            self.assertNotIn("Intended", prompt)
+            self.assertNotIn("Hint", prompt)
+        after = profile.read(path)
+        self.assertEqual(after["questions"][0]["defensible"], ["a", "c"])
+        self.assertEqual(after["questions"][1]["defensible"], [])
+        self.assertEqual(after["questions"][2:], before["questions"][2:])
+        self.simulate_blind(batch, "1")
+        self.simulate_blind(batch, "2")
+        self.command("drafts", "reveal", self.folder, "--slot", 1)
+        path = self.folder / "blind-2.json"
+        changed = profile.read(path)
+        changed["questions"][0]["concerns"] = "late edit"
+        profile.write(path, changed)
+        with self.assertRaisesRegex(ValueError, "locked"):
+            self.command("drafts", "reveal", self.folder, "--slot", 2)
+        sheet = self.folder / "check-1.json"
+        output = self.command("drafts", "review", sheet, "--plain", "--count", 1, answers=["2"])
+        self.assertIn("Intended", output)
+        self.assertEqual(profile.read(sheet)["checks"][0]["verdict"], "pass")
+        self.assertFalse((self.base / "registry.json").exists())
+
+    def test_disputed_member_pauses_all_rotations(self):
+        self.command("drafts", "generate", self.folder, "--method", "matched")
+        pack = profile.read(self.folder / "drafts.json")
+        self.simulate_reviews(pack)
+        item = pack["items"][0]
+        path = self.folder / "trial-00000001.json"
+        trial = dict(batch=study.fingerprint(pack), id=item["id"], participant=1,
+                     choices=study.meanings(item), choice=1, hint=False,
+                     reason="private", other="another answer", cue="")
+        profile.write(path, trial)
+        admitted, statuses, *_ = study.decisions(self.folder, pack)
+        self.assertEqual(len(admitted), 65)
+        self.assertEqual(statuses[item["id"]], "learner concern")
+        self.assertEqual(list(statuses.values()).count("group paused"), 2)
+        self.assertNotIn("private", self.command("drafts", "report", self.folder))
+        profile.write(path, dict(trial, choice=-1))
+        with self.assertRaisesRegex(ValueError, "observation"):
+            study.decisions(self.folder, pack)
+
     def test_ungraded_pilot_and_report(self):
         self.command("drafts", "generate", self.folder, "--per-band", 2)
         pack = profile.read(self.folder / "drafts.json")
-        self.simulate_review(pack, "1")
-        self.assertFalse(study.decisions(self.folder, pack)[0])
-        self.simulate_review(pack, "2")
+        self.simulate_reviews(pack)
         admitted = study.decisions(self.folder, pack)[0]
         self.assertTrue(admitted)
         self.assertEqual({i["origin"] for i in admitted}, {"authored", "generated"})
         self.assertFalse({i["id"] for i in admitted} & set(english.HOLDS))
         for participant, inputs in [(1, ["/hint", "1"]), (1, ["2"]), (2, ["4"])]:
+            comment = "private concern" if participant == 2 else "No."
             self.command("drafts", "pilot", self.folder, "--participant", participant, "--count", 100,
-                         answers=[*inputs, "private explanation", "private concern", "private cue"] * len(admitted))
+                         "--plain", answers=[*inputs, "private explanation", comment, comment] * len(admitted))
+        self.assertFalse(study.decisions(self.folder, pack)[0])
+        with self.assertRaisesRegex(ValueError, "blocked"):
+            self.command("drafts", "pilot", self.folder, "--participant", 3)
         counts = study.tally(study.attempts(self.folder, pack))
         for i in admitted:
             n = counts[i["id"]]
@@ -215,3 +314,18 @@ class Offline(unittest.TestCase):
         pack["items"][0]["meaning"] = "altered"
         with self.assertRaisesRegex(ValueError, "changed"):
             study.decisions(self.folder, pack)
+
+
+class TerminalInput(unittest.TestCase):
+    # Windows asyncio uses a local socket pair for its own event loop.
+    def test_screen_accepts_mouse_or_keyboard(self):
+        from prompt_toolkit.application import create_app_session
+        from prompt_toolkit.input import create_pipe_input
+        from prompt_toolkit.output import DummyOutput
+
+        # SGR press and release on the second option, then Enter.
+        for events in ("\x1b[<0;4;6M\x1b[<0;4;6m\r", "2\r"):
+            with create_pipe_input() as pipe, create_app_session(input=pipe, output=DummyOutput()):
+                pipe.send_text(events + "\x03")
+                self.assertEqual(terminal.screen("test", "Question?", {"a": "one", "b": "two"}),
+                                 ("b", False))

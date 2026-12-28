@@ -51,6 +51,8 @@ For a scored test, show reference explanations after the session so one answer d
 
 **Proposed and tested mechanically.** The [contrast experiment](OFFLINE/CONTRASTS/EVALUATION.md) groups three words by a specific difference and uses each meaning as the key once. Equal exposure balances choice length across the group. Independent checks of ambiguity and learner appeal are still pending.
 
+**Proposed and tested mechanically, 2026-12-28.** The [matched sentence experiment](OFFLINE/MATCHED/EVALUATION.md) also holds the sentence and hint constant when the word is hidden. The [ungraded preview](OFFLINE/STUDY.md) explains each alternative after a choice. Preview responses are discarded. The separate learner pilot pauses any group with a reported ambiguity or giveaway.
+
 Use a documented frequency list for the selected target language to create common-to-less-common groups. Group lemmas by their list rank and keep words missing from the list marked **unranked**. Frequency is a practical way to sample a language; it is not a complete definition of difficulty or a guarantee that every learner knows words in that order.
 
 **AI suggestion for initial rank groups:** 1–1,000; 1,001–2,000; 2,001–3,000; 3,001–5,000; and 5,001+. Keep unranked words separate. These cutoffs are a proposed organizing scheme, not an established proficiency scale. The [English pilot ranks](FREQUENCY_DATA.md) and group sizes remain subject to evaluation.

@@ -16,6 +16,7 @@ class ContrastChecks(unittest.TestCase):
         cls.db = dict(packs.synsets())
         cls.pack, cls.ranks = packs.load()
         cls.catalog = contrasts.catalog(cls.db, cls.ranks, True)
+        cls.matched = contrasts.catalog(cls.db, cls.ranks, True, matched=True)
         cls.baseline = profile.read(Path(__file__).resolve().parents[1] / "DOCS/OFFLINE/drafts.json")
 
     def test_distinct_targets_and_challenge_groups(self):
@@ -50,8 +51,12 @@ class ContrastChecks(unittest.TestCase):
                          "missing distinction or hint")
 
     def test_every_eligible_rotation_and_order(self):
+        self.check_orders(self.catalog)
+        self.check_orders(self.matched)
+
+    def check_orders(self, catalog):
         checks = 0
-        for groups in self.catalog[1].values():
+        for groups in catalog[1].values():
             for triple in groups:
                 for item in triple:
                     self.assertIn(item["word"], self.db[item["sense"]]["members"])
@@ -72,6 +77,32 @@ class ContrastChecks(unittest.TestCase):
                             self.assertEqual(record["responses"][0]["outcome"], expected)
                             checks += 1
         self.assertEqual(checks, 3168)
+
+    def test_matched_contexts_and_sampling(self):
+        _, groups, rejected, rows = self.matched
+        self.assertEqual(len(rows), 109)
+        self.assertEqual(Counter(reason for reason, _ in rejected),
+                         {"headword cue": 9, "editorial hold": 8, "overlapping values": 2})
+        old = contrasts.select(self.catalog[1], random.Random(42), 12)
+        self.assertEqual(len(contrasts.masked_prompts(old)), 60)
+        for candidates in groups.values():
+            for triple in candidates:
+                contrasts.check_balance(triple)
+        travel = groups["travel"][0]
+        for changed in [dict(travel[0], context="The ducks can swim across the pond."),
+                        dict(travel[0], hint="Picture a pond.")]:
+            with self.assertRaisesRegex(ValueError, "masked"):
+                contrasts.check_balance([changed, *travel[1:]])
+        samples = set()
+        for seed in range(100):
+            items = contrasts.select(groups, random.Random(seed), 12)
+            self.assertEqual(Counter(i["band"] for i in items), dict.fromkeys("12345", 12))
+            self.assertEqual(len(contrasts.masked_prompts(items)), 20)
+            contrasts.check_balance(items)
+            samples.add(frozenset(i["word"] for i in items))
+        self.assertEqual((len(samples), len(set().union(*samples))), (100, 96))
+        self.assertFalse(set().union(*samples) & {
+            i["word"] for i in self.baseline["items"] + self.pack["items"]})
 
     def test_100_seeds(self):
         lists, words, hits = set(), set(), Counter()

@@ -1,8 +1,12 @@
 # Task order 04 • Generate vocabulary questions offline and evaluate distractors
 
-**Status**  Offline generator and evaluation tools implemented. Automated checks passed on 2026-12-27. The [first evaluation](../OFFLINE/EVALUATION.md) found concerns in 18 of 50 drafts. All 50 remain ungraded pending independent reviewers and learner evidence. See the [study procedure](../OFFLINE/STUDY.md).
+**Status, 2026-12-28**  Ready for ungraded preview and independent review. The [matched sentence experiment](../OFFLINE/MATCHED/EVALUATION.md) passed automated checks on 100 batches. Both blind reviews and real learner evidence are pending. The [study procedure](../OFFLINE/STUDY.md) covers previews, resumable reviews, controls and group pauses. The scored test remains unchanged.
+
+**First experiment, tested 2026-12-27.** The [first evaluation](../OFFLINE/EVALUATION.md) found concerns in 18 of 50 drafts. All 50 remain ungraded pending independent reviewers and learner evidence.
 
 **Second experiment, tested 2026-12-27.** The [contrast method](../OFFLINE/CONTRASTS/EVALUATION.md) produced 60 drafts per batch across 100 seeds. Rotating each meaning through the key removed the length advantage across complete groups. Semantic quality still requires independent review and learner evidence. The [new review record](../OFFLINE/CONTRASTS/REVIEW.md) remains separate from the first batch.
+
+**Third experiment, tested 2026-12-28.** The [new review record](../OFFLINE/MATCHED/REVIEW.md) separates words revised from the previous inventory and newly added words. The review command collects all defensible meanings before the key is shown. An alternative defended by a learner or a reported wording clue pauses the group. The proposed evidence threshold only identifies items for manual inspection.
 
 **Accepted direction**  Lattice must be able to generate, present and score Choose questions locally without an AI model, API key or network connection. An external agent can still use the [JSON interface](../CLI_PROTOCOL.md).
 

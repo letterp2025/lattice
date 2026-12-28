@@ -1,0 +1,120 @@
+{
+  "version": "en-matched-1",
+  "base": "en-contrasts-2",
+  "contexts": {
+    "kitchen utensils": "The waiter placed a clean {} beside my plate.",
+    "cooking": "The chef will {} the potatoes for dinner.",
+    "clothing": "I found my missing {} in the laundry basket.",
+    "duration": "The waiting period lasts exactly one {}.",
+    "parts of a day": "They agreed to meet in the {}.",
+    "dimensions": "The engineer checked the {} of the shipping container.",
+    "joints": "The player injured her {} during the match.",
+    "sense organs": "The doctor examined the injury to my {}.",
+    "moving an object": "Please be careful when you {} the box.",
+    "posture": "The instructor asked us to {} on the mat.",
+    "feelings": "She felt {} when she heard the news.",
+    "female relatives": "I brought my {} to the family reunion.",
+    "male relatives": "My {} joined us for the family picnic.",
+    "precipitation": "We watched the {} fall outside our window.",
+    "arithmetic": "For this arithmetic problem, you need to {}.",
+    "calendar dates": "The date circled on the calendar is {}.",
+    "flat shapes": "The teacher drew a {} on the board.",
+    "travel": "Some animals can {} faster than others.",
+    "occupations": "She works as a {} in our town.",
+    "plant parts": "The class examined a {} under the microscope.",
+    "flavours": "Everyone agreed that the sauce tasted {}.",
+    "preparing vegetables": "The recipe says to {} the carrots first.",
+    "language skills": "We are learning to {} in French.",
+    "transport": "We took a {} to the next city.",
+    "rules": "The new rules {} the use of calculators in the exam.",
+    "time order": "A change in temperature may {} a storm.",
+    "direction on a page": "The diagram shows a {} line through the centre.",
+    "surface curvature": "The technician tested a mirror with a {} surface.",
+    "word parts": "The students marked the {} in each word.",
+    "map readings": "The survey team recorded the {} of the site.",
+    "schedules": "The club meets {} to discuss the project.",
+    "match results": "Our club could {} the soccer game on Saturday.",
+    "frequency": "She {} takes the bus to work.",
+    "periods": "The story takes place in the {}.",
+    "project stages": "The team decided to {} work on the project.",
+    "ownership": "The company plans to {} a delivery van."
+  },
+  "hints": {
+    "direction on a page": "Imagine drawing the line with a ruler.",
+    "duration": "Think about the amount of time involved.",
+    "flavours": "Think of foods with a similar flavour.",
+    "travel": "Picture how the animal gets from place to place."
+  },
+  "values": {
+    "latitude": "angular distance north or south of the equator",
+    "longitude": "angular distance east or west of the prime meridian",
+    "altitude": "vertical distance above mean sea level",
+    "flat": "lies in a single plane without bending",
+    "divide": "split a number into equal groups",
+    "yesterday": "just before the one we are in",
+    "tomorrow": "directly following the current one"
+  },
+  "holds": {
+    "moving an object": "A person could lift a box by pulling it towards them. Check the direction of force before using this group."
+  },
+  "excluded": {
+    "depth": "A container could be measured from front to back. The original definition describes distance down from a surface."
+  },
+  "additional": [
+    {
+      "topic": "match results",
+      "axis": "result for one team at the final whistle",
+      "frame": "to finish with {}",
+      "hint": "Imagine looking at the scoreboard.",
+      "entries": [
+        {"word": "win", "sense": "01102556-v", "value": "more goals than the other side"},
+        {"word": "lose", "sense": "01102003-v", "value": "fewer goals than the opposing team"},
+        {"word": "tie", "sense": "01117608-v", "value": "the same score as the other team"}
+      ]
+    },
+    {
+      "topic": "frequency",
+      "axis": "number of occasions on which it happens",
+      "frame": "on {}",
+      "hint": "Think about how regularly this happens.",
+      "entries": [
+        {"word": "always", "sense": "00019801-r", "value": "every single occasion"},
+        {"word": "sometimes", "sense": "00022332-r", "value": "certain occasions only"},
+        {"word": "never", "sense": "00021214-r", "value": "no occasion at all"}
+      ]
+    },
+    {
+      "topic": "periods",
+      "axis": "position in time relative to now",
+      "frame": "the time {}",
+      "hint": "Use the moment of speaking as a reference point.",
+      "entries": [
+        {"word": "past", "sense": "15145765-n", "value": "that has already gone by"},
+        {"word": "present", "sense": "15144478-n", "value": "we are living in right now"},
+        {"word": "future", "sense": "15146567-n", "value": "that is still to come"}
+      ]
+    },
+    {
+      "topic": "project stages",
+      "axis": "what happens to an activity",
+      "frame": "to {}",
+      "hint": "Picture what the team does next.",
+      "entries": [
+        {"word": "begin", "sense": "00346415-v", "value": "take the first steps in an activity"},
+        {"word": "continue", "sense": "02690747-v", "value": "keep going with an activity"},
+        {"word": "finish", "sense": "00485097-v", "value": "bring an activity to completion"}
+      ]
+    },
+    {
+      "topic": "ownership",
+      "axis": "money and ownership in a transaction",
+      "frame": "to {}",
+      "hint": "Think about the direction in which the vehicle and any payment move.",
+      "entries": [
+        {"word": "buy", "sense": "02211988-v", "value": "pay to become the owner of something"},
+        {"word": "sell", "sense": "02247246-v", "value": "transfer ownership in exchange for money"},
+        {"word": "donate", "sense": "02267835-v", "value": "give something freely to a good cause"}
+      ]
+    }
+  ]
+}

@@ -6,7 +6,9 @@ Lattice is a learning app. It starts with vocabulary, with room to grow into bro
 
 Practise a word in context, explain its meaning in your own words, or choose a meaning and review your result. The CLI works locally. English is the first included language. The 40 pilot questions cover eight words in each of five book frequency bands. They have had an AI editorial pass only. Learner evaluation is pending.
 
-For contributors, [generate and evaluate ungraded English drafts offline](DOCS/OFFLINE/STUDY.md) with `lattice drafts`. The [first evaluation](DOCS/OFFLINE/EVALUATION.md) found ambiguous answers and wording clues. The [contrast experiment](DOCS/OFFLINE/CONTRASTS/EVALUATION.md) uses one distinction per group and balances the answer choices. All generated items remain outside the scored test.
+Try five experimental vocabulary questions with `lattice drafts preview`. Pick a meaning or **Not sure**. Each answer reveals the target meaning and the words the other two meanings describe. Use `--plain` for text prompts or `--seed 42` to repeat an example. The preview runs offline and saves nothing. If you plan to take part in a blind review or learner pilot, skip the preview to avoid seeing the answers.
+
+For contributors, [generate and review ungraded English drafts](DOCS/OFFLINE/STUDY.md) with `lattice drafts`. The [matched sentence experiment](DOCS/OFFLINE/MATCHED/EVALUATION.md) tests whether the sentence or hint alone identifies the key. Independent review and learner testing are pending. The scored test still uses its original questions.
 
 ## Start on Windows
 

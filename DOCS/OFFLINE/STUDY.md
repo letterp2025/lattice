@@ -2,7 +2,27 @@
 
 **Tested**  The [first evaluation](EVALUATION.md) covers generation, automated checks and simulated review. Independent human evidence is pending. The process below is proposed for the first human trial. The coordinator should keep the report, this repository and the answer keys away from reviewers and learners until their responses are recorded.
 
-## Reproduce the batch
+## Try a question or prepare a review
+
+**Proposed workflow, tested with synthetic responses.** The newest [matched sentence experiment](MATCHED/EVALUATION.md) uses the same sentence with three different target words. Anyone planning to participate as a blind reviewer or learner should avoid previews, reports and public answer keys for this material.
+
+After [installing Lattice](../../README.md#start-on-windows), try five questions from the repository root. This command uses the mouse or keyboard, shows feedback after each choice and saves nothing. Add `--plain` for simple prompts. Omit the seed to get a fresh selection. A preview permits up to 20 questions, one per group.
+
+```powershell
+.\.venv\Scripts\lattice.exe drafts preview --seed 42
+```
+
+For the coordinator, create a private study outside Git in a new folder. The same folder holds both review slots. Keep it separate from personal profiles.
+
+```powershell
+$study = Join-Path $HOME "LatticeStudies\matched-42"
+.\.venv\Scripts\lattice.exe drafts generate $study --method matched --seed 42
+.\.venv\Scripts\lattice.exe drafts report $study
+```
+
+Continue with [independent review](#independent-review). Only send the assigned worksheet, licence and instructions to each reviewer. The coordinator can use the report to identify missing evidence. The commands below for older experiments reproduce their separate batches.
+
+## Reproduce the first batch
 
 After [installing Lattice](../../README.md#start-on-windows), run these commands from the repository root in PowerShell. Choose a new private directory outside Git for every study. The commands leave the active profile and saved assessments alone.
 
@@ -31,16 +51,24 @@ The default cap for contrasts is 12 questions per band. The generator selects co
 
 Assign one slot to each of two independent reviewers. Give each person only their own `blind-1.json` or `blind-2.json`, the accompanying `WNDB_License.txt` and the instructions below. The worksheets shuffle items and choices separately, capitalize the first letter and add terminal punctuation for consistent presentation. Neither the labels nor the answer keys appear in the worksheets. Keep reviewers separate and collect both initial responses before either reveal.
 
+Reviewers with Lattice installed can work in a private folder containing only their own files. Use your assigned number in the filename. The review command never needs the coordinator's drafts. Use `--count 5` for short sessions or omit it to finish the worksheet.
+
+```powershell
+lattice drafts review .\blind-1.json --count 5
+```
+
+Click every defensible meaning, then confirm. Choose **None fit** if appropriate. Keyboard users can toggle choices with 1–3 and finish with 4. With `--plain`, enter the letters together or type `-` for none. Explain each option and record any concerns. Each completed question saves immediately. Repeat the command to resume. A partially answered question will restart. Keep a copy of your completed worksheet for the second stage. Leave out personal details. The same review can also be done by hand.
+
 > For each word, read the sentence and mark every defensible meaning. Edit only three fields in each question. Set `defensible` to an array such as `["a"]`, `["a","c"]` or `[]` if none fit. In `reasons`, write a short explanation for each of a, b and c. For each wrong meaning, describe what could make it attractive and what rules it out. Set `concerns` to a description of any ambiguity, giveaway, implausible alternative or confusing sentence. Use an empty string `""` if there are no concerns. Leave out names and personal details.
 
-Return the completed worksheets to the same folder under their original names. The reveal commands validate the prompts and preserve the initial responses separately.
+Return the completed worksheets to the coordinator under their original names. The first reveal validates and locks both sets of initial responses before writing a check sheet. A missing or incomplete second worksheet blocks the first reveal. Use both commands to produce the two check sheets.
 
 ```powershell
 .\.venv\Scripts\lattice.exe drafts reveal $study --slot 1
 .\.venv\Scripts\lattice.exe drafts reveal $study --slot 2
 ```
 
-Give each reviewer only their matching `check-1.json` or `check-2.json` with the licence notice. They should compare the intended meaning, sense and hint with their own worksheet and set each `verdict` to `"pass"` or `"hold"`. Pass only if the intended answer alone fits, both wrong answers are tempting for a clear reason, and neither the hint nor the wording gives away the answer. Return these files to the same folder. Leave the locked files untouched.
+Give each reviewer only their matching `check-1.json` or `check-2.json` with the licence notice. They should keep that file beside their own completed blind worksheet and run `lattice drafts review .\check-1.json --count 5`, using their assigned number. Alternatively they can set each `verdict` to `"pass"` or `"hold"` by hand. Compare the intended meaning, sense and hint with the initial responses. Pass only if the intended answer alone fits, both wrong answers are tempting for a clear reason, and neither the hint nor the wording gives away the answer. Return the completed check sheets. Leave the locked files untouched.
 
 Run `drafts report` again. A missed ambiguous control in either slot blocks the whole pilot. Each reviewer must have identified both defensible options for each such control. Review the reasons manually before recruiting learners. The software checks completion and recorded selections. It cannot verify reviewer independence or the reasoning in the text.
 
@@ -58,5 +86,7 @@ Use one anonymous positive number per learner and reuse it on return visits. Res
 **Proposed evidence target**  Aim for 20 independent unhinted first responses per item. The denominator includes Not sure. An earlier hinted attempt prevents a later unhinted repeat from being counted as a first attempt. Numbers for Wrong 1 and Wrong 2 refer to the original draft order regardless of display order.
 
 Investigate unused alternatives, alternatives chosen as often as the key, missing reasons, grammar or length cues and any defended alternative. Check the private explanations for evidence of the intended confusion for each wrong option. A nonempty rationale alone proves nothing. Pause a disputed item, preserve the original study and review any revision in a new version. Compare rejected samples that passed both reviews to find potential false rejections.
+
+Any recorded comment about an alternative or cue pauses the item and its whole contrast group for future visits. Leave those two fields blank if no issue occurred. The prompts also accept “no”, “n” or “none” as a blank answer. Inspect the private comments and start a fresh version for revisions. The matched report counts an item as ready for inspection only after 20 unhinted first attempts, at least one written reason per distractor from a learner who chose it, and more selections for the key than for either distractor. Check the reasons personally. A group that passed review can still contain an ineffective choice.
 
 Only share the sanitized aggregate report after inspection. Keep raw reviews, learner comments and trial files outside the repository. The software cannot approve a scored release. The [task order](../TASKS/TASK-ORDER_OFFLINE_QUESTION_GENERATION.md) defines the evidence needed before a separate reviewed pack update.
