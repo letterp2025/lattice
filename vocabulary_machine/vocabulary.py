@@ -467,7 +467,7 @@ def open_module(app, language, previous=None):
             if action == "graph":
                 from .explore import explore
 
-                explore(app.plain)
+                explore(app.plain, root=app.root)
             elif action == "settings":
                 updated = edit(app, active, pack, previous)
                 if updated:

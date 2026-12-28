@@ -43,7 +43,7 @@ The method and answer format are separate choices. The current answer format app
 
 ## Explore Graph
 
-In **English → Vocabulary**, click **0. Explore Graph** or press **0**. The tree starts at *forest*. Enter on the Vocabulary menu still starts **Learn today** when available. Browsing uses the local English dictionary and leaves learning records and review dates untouched.
+In **English → Vocabulary**, click **0. Explore Graph** or press **0**. The tree starts at *forest*. Enter on the Vocabulary menu still starts **Learn today** when available. Browsing uses the local English dictionary. The active profile records each opened spelling and its viewing time in `learning/explore-en-oewn-2026.sqlite3`; this does not change Learn today review dates or test results.
 
 Under **What can it include?**, open **tree** to explore its parts. Or follow **camping → shelter → architecture**. A small **· topic** marks a connection written for Lattice. Eight starter groups connect specific dictionary meanings. Press **D** to see the dictionary relationship or topic name and the selected word’s definition.
 
@@ -51,7 +51,9 @@ Headings adapt to the word you’re exploring. From *forest*, **What might you h
 
 Opening a word shows its definition and first connection group. The remaining groups appear automatically, one every 0.8 seconds. Any key or click stops the sequence so the tree does not move while you act. Press **N** or click **Show remaining now** to reveal the rest immediately. The compact text fallback does not animate; choose **Show remaining groups now** to display all groups immediately. Back restores the previous word and its reveal progress, then resumes the sequence if groups remain.
 
-Click a word to open it. Use ↑ and ↓ to choose a branch, ← and → to preview a word, and Enter to open it. Click **+5 more** to see the remaining five words in a group of eight, or press **+** for the entire branch. **R** picks a random word from the selected branch. **M** changes the meaning, **D** shows the full definitions, and **/** searches by spelling or prefix. **Esc** retraces your path and **Q** closes the tree. Small windows and plain mode use numbered menus.
+The top of the graph shows how many distinct dictionary spellings you have opened and the percentage explored. In the TUI, word buttons show their progress color and a letter code: **N** new, **E** seen, **M** missed, **?** not sure, **P** partly, **G** got it. **T · Test** hides the definition and asks you to explain the current meaning from memory. After you submit, choose **Show definition** when you are ready to compare, then self-rate your explanation. The latest rating sets that meaning's color; time spent stays separate and is never treated as proof that you know the word. The profile saves the rating and attempt summary, not your typed explanation. **D** shows how often you opened the current word, time spent with it and its recall checks. A check returns you to Explore mode after you rate it.
+
+Click a word to open it. Use ↑ and ↓ to choose a branch, ← and → to preview a word, and Enter to open it. Click **+5 more** to see the remaining five words in a group of eight, or press **+** for the entire branch. **R** picks a random word from the selected branch. **T** starts a recall check, **M** changes the meaning, **D** shows details, and **/** searches by spelling or prefix. **Esc** retraces your path and **Q** closes the tree. Small windows and plain mode use numbered menus.
 
 ## Controls
 

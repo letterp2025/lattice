@@ -1,12 +1,12 @@
 # Explore Graph for English vocabulary
 
-**Status** B: Tree and automatic connection reveal are implemented in English -> Vocabulary. Conversational headings and stable branch IDs are in the app. Learner review is open. The browser map remains a proposal.
+**Status** Tree, automatic connection reveal, profile-backed word exploration tracking, and the first recall-check flow are implemented in English -> Vocabulary. Learner review is open. The browser map remains a proposal.
 
 ## Current implementation
 
 Open **0. Explore Graph** from the built-in English Vocabulary screen. [Controls and examples](../../README.md#explore-graph) cover the interactive tree. The [menu renderer](../../vocabulary_machine/terminal.py) starts numbering at zero for this menu and keeps Learn today selected when available. The tree also opens when the current plan has no questions. Custom packs do not use this English graph.
 
-The [word tree](../../vocabulary_machine/word_tree.py) indexes OEWN synset members, meanings and incoming category links when opened. It also reads member, part and substance relations. The [terminal view](../../vocabulary_machine/explore.py) reveals one connection group at a time, with up to three choices per branch and access to all remaining choices. Search looks up spellings or prefixes independently of rank, question availability or topic membership. Back restores the previous word, sense, revealed groups, branch and selection for the duration of the visit. Browsing creates no learning record.
+The [word tree](../../vocabulary_machine/word_tree.py) indexes OEWN synset members, meanings and incoming category links when opened. It also reads member, part and substance relations. The [terminal view](../../vocabulary_machine/explore.py) reveals one connection group at a time, with up to three choices per branch and access to all remaining choices. Search looks up spellings or prefixes independently of rank, question availability or topic membership. Back restores the previous word, sense, revealed groups, branch and selection for the duration of the visit. Browsing records word openings and viewing time in the active profile without changing Learn today review dates or test results.
 
 ### Progressive connection reveal
 
@@ -15,6 +15,30 @@ The [word tree](../../vocabulary_machine/word_tree.py) indexes OEWN synset membe
 This is a short, timed sequence that lets the learner see each relationship group arrive separately. The 0.8-second interval is an initial design choice for learner review.
 
 Keep the Explore Graph content aligned to a fixed top position for the current terminal size. As each group appears, add it below the existing content. Do not vertically recenter the whole tree after a reveal, because that makes the word and earlier groups drift upward while the learner is reading.
+
+### Explore progress and recall checks
+
+**Implemented for learner review.** The [progress store](../../vocabulary_machine/explore_progress.py) saves Explore Graph data in the active profile at `learning/explore-en-oewn-2026.sqlite3`. Use SQLite so updates touch indexed word and meaning rows instead of rewriting a growing progress file as the learner explores the 128,063 dictionary spellings. Keep dictionary opening history and self-rated recall as separate signals. Count a spelling as explored after it is opened. Track total time spent viewing that spelling and the number of openings. Key recall checks by spelling and OEWN synset so the learner's different meanings stay distinct.
+
+| Table | Saved information |
+|---|---|
+| `words` | Exact spelling, first and last opening time, opening count, and accumulated viewing seconds. |
+| `meanings` | Spelling and OEWN synset, check count, last check time and rating, and counts for each self-rating. |
+
+The top of Explore Graph shows explored spellings out of the dictionary spelling count and the percentage covered. Unopened words use the default node color. Opened words with no recall check use a separate color. A tested word uses the color of its latest self-rating: **Missed**, **Not sure**, **Partly**, or **Got it**. Time and opening count stay visible as exposure information; they do not raise a recall rating or get blended into a hidden mastery score. Keep a readable legend and text labels so color is not the only signal.
+
+**Explore mode** is the default. It shows the current definition and connection groups. Press **T · Test this word** to enter a recall check for the current spelling and meaning. Hide the definition while the learner enters an explanation. After submission, offer **Show definition**; then ask the learner to rate the explanation using the existing self-ratings. Save the rating, attempt count and timestamp for that spelling and sense, then return to Explore mode. Do not claim the self-rating is an objective vocabulary-level score.
+
+Progress is private to the active profile and scoped to `oewn:2026`. Opening a word records a visit; leaving it adds elapsed viewing time. Recall data is sense-specific while coverage counts distinct dictionary spellings. Custom language packs and other languages do not share this file. The typed explanation is not retained in this first version; only the recall rating and summary are saved.
+
+**Subtasks completed**
+
+- [x] Persist word openings and accumulated viewing time in a profile-backed store.
+- [x] Show explored spelling count and percentage against the OEWN 2026 dictionary.
+- [x] Mark unopened, opened and latest self-rated recall states with distinct colors and readable codes.
+- [x] Keep exposure time separate from recall ratings.
+- [x] Add a Test action that hides the definition, accepts an explanation, offers an explicit definition reveal and records a self-rating.
+- [x] Keep Explore mode as the default with the definition visible.
 
 Eight [starter topic groups](../../vocabulary_machine/packs/en-topics.json) use stable IDs under `en.topic.`. Each member gives a spelling, a specific OEWN synset and a Lattice-authored example. The tree marks authored invitations with **· topic**. Details names the source. The separate [learning ways proposal](TASK-ORDER_AI-GUIDED-VOCABULARY-LEARNING.md#selectable-learning-ways) still covers future topic selection in Learn today.
 
@@ -25,7 +49,7 @@ Eight [starter topic groups](../../vocabulary_machine/packs/en-topics.json) use 
 .\.venv\Scripts\python.exe preview_graph.py --capture build\auto-reveal
 ```
 
-The integrated capture records automatic group-by-group reveal at 104 by 34 and 60 by 16, the camping to shelter to architecture path, Back restoration, and the Forest sounds group. It also captures the immediate reveal-rest control. The first three group states were reviewed at 104 by 34, and the automatic small-terminal sequence was reviewed at 60 by 16. Native terminal mouse behavior remains unverified.
+The integrated capture records automatic group-by-group reveal at 104 by 34 and 60 by 16, the camping to shelter to architecture path, Back restoration, and the Forest sounds group. It also captures the immediate reveal-rest control and a recall check from hidden definition through explicit definition reveal and self-rating. The first three group states and recall flow were reviewed at 104 by 34, and the automatic reveal and test controls were reviewed at 60 by 16. Native terminal mouse behavior remains unverified.
 
 ## Creator direction
 
@@ -221,14 +245,16 @@ The local dictionary, topic data and lookup indexes still load into memory when 
 
 ### Preview review
 
-**Reviewed in the terminal simulator.** The local `build/auto-reveal/` captures show the first group, later automatic reveals, an immediate reveal-rest action, and branch paging at both terminal sizes. Captures and screenshot renders are local and ignored by Git.
+**Reviewed in the terminal simulator.** The local `build/explore-progress-final/` captures show the first group, later automatic reveals, an immediate reveal-rest action, branch paging, and a full recall check. Captures and screenshot renders are local and ignored by Git.
 
 - At 104 by 34, groups appeared one by one on the timer. Pressing or clicking **Show remaining now** displayed the rest immediately.
 - At 60 by 16, the view followed the newly revealed group so it stayed visible. The flow opened *chirp*, returned to Forest sounds, and reached search.
 - The content now uses a fixed top inset per terminal size. Captures at 104 by 34 keep the title at row 2 from the first group through all groups; captures at 60 by 16 keep it at row 0. New rows extend below the existing content instead of vertically recentering it.
+- Explore coverage counts distinct OEWN spellings. Recall summaries are keyed by spelling and synset; the latest self-rating sets the node color, while time spent remains a separate exposure measure.
 - The integrated preview preserves revealed groups on Back through **forest -> camping -> shelter -> architecture**. Details and meaning changes remain in the walkthrough.
+- The recall preview hides the definition during entry, offers an explicit **Show definition** step, then reveals it before self-rating. It shows **forest** as **Partly** when opened from *chirp*. The 60 by 16 preview keeps **T Test**, search, random, Back and close controls visible.
 
-**Open review.** Check whether the 0.8-second pace feels calm and gives the learner time to notice each group. Review unusual phrases, abstract nouns and long words across more entries. Native terminal clicks and dictionary relationship quality remain unverified.
+**Open review.** Check whether the 0.8-second pace feels calm and gives the learner time to notice each group. Review unusual phrases, abstract nouns and long words across more entries. Check whether the latest self-rating colors and separate exposure totals feel clear without implying overall mastery. Native terminal clicks and dictionary relationship quality remain unverified.
 
 ## Possible later browser comparison
 

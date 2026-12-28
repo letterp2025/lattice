@@ -319,6 +319,18 @@ def capture_tree(folder):
         ("forest-land", "m"), ("forest-verb", "click:Q Close"),
         ("returned", "click:Home"), ("end", "4"),
     ]))
+    capture(folder, [Size(34, 104)], steps=iter([
+        ("home", "1"), ("english", "click:Vocabulary"), ("plan", "0"),
+        ("recall-first-group", "wait"), ("recall-all-groups", "click:Show remaining now"),
+        ("recall-prompt", "t"),
+        ("recall-input", "A large area covered with trees.\r"),
+        ("recall-reveal", "1"), ("recall-rating", "2\r"),
+        ("recall-rated", "click:chirp"),
+        ("recall-linked-first", "wait"),
+        ("recall-linked-all", "click:Show remaining now"),
+        ("recall-colored-node", "q"),
+        ("recall-returned", "0"), ("recall-reopened", "finish"),
+    ]))
     capture(folder, [Size(16, 60)], steps=iter([
         ("home", "1"), ("english", "1"), ("plan", "0"),
         ("forest-first-group", "wait"), ("forest-two-groups", "wait"),

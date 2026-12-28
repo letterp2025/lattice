@@ -1,6 +1,7 @@
 """Interactive and plain terminal views for the vocabulary tree."""
 
 import asyncio
+from contextlib import closing
 from dataclasses import replace
 import shutil
 from textwrap import wrap
@@ -12,7 +13,8 @@ from prompt_toolkit.layout.controls import FormattedTextControl
 from prompt_toolkit.mouse_events import MouseEventType
 from prompt_toolkit.utils import get_cwidth
 
-from . import terminal
+from . import explore_progress, terminal
+from .session import RATINGS
 from .word_tree import WordTree
 
 LABEL = "bold #b3c4e3"
@@ -25,9 +27,24 @@ FOCUS = "bold bg:#60d9c7 #102334"
 NODE = "bg:#203448 #edf2fa"
 TOPIC_MARK = "  · topic"
 REVEAL_INTERVAL = 0.8
+STATUS_STYLES = {
+    "new": NODE,
+    "explored": "bg:#35506b #edf2fa",
+    "missed": "bg:#783f46 #fff3f3",
+    "not_sure": "bg:#574e70 #f4f1ff",
+    "partly": "bg:#84632f #fff4d8",
+    "got_it": "bg:#286859 #eafff7",
+}
+STATUS_LABELS = {"new": "New", "explored": "Seen", **RATINGS}
+STATUS_CODES = {
+    "new": "N", "explored": "E", "missed": "M",
+    "not_sure": "?", "partly": "P", "got_it": "G",
+}
 
 
 def clip(text, width):
+    if width <= 0:
+        return ""
     if get_cwidth(text) <= width:
         return text
     text = text[:width - 1]
@@ -43,14 +60,40 @@ def heading(branch, width=None):
     return text
 
 
-def tree_rows(tree, width, height):
+def status_line(progress, word, sense):
+    status, entry = progress.status(word, sense)
+    if not entry:
+        return "New · not opened"
+    opens = entry["open_count"]
+    details = [f"{opens} open" + ("" if opens == 1 else "s"),
+               explore_progress.duration(entry["seconds_viewed"] + progress.elapsed())]
+    checks = entry["test_count"]
+    if checks:
+        details.append(f"{checks} check" + ("" if checks == 1 else "s"))
+    return f"{STATUS_LABELS[status]} · " + " · ".join(details)
+
+
+def tree_rows(tree, width, height, progress):
     """Build rows of (style, text, action) for the current viewport."""
     pos = tree.pos
     title = "LATTICE  /  Explore Graph"
     crumbs = "  ›  ".join(p.word for p in tree.trail[-3:])
+    explored, percentage = progress.coverage(len(tree.senses))
+    colors = []
+    for code in STATUS_CODES:
+        if code != "new":
+            colors.append((MUTED, " ", None))
+        colors.append((STATUS_STYLES[code], f" {STATUS_CODES[code]} {STATUS_LABELS[code]} ", None))
+    info = tree.info
+    status = status_line(progress, pos.word, pos.sense)
+    word = clip(pos.word, width - get_cwidth(info) - 14)
+    remaining = width - get_cwidth(word) - get_cwidth(info) - 6
     rows = [[(LABEL, title, None), (MUTED, "   " + clip(crumbs, width - len(title) - 3), None)],
+            [(MUTED, f"Words explored  {explored:,} / {len(tree.senses):,}  ·  {percentage:.4f}%", None)],
+            colors,
             [],
-            [(WORD, clip(pos.word, width - 23), None), (MUTED, "   " + tree.info, "m")]]
+            [(WORD, word, None), (MUTED, "   " + info, "m"),
+             (MUTED, "   " + clip(status, remaining), None)]]
     lines = wrap(tree.definition, width) or [""]
     visible = min(len(lines), 2 if height >= 20 else 1)
     for i in range(visible):
@@ -60,11 +103,12 @@ def tree_rows(tree, width, height):
     # Reveal one connection group at a time; users can still page through revealed groups.
     count = tree.visible_count
     total = len(tree.branches)
-    available = height - len(rows) - (7 if tree.has_more else 6)
+    # Reserve the reveal control and choose spacing once for the complete tree.
+    available = height - len(rows) - 6
     limit = max(1, available // 2)
     start = max(0, min(pos.row - limit + 1, count - limit))
     end = min(start + limit, count)
-    roomy = available >= 3 * count - 1
+    roomy = available >= 3 * total - 1
     if count > limit:
         rows.append([(MUTED, f"Branches {start + 1}–{end} of {count}   ", None),
                      (LABEL, "↑ Previous", "up"), (MUTED, "   ", None), (LABEL, "↓ Next", "down")])
@@ -83,11 +127,15 @@ def tree_rows(tree, width, height):
         offset = pos.column // 3 * 3 if pos.row == row else 0
         page = branch.links[offset:offset + 3]
         more = (f" +{n - 3} more " if not offset else f" All {n} ") if n > 3 else ""
-        space = (width - 4 - len(more)) // len(page) - 4
+        space = (width - 4 - len(more)) // len(page) - 6
         for column, link in enumerate(page, offset):
             active = (row, column) == (pos.row, pos.column)
-            label = ("› " if active else "  ") + clip(link.word, space) + " "
-            chips.extend([(FOCUS if active else NODE, label, ("open", row, column)), ("", " ", None)])
+            state, _ = progress.status(link.word, link.sense)
+            action = ("open", row, column)
+            style = STATUS_STYLES[state]
+            chips.append((FOCUS if active else style, "› " if active else "  ", action))
+            chips.append((style, f"{STATUS_CODES[state]} {clip(link.word, space)} ", action))
+            chips.append(("", " ", None))
         if more:
             chips.append((LABEL, more, ("all" if offset else "more", row)))
         rows.append(chips)
@@ -109,7 +157,9 @@ def tree_rows(tree, width, height):
                  (MUTED, "←", "left"), (MUTED, "→ Word   ", "right"), (LABEL, "Enter Open", "enter"),
                  (MUTED, "   ", None), (LABEL, "M Meaning", "m"), (MUTED, "   ", None),
                  (LABEL, "D Details", "d")])
-    rows.append([(LABEL, "/ Search", "/"), (MUTED, "   ", None), (LABEL, "R Surprise me", "r"),
+    surprise = "R Random" if width < 70 else "R Surprise me"
+    rows.append([(LABEL, "T Test", "test"), (MUTED, "   ", None), (LABEL, "/ Search", "/"),
+                 (MUTED, "   ", None), (LABEL, surprise, "r"),
                  (MUTED, "   ", None), (LABEL, "Esc Back", "escape"), (MUTED, "   ", None),
                  (LABEL, "Q Close", "q"),
                  (MUTED, "   ", None), (LABEL, "+ All", "all")])
@@ -118,7 +168,7 @@ def tree_rows(tree, width, height):
     return rows
 
 
-def screen(tree):
+def screen(tree, progress):
     keys = KeyBindings()
     reveal_task = None
 
@@ -173,6 +223,11 @@ def screen(tree):
             app.exit(result=action)
             return
         if previous != (tree.pos.word, tree.pos.sense):
+            try:
+                progress.show(tree.pos)
+            except (OSError, ValueError) as error:
+                app.exit(exception=error)
+                return
             start_auto_reveal()
         app.invalidate()
 
@@ -186,6 +241,8 @@ def screen(tree):
         keys.add(key, eager=True)(lambda event, k=key: choose(k))
         if len(key) == 1 and key.isalpha():
             keys.add(key.upper(), eager=True)(lambda event, k=key: choose(k))
+    keys.add("t", eager=True)(lambda event: choose("test"))
+    keys.add("T", eager=True)(lambda event: choose("test"))
     keys.add("+")(lambda event: choose("all"))
     keys.add("c-c")(lambda event: choose("q"))
 
@@ -194,11 +251,11 @@ def screen(tree):
         if columns < 60 or height < 16:
             return [(MUTED, "Resize to 60 × 16 or larger. Q closes.")]
         width = min(columns - 2, 76)
-        rows = tree_rows(tree, width, height)
+        top_padding = min(2, (height - 16) // 6)
+        rows = tree_rows(tree, width, height - top_padding, progress)
         margin = " " * ((columns - width) // 2)
         # Keep a stable top anchor while groups arrive; vertical centering makes
         # the entire tree shift upward on every reveal.
-        top_padding = min(2, (height - 16) // 6)
         fragments = [("", "\n" * top_padding + margin)]
         for index, row in enumerate(rows):
             if index:
@@ -212,13 +269,16 @@ def screen(tree):
     return app.run(pre_run=start_auto_reveal)
 
 
-def pick(title, choices, plain, *, surprise=False, more=False):
+def pick(title, choices, plain, *, progress, surprise=False, more=False):
     """Return the absolute index so later pages never need a scan from the start."""
     start = 3 if more else 0
     while True:
         page = choices[start:start + (3 if more and start == 0 else 5)]
-        labels = {f"item-{i}": item.word + ("  ·  " + item.example if item.example else "")
-                  for i, item in enumerate(page, start)}
+        labels = {}
+        for i, item in enumerate(page, start):
+            state, _ = progress.status(item.word, item.sense)
+            labels[f"item-{i}"] = (f"{item.word}  ·  {STATUS_LABELS[state]}"
+                                    + ("  ·  " + item.example if item.example else ""))
         if surprise and choices:
             labels["random"] = "Surprise me"
         if start:
@@ -238,7 +298,7 @@ def pick(title, choices, plain, *, surprise=False, more=False):
             return int(key.removeprefix("item-"))
 
 
-def text_menu(tree):
+def text_menu(tree, progress):
     start = tree.pos.row // 5 * 5
     branches = tree.branches[start:min(start + 5, tree.visible_count)]
     options = {f"branch-{i}": f"{heading(b)}{TOPIC_MARK if b.is_topic else ''} ({len(b.links)})"
@@ -247,8 +307,14 @@ def text_menu(tree):
         options["next"] = "More branches" if start + 5 < tree.visible_count else "First branches"
     if tree.has_more:
         options["reveal"] = f"Show remaining groups now ({len(tree.branches) - tree.visible_count} left)"
-    options.update(search="Search", meaning="Next meaning", close="Close graph", back="Back")
-    answer = terminal.menu("Explore Graph", f"{tree.pos.word}  {tree.info}\n{tree.definition}", options, True)
+    options.update(test="Test this word (hide definition)", search="Search", meaning="Next meaning",
+                   close="Close graph", back="Back")
+    explored, percentage = progress.coverage(len(tree.senses))
+    prompt = (f"Words explored  {explored:,} / {len(tree.senses):,}  ·  {percentage:.4f}%\n"
+              f"{tree.pos.word}  {tree.info}  ·  "
+              f"{status_line(progress, tree.pos.word, tree.pos.sense)}\n"
+              f"{tree.definition}")
+    answer = terminal.menu("Explore Graph", prompt, options, True)
     if answer == "close":
         return "q"
     if answer.startswith("branch-"):
@@ -257,6 +323,8 @@ def text_menu(tree):
     if answer == "reveal":
         tree.reveal_remaining()
         return None
+    if answer == "test":
+        return "test"
     if answer == "next":
         tree.pos = replace(tree.pos, row=start + 5 if start + 5 < tree.visible_count else 0, column=0)
     elif answer == "search":
@@ -267,42 +335,82 @@ def text_menu(tree):
         return "q"
 
 
-def explore(plain=False, start="forest"):
+def recall_check(tree, progress, plain):
+    word, sense = tree.pos.word, tree.pos.sense
+    prompt = f"{word}  ({tree.info})\nExplain this meaning from memory."
+    try:
+        if plain:
+            explanation, _ = terminal.plain("Test mode", prompt, {}, None, guided=True)
+        else:
+            explanation, _ = terminal.screen("Test mode", prompt, {}, guided=True, focus_word=word)
+    except terminal.Back:
+        return
+
+    ready = {"show": "Show definition", "back": "Back without saving"}
+    decision = terminal.menu(
+        f"Recall check  ·  {word}  {tree.info}",
+        f"Your explanation\n{explanation}\n\nReveal the definition when you are ready to compare.",
+        ready, plain)
+    if decision == "back":
+        return
+
+    feedback = (f"Your explanation\n{explanation}\n\nReference definition\n{tree.definition}\n\n"
+                "How close was your explanation?")
+    title = f"Test result  ·  {word}  {tree.info}"
+    view = terminal.plain if plain or not terminal.fits(title, feedback, RATINGS) else terminal.screen
+    try:
+        rating, _ = view(title, feedback, RATINGS, None, guided=True)
+    except terminal.Back:
+        return
+    progress.rate(word, sense, rating)
+
+
+def explore(plain=False, start="forest", root=None):
     tree = WordTree(start)
-    while True:
-        w, h = shutil.get_terminal_size()
-        use_text = plain or w < 60 or h < 16
-        action = text_menu(tree) if use_text else screen(tree)
-        if action == "q":
-            return
-        if action == "/":
+    with closing(explore_progress.Store(root)) as progress:
+        while True:
+            w, h = shutil.get_terminal_size()
+            use_text = plain or w < 60 or h < 16
+            progress.show(tree.pos)
             try:
-                query = terminal.field("Search", "Enter a word or the start of one.", use_text)
-            except terminal.Back:
-                continue
-            matches = tree.matches(query)
-            index = 0 if matches and matches[0].word == query else pick("Search", matches, use_text)
-            if index is not None:
-                tree.open(matches[index])
-        elif (isinstance(action, tuple) or action == "all") and tree.branches:
-            mode, row = action if isinstance(action, tuple) else ("all", tree.pos.row)
-            branch = tree.branches[row]
-            marker = TOPIC_MARK if branch.is_topic else ""
-            title = heading(branch, max(24, min(w - 4, 96) - 10 - get_cwidth(marker))) + marker
-            index = pick(title, branch.links, use_text, surprise=True, more=mode == "more")
-            if index == "random":
-                tree.pos = replace(tree.pos, row=row, column=0)
-                tree.surprise()
-            elif index is not None:
-                tree.pos = replace(tree.pos, row=row, column=index)
-                tree.open(branch.links[index])
-        elif action == "d":
-            details = [f"{tree.pos.word}  {tree.info}", tree.definition]
-            if tree.branches:
-                link = tree.branch.links[tree.pos.column]
-                source = "Lattice topic" if tree.branch.is_topic else "Open English Wordnet"
-                details.extend(["", heading(tree.branch), f"{source}  ·  {tree.branch.label}",
-                                link.word, tree.records[link.sense]["definition"][0]])
-                if link.example:
-                    details.append(link.example)
-            terminal.menu("Explore Graph", "\n".join(details), {"back": "Back"}, use_text)
+                action = text_menu(tree, progress) if use_text else screen(tree, progress)
+            finally:
+                progress.pause()
+            if action == "q":
+                return
+            if action == "/":
+                try:
+                    query = terminal.field("Search", "Enter a word or the start of one.", use_text)
+                except terminal.Back:
+                    continue
+                matches = tree.matches(query)
+                index = 0 if matches and matches[0].word == query else pick(
+                    "Search", matches, use_text, progress=progress)
+                if index is not None:
+                    tree.open(matches[index])
+            elif action == "test":
+                recall_check(tree, progress, use_text)
+            elif (isinstance(action, tuple) or action == "all") and tree.branches:
+                mode, row = action if isinstance(action, tuple) else ("all", tree.pos.row)
+                branch = tree.branches[row]
+                marker = TOPIC_MARK if branch.is_topic else ""
+                title = heading(branch, max(24, min(w - 4, 96) - 10 - get_cwidth(marker))) + marker
+                index = pick(title, branch.links, use_text, surprise=True, more=mode == "more",
+                             progress=progress)
+                if index == "random":
+                    tree.pos = replace(tree.pos, row=row, column=0)
+                    tree.surprise()
+                elif index is not None:
+                    tree.pos = replace(tree.pos, row=row, column=index)
+                    tree.open(branch.links[index])
+            elif action == "d":
+                details = [f"{tree.pos.word}  {tree.info}", tree.definition,
+                           status_line(progress, tree.pos.word, tree.pos.sense)]
+                if tree.branches:
+                    link = tree.branch.links[tree.pos.column]
+                    source = "Lattice topic" if tree.branch.is_topic else "Open English Wordnet"
+                    details.extend(["", heading(tree.branch), f"{source}  ·  {tree.branch.label}",
+                                    link.word, tree.records[link.sense]["definition"][0]])
+                    if link.example:
+                        details.append(link.example)
+                terminal.menu("Explore Graph", "\n".join(details), {"back": "Back"}, use_text)
