@@ -450,11 +450,11 @@ def open_module(app, language, previous=None):
             options["answer"] = f"Answer format   {reports.FORMATS[active.mode]}"
         elif active.source == "dictionary":
             options["answer"] = "Answer format   Explain (required for dictionary cards)"
+        if not app.args.pack:
+            options["lookup"] = "Look up a word"
         options.update(settings="Settings", history="Session history")
         if not run:
             preview = "Learn today  /  No session available\n" + preview
-        if not app.args.pack:
-            options["lookup"] = "Look up a word"
         if previous:
             options["reset"] = "Clear series selection"
         options.update(back="Back", home="Home")

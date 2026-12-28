@@ -22,9 +22,9 @@ def tour():
     return iter([
         ("home", "1"), ("english", "click:Vocabulary"), ("vocabulary", "3"),
         ("settings", "1"), ("methods", "6"), ("settings-back", "8"),
-        ("plan", "click:D Details"), ("details", "1"), ("resume", "1"), ("explain", "A sample explanation.\r"),
+        ("plan", "d"), ("details", "1"), ("resume", "1"), ("explain", "A sample explanation.\r"),
         ("rating", "1\r"), ("result", "r"), ("review", "b"), ("summary", "\r"),
-        ("updated", "3"), ("history", "1"), ("saved", "\r"),
+        ("updated", "4"), ("history", "1"), ("saved", "\r"),
         ("history-back", "2"), ("plan-back", "1"), ("answer-format", "1"), ("choice-plan", "1"),
         ("multiple-choice", "1\r"), ("choice-result", "\r"), ("return-home", "click:Home"),
         ("profile-menu", "3"),
@@ -50,7 +50,11 @@ def capture(folder, sizes, extended=False, steps=None):
         h, w = sizes[0]
         name = f"{w}x{h}" + ("-extended" if extended else "") + f"-{phase}"
         if steps:
-            page, keys = next(steps)
+            try:
+                page, keys = next(steps)
+            except StopIteration:
+                app.exit(result=("exit", False))
+                return
             name = f"{w}x{h}-{page}"
         lines, html = [], []
         for y in range(h):
@@ -77,6 +81,9 @@ def capture(folder, sizes, extended=False, steps=None):
         print(name, flush=True)
         phase += 1
         if steps:
+            if keys == "finish":
+                app.exit(result=("exit", False))
+                return
             if keys.startswith("click:"):
                 target = keys.removeprefix("click:")
                 y, x = next((i, row.index(target) + 1) for i, row in enumerate(lines, 1) if target in row)
@@ -112,9 +119,16 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("folder", type=Path)
     parser.add_argument("--tour", action="store_true", help="Include a sample learning session")
+    parser.add_argument("--vocabulary-only", action="store_true",
+                        help="Preview the Vocabulary plan, then exit")
     args = parser.parse_args()
     folder = args.folder
     folder.mkdir(parents=True, exist_ok=True)
+    if args.vocabulary_only:
+        capture(folder, [Size(44, 160)], steps=iter([
+            ("home", "1"), ("english", "click:Vocabulary"),
+            ("vocabulary", "click:Home")]))
+        raise SystemExit(0)
     for size in (Size(44, 160), Size(24, 80), Size(16, 60)):
         capture(folder, [size])
         if args.tour and size.rows == 16:

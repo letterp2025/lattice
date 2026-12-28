@@ -63,6 +63,8 @@ Esc Back    Home    D Details
 
 **Implemented compact plan.** The interactive screen shows the count and source once. Scheduled sessions show due and new counts. Select Details by mouse or press D for availability, feedback, review timing and any session notes. Returning keeps the prepared questions. Back and Home remain clickable in the footer. Plain prompts keep the full text and numbered navigation.
 
+The Vocabulary plan groups **Learn today**, **Answer format** and **Look up a word** together at the top. Settings and Session history follow below.
+
 The numbers above are illustrative. Calculate the counts from the active profile. **Back** goes up one level and **Home** returns to the subject list. After a session, return to the current submodule with updated counts. History, Profile, Settings and Lookup are utilities. They never start a different kind of lesson.
 
 Show English and Vocabulary as explicit choices even while they are the only ones available. Add other subjects or submodules when they have usable material. Only Vocabulary owns word meanings, dictionary lookup and frequency bands. A future subject can have its own content and answer formats under the same **Learn today** action.
