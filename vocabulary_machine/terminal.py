@@ -5,15 +5,68 @@ import shutil
 from .session import RATINGS
 
 
-def fits(title, prompt, options, hint=None):
+def _width(columns, title, prompt, options, hint=None):
     from prompt_toolkit.utils import get_cwidth
 
-    width, height = shutil.get_terminal_size()
-    lines = [f" LATTICE     {title}", *prompt.splitlines(), *(" " * 8 + v for v in options.values())]
+    available = max(36, columns - 4)
+    longest = max((get_cwidth(line) for line in (prompt, hint or "")
+                   for line in line.splitlines()), default=0)
+    widest_row = max(map(get_cwidth, options.values()), default=0) + 10
+    preferred = max(48 if hint or not options else 36, get_cwidth(title) + 10, longest, widest_row)
+    return min(columns, available, 96, preferred)
+
+
+def _option_text(prefix, label, width):
+    from textwrap import fill
+    from prompt_toolkit.utils import get_cwidth
+
+    if get_cwidth(prefix + label) <= width or width <= len(prefix):
+        return prefix + label
+    return fill(label, width, initial_indent=prefix, subsequent_indent=" " * len(prefix),
+                break_on_hyphens=False)
+
+
+def fits(title, prompt, options, hint=None, *, menu=False):
+    from prompt_toolkit.utils import get_cwidth
+
+    columns, height = shutil.get_terminal_size()
+    width = _width(columns, title, prompt, options, hint)
+    if width < 36 or len(options) > 9:
+        return False
+    lines = ["LATTICE   " + title, *prompt.split("\n")]
+    for label in options.values():
+        lines.extend(_option_text(" " * (6 if menu else 9), label, width).splitlines())
     if hint:
         lines.extend(hint.splitlines())
-    # Reserve room for the editor, help text, actions and spacing.
-    return sum(max(1, (get_cwidth(line) + width - 1) // width) for line in lines) + 7 <= height
+    # Include controls, the input field and space for validation feedback.
+    extra = 2 if menu else 3 + int(not options) + int(width < 48)
+    if menu and title == "Home" and "history" in options:
+        extra += 1
+    return sum(max(1, (get_cwidth(line) + width - 1) // width) for line in lines) + extra <= height
+
+
+def _gap():
+    from prompt_toolkit.layout import Dimension, Window
+
+    # Spend spare rows on spacing only after the content fits.
+    return Window(height=Dimension(preferred=0, max=1))
+
+
+def _panel(title, width, rows):
+    """Center the live widgets so their mouse targets move with the content."""
+    from prompt_toolkit.layout import HSplit, VSplit, Window
+    from prompt_toolkit.layout.containers import HorizontalAlign, VerticalAlign
+    from prompt_toolkit.layout.controls import FormattedTextControl
+    from prompt_toolkit.utils import get_cwidth
+
+    def heading():
+        label = title()
+        space = max(3, width() - 7 - get_cwidth(label))
+        return [("bold #b3c4e3", "LATTICE" + " " * space + label)]
+
+    header = Window(FormattedTextControl(heading), wrap_lines=True, dont_extend_height=True)
+    panel = HSplit([header, _gap(), *rows], width=width, align=VerticalAlign.CENTER)
+    return VSplit([panel], align=HorizontalAlign.CENTER)
 
 
 class Back(Exception):
@@ -24,19 +77,9 @@ class Home(Exception):
     """Return to the subject picker."""
 
 
-def _home_size(prompt, options):
-    from prompt_toolkit.utils import get_cwidth
-
-    return max(36, get_cwidth(prompt), max(map(get_cwidth, options.values())) + 8), len(options) + 5
-
-
 def menu(title, prompt, options, use_plain):
     home = title == "Home" and "history" in options
-    if home and not use_plain:
-        width, height = shutil.get_terminal_size()
-        minimum, lines = _home_size(prompt, options)
-        use_plain = width < minimum or height < lines or len(options) > 9
-    if not use_plain and (home or fits(title, prompt, options)):
+    if not use_plain and fits(title, prompt, options, menu=True):
         return screen(title, prompt, options, menu=True)[0]
     print(f"\nLATTICE   {title}\n{prompt}")
     for index, label in enumerate(options.values(), 1):
@@ -123,10 +166,16 @@ def plain(title, prompt, options, hint, *, guided=False):
 def screen(title, prompt, options, hint=None, *, menu=False, shortcuts="", path_action=None, default="", guided=False):
     from prompt_toolkit import Application
     from prompt_toolkit.key_binding import KeyBindings
-    from prompt_toolkit.layout import HSplit, Layout, Window
+    from prompt_toolkit.layout import Layout, Window
     from prompt_toolkit.layout.controls import FormattedTextControl
     from prompt_toolkit.mouse_events import MouseEventType
+    from prompt_toolkit.utils import get_cwidth
     from prompt_toolkit.widgets import TextArea
+
+    home = menu and title == "Home" and "history" in options
+
+    def width():
+        return _width(app.output.get_size().columns, title, prompt, options, hint)
 
     keys = KeyBindings()
     editor = TextArea(multiline=False, prompt=" > ", height=1, style="bg:#203448 #ffffff")
@@ -195,21 +244,27 @@ def screen(title, prompt, options, hint=None, *, menu=False, shortcuts="", path_
     def option(number, key, label):
         action = lambda: choose(key)
         bind(str(number), action)
-        if menu:
-            if shortcuts:
-                letter = shortcuts[number - 1]
-                bind(letter, action)
-                bind(letter.upper(), action)
-            return line(lambda: [(active if selected == key else idle,
-                                  f" {'>' if selected == key else ' '} {number}. {label.ljust(28)} ",
-                                  click(action))], focus=True)
-        return line(lambda: [(active if selected == key else idle,
-                              f" {number}  {'[x]' if selected == key else '[ ]'}  {label} ",
-                              click(action))], focus=True)
+        if menu and shortcuts:
+            letter = shortcuts[number - 1]
+            bind(letter, action)
+            bind(letter.upper(), action)
+
+        def content():
+            if menu:
+                prefix = f" {'>' if selected == key else ' '} {number}. "
+            else:
+                prefix = f" {number}  {'[x]' if selected == key else '[ ]'}  "
+            columns = width()
+            text = _option_text(prefix, label, columns)
+            padded = "\n".join(row + " " * max(0, columns - get_cwidth(row)) for row in text.split("\n"))
+            return [(active if selected == key else idle, padded, click(action))]
+
+        return line(content, focus=True)
 
     def controls():
         if menu:
-            return [("#a3abc0", " Click a row, press its number, or use Up/Down and Enter.")]
+            numbers = f"1\u2013{len(options)}" if len(options) > 1 else "1"
+            return [("#a3abc0", f"Click or press {numbers}  \u00b7  \u2191 \u2193 and Enter")]
         buttons = [(idle, " F3  Clear ", click(clear)), ("", "  ")]
         if hint:
             buttons.extend([(active if shown else idle, " F2  Hide hint " if shown else " F2  Hint ",
@@ -234,68 +289,24 @@ def screen(title, prompt, options, hint=None, *, menu=False, shortcuts="", path_
         if guided or path_action:
             label = " Esc  Leave without saving " if guided else " Esc  Back "
             return [(idle, label, click(back))]
-        return [("#a3abc0", " Esc  Back" if "back" in options else " Ctrl+C  Quit")]
+        return [("#a3abc0", "Esc to go back" if "back" in options else "Ctrl+C to quit")]
 
-    if menu and title == "Home" and "history" in options:
-        from prompt_toolkit.utils import get_cwidth
-
-        width, minimum = _home_size(prompt, options)
-
-        def home_content():
-            height, columns = app.output.get_size()
-            if columns < width or height < minimum:
-                return [("", "Enlarge window or press Esc to exit")]
-            left = " " * ((columns - width) // 2)
-            muted = "#a3abc0"
-            lines = []
-
-            def row(style, text, handler=None):
-                lines.append([("", left), (style, text, handler)] if handler else [("", left), (style, text)])
-
-            def gap(extra):
-                if height >= minimum + extra:
-                    lines.append([])
-
-            row("bold #b3c4e3", "LATTICE" + "Home".rjust(width - 7))
-            gap(3)
-            row(accent, prompt)
-            for number, (key, label) in enumerate(options.items(), 1):
-                if key == "history":
-                    gap(1)
-                    row(accent, "Your activity")
-                if key == "exit":
-                    gap(4)
-                prefix = " > " if key == selected else "   "
-                text = f"{prefix}{number}. {label}"
-                row(active if key == selected else idle, text + " " * (width - get_cwidth(text)),
-                    click(lambda key=key: choose(key)))
-            gap(2)
-            row(muted, f"Click or press 1–{len(options)}  ·  ↑ ↓ and Enter")
-            row(muted, "Ctrl+C to quit")
-            content = [("", "\n" * ((height - len(lines)) // 2))]
-            for index, fragments in enumerate(lines):
-                if index:
-                    content.append(("", "\n"))
-                content.extend(fragments)
-            return content
-
-        for number, key in enumerate(options, 1):
-            bind(str(number), lambda key=key: choose(key))
-        app = Application(layout=Layout(Window(FormattedTextControl(
-            home_content, focusable=True, show_cursor=False))), key_bindings=keys,
-            mouse_support=True, full_screen=True)
-        return app.run()
-
-    rows = [line([("bold #b3c4e3", " LATTICE     " + title)]),
-            line([(accent, "\n" + prompt + "\n")])]
-    if options:
-        rows.extend(option(i, k, v) for i, (k, v) in enumerate(options.items(), 1))
-    else:
+    rows = [line([(accent, prompt)])]
+    if not home:
+        rows.append(_gap())
+    for number, (key, label) in enumerate(options.items(), 1):
+        if home and key == "history":
+            rows.extend([_gap(), line([(accent, "Your activity")])])
+        if home and key == "exit":
+            rows.append(_gap())
+        rows.append(option(number, key, label))
+    if not options:
         rows.append(editor)
-    rows.extend([line(lambda: [("#ffcc87", "\n" + (hint if shown else message))]),
-                 line(controls), line(footer)])
-    app = Application(layout=Layout(HSplit(rows)), key_bindings=keys,
-                      mouse_support=True, full_screen=True)
+    if not menu:
+        rows.append(line(lambda: [("#ffcc87", hint if shown else message)]))
+    rows.extend([_gap(), line(controls), line(footer)])
+    layout = Layout(_panel(lambda: title, width, rows))
+    app = Application(layout=layout, key_bindings=keys, mouse_support=True, full_screen=True)
     return app.run()
 
 
@@ -346,7 +357,7 @@ def result_actions(record, use_plain, remaining, *, history=False):
     from . import reports
 
     body = reports.summary(record) + f"\nRun ID          {record['id']}"
-    destination = "History" if history else "Vocabulary"
+    destination = "Session history" if history else "Vocabulary"
     if remaining == 0:
         body += "\nNo fresh questions left in this selection."
     elif remaining:
@@ -365,15 +376,17 @@ def result_actions(record, use_plain, remaining, *, history=False):
 
     from prompt_toolkit import Application
     from prompt_toolkit.key_binding import KeyBindings
-    from prompt_toolkit.layout import HSplit, Layout, Window
+    from prompt_toolkit.layout import Layout, Window
     from prompt_toolkit.layout.controls import FormattedTextControl
     from prompt_toolkit.mouse_events import MouseEventType
+    from prompt_toolkit.filters import to_filter
     from prompt_toolkit.widgets import TextArea
 
     items = reports.review_order(record)
     index = None
     keys = KeyBindings()
     viewer = TextArea(text=body, read_only=True, scrollbar=True, wrap_lines=True)
+    viewer.window.dont_extend_height = to_filter(True)
     accent = "bold bg:#60d9c7 #102334"
     idle = "bg:#203448 #f2f5fa"
 
@@ -384,8 +397,9 @@ def result_actions(record, use_plain, remaining, *, history=False):
         viewer.buffer.cursor_position = 0
 
     def title():
-        heading = ("HISTORY" if history else "RESULT SAVED") if index is None else f"REVIEW   {index + 1} / {len(items)}"
-        return [("bold #60d9c7", f" LATTICE     {heading}")]
+        if index is None:
+            return "Session history" if history else "Result saved"
+        return f"Review   {index + 1} / {len(items)}"
 
     def actions():
         if index is not None:
@@ -414,10 +428,18 @@ def result_actions(record, use_plain, remaining, *, history=False):
 
     def controls():
         fragments = []
+        used = 0
         for key, label, _ in actions():
             shortcut = {"left": "<", "right": ">", "x": "Enter" if index is None else "X"}.get(key, key.upper())
             style = accent if key == ("x" if index is None else "b") else idle
-            fragments.extend([(style, f" {shortcut} {label} ", click(key)), ("", " ")])
+            button = f" {shortcut} {label} "
+            if used + len(button) > width():
+                fragments.append(("", "\n"))
+                used = 0
+            fragments.append((style, button, click(key)))
+            used += len(button) + 1
+            if used < width():
+                fragments.append(("", " "))
         return fragments
 
     for key in ("c", "r", "b", "x", "left", "right"):
@@ -425,11 +447,12 @@ def result_actions(record, use_plain, remaining, *, history=False):
     keys.add("c-c", eager=True)(lambda event: app.exit(result=False))
     for key in ("escape", "enter"):
         keys.add(key, eager=True)(lambda event: invoke("x" if index is None else "b"))
-    layout = HSplit([
-        Window(FormattedTextControl(title), height=1),
-        viewer,
-        Window(FormattedTextControl(controls), height=1),
-    ])
+    def width():
+        columns = app.output.get_size().columns
+        return min(76, columns, max(36, columns - 4))
+
+    toolbar = Window(FormattedTextControl(controls), wrap_lines=True, dont_extend_height=True)
+    layout = _panel(title, width, [viewer, _gap(), toolbar])
     app = Application(layout=Layout(layout, focused_element=viewer), key_bindings=keys,
                       mouse_support=True, full_screen=True)
     return app.run()

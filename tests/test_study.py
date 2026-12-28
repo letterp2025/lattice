@@ -378,8 +378,8 @@ class TerminalInput(unittest.TestCase):
         from prompt_toolkit.input import create_pipe_input
         from prompt_toolkit.output import DummyOutput
 
-        # SGR press and release on the second option, then Enter.
-        for events in ("\x1b[<0;4;6M\x1b[<0;4;6m\r", "2\r"):
+        # SGR press and release on the centered second option in the 80x40 dummy terminal.
+        for events in ("\x1b[<0;26;21M\x1b[<0;26;21m\r", "2\r"):
             with create_pipe_input() as pipe, create_app_session(input=pipe, output=DummyOutput()):
                 pipe.send_text(events + "\x03")
                 self.assertEqual(terminal.screen("test", "Question?", {"a": "one", "b": "two"}),

@@ -1,12 +1,12 @@
-﻿# Center Home and separate subjects from personal activity
+﻿# Center the interactive screens throughout Lattice
 
-**Priority 1 · Planned** · Start here before vocabulary exploration. Scope is the interactive Home screen and a reusable terminal preview.
+**Implemented.** The original Home layout now applies across the interactive app. Native Windows Terminal interaction review remains open.
 
-## Current screen
+## Original Home screen
 
 The supplied Windows Terminal screenshot shows the entire menu in the upper left. The prompt asks what to learn, then lists English, History, Profile and Exit as peers. History opens saved sessions and reads like another school subject. The long controls line extends well past the menu.
 
-## Proposed layout
+## Home layout
 
 Center the whole block horizontally and vertically in the available terminal cells. Keep labels left aligned within it. Use a gap and distinct headings to separate the dynamic subject list from personal actions. Keep English one click away. Use **Session history** for saved learning sessions, leaving **History** available as a future subject.
 
@@ -38,12 +38,26 @@ Keep the selected row visible and distinguishable without color. Headings and ga
 ## Acceptance
 
 - [ ] Where space permits, opposite outer margins differ by at most one cell on each axis. No clipped labels, controls or selection.
-- [ ] English opens its modules. Session history opens saved runs. Profile and Exit remain accessible.
+- [x] English opens its modules. Session history opens saved runs. Profile and Exit remain accessible.
 - [ ] Clicks, number keys and arrows with Enter activate the same visible rows after centering and resizing. Back returns from submenus.
-- [ ] Preview captures show the full viewport. Record sizes, visual issues found, corrections and outstanding limitations before closing this task.
+- [x] Preview captures show the full viewport. Record sizes, visual issues found, corrections and outstanding limitations before closing this task.
 
 ## Implementation and preview review
 
 Home layout implemented. Run `.venv\Scripts\python.exe preview_home.py "$env:TEMP\lattice-home-after"` from the repository root in PowerShell. Open the HTML files for color or the text grids for cell positions. The preview uses an isolated terminal and exits before accessing a profile.
 
 Reviewed before and after grids at 160×44, 80×24 and 60×16. The original menu began at the top left. The new 36-column block starts after 62, 22 and 12 blank columns respectively. Down-arrow input highlighted Session history. Resizing the extended catalog preserved focus. Corrected an extra reserved row that removed the gap before Exit at 60×16. Native Windows Terminal mouse interaction and navigation into saved sessions remain unverified.
+
+## Shared layout and preview tour
+
+The English menu exposed a gap in the first implementation. Only Home used the centered layout. All interactive menus, forms, answer screens and the scrolling results viewer now use the same panel in `vocabulary_machine/terminal.py`. The title sits opposite LATTICE. Each panel sizes to the content, with a maximum width of 96 cells for menus and 76 for results. Collapsible gaps give space back to content on smaller screens. Plain prompts remain available when a screen cannot fit.
+
+Run the preview from the repository root in PowerShell.
+
+```powershell
+.\.venv\Scripts\python.exe preview_home.py "$env:TEMP\lattice-home-tour" --tour
+```
+
+Inspect the HTML previews for color and text grids for alignment. The tour uses a temporary profile and registry. It captures Home, English and Vocabulary at 60 by 16, 80 by 24 and 160 by 44. The larger two sizes also cover settings, method selection, both answer formats, self-rating, results, review, session history and profile navigation.
+
+Reviewed the rendered grids. English now occupies a centered 36-column panel. The compact Vocabulary plan fits all seven actions at 60 by 16. Long history labels originally wrapped to the left edge. Continuation lines now align with the label. A simulated mouse click opened Vocabulary from English and keyboard input completed both sample sessions. Native terminal clicks and arbitrary window sizes remain unverified.

@@ -154,7 +154,7 @@ def edit(app, settings, pack, previous):
         else:
             options["band"] = "Frequency   " + (f"Band {settings.band}" if settings.band else "All bands")
         if previous:
-            notes.append("Saving settings starts a new selection. The series stays in History.")
+            notes.append("Saving settings starts a new selection. The series stays in Session history.")
         options.update(save="Save settings", back="Back without saving", home="Home")
         action = app.menu(title, "\n".join(notes), options)
         try:
@@ -335,10 +335,10 @@ def save_round(root, data, record):
                 raise ValueError("Another window updated your reviews. Reopen today's plan.")
         if record.get("parent_id"):
             if not any(r["id"] == record["parent_id"] for r in current["runs"]):
-                raise ValueError("This series changed in another window. Open History to select it again.")
+                raise ValueError("This series changed in another window. Open Session history to select it again.")
             seen = profile.series_items(root, current, record)
             if seen.intersection(q["item_id"] for q in record["questions"]):
-                raise ValueError("Another window completed these questions. Reopen the series in History.")
+                raise ValueError("Another window completed these questions. Reopen the series in Session history.")
         profile.commit(root, record)
 
 
@@ -419,7 +419,7 @@ def open_module(app, language, previous=None):
             options["answer"] = f"Answer format   {reports.FORMATS[active.mode]}"
         elif active.source == "dictionary":
             options["answer"] = "Answer format   Explain (required for dictionary cards)"
-        options.update(settings="Settings", history="History")
+        options.update(settings="Settings", history="Session history")
         if not run:
             preview = "Learn today  /  No session available\n" + preview
         if not app.args.pack:

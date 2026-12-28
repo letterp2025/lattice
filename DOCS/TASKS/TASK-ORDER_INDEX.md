@@ -2,7 +2,7 @@
 
 | Task order | Status | Purpose |
 |---|---|---|
-| [Home TUI and visual preview](TASK-ORDER_HOME-TUI.md) | Implemented · Native interaction review pending | Center Home, separate subjects from session history and inspect rendered terminal previews before and after changes. |
+| [Shared TUI layout and visual preview](TASK-ORDER_HOME-TUI.md) | Implemented · Native interaction review pending | Center menus, learning screens and results. Preview the full flow with a temporary profile. |
 | [Vocabulary library and CLI self-test plan](TASK-ORDER_VOCABULARY_LIBRARY_AND_CLI_SELF_TEST.md) | Local prototype implemented, evaluation pending | Provide a [language-neutral CLI](../../README.md) with human terminal interaction, JSON access for external AI agents, daily learning, and per-run records stored under a user profile. |
 | [02 • Readable results](TASK-ORDER_READABLE_RESULTS.md) | Implemented, runtime review pending | Summarize saved results and review individual responses. |
 | [03 • Follow-up rounds](TASK-ORDER_FOLLOW_UP_ROUNDS.md) | Implemented, user-level grading halted | Continue a human test with fresh questions. |

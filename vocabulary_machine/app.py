@@ -91,7 +91,7 @@ class App:
                 entries["newer"] = "Newer results"
             entries.update(back="Back", home="Home")
             heading = f"Saved sessions   /   Page {page + 1}" if rows else "No completed sessions yet."
-            selected = self.menu("History", heading, entries)
+            selected = self.menu("Session history", heading, entries)
             if selected == "back":
                 return None
             if selected in ("older", "newer"):
@@ -102,12 +102,12 @@ class App:
                 subject_id, module_id = profile.scope(record)
                 subject = self.subjects.get(subject_id)
                 if not subject or module_id not in subject.modules:
-                    self.notice("History", "Open the original subject pack to view this result.")
+                    self.notice("Session history", "Open the original subject pack to view this result.")
                     continue
                 if subject.modules[module_id].review(self, record, history=True):
                     return record
             except (ValueError, OSError, KeyError) as error:
-                self.notice("History", str(error))
+                self.notice("Session history", str(error))
 
     def subject(self, key):
         subject = self.subjects[key]

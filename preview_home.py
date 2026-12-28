@@ -1,8 +1,9 @@
-﻿"""Capture the actual Home renderer in an isolated terminal, without opening a profile."""
+"""Preview Lattice in an isolated terminal with temporary learner data."""
 
 import argparse
 from html import escape
 from pathlib import Path
+from tempfile import TemporaryDirectory
 from types import SimpleNamespace
 from unittest.mock import patch
 
@@ -12,13 +13,29 @@ from prompt_toolkit.data_structures import Size
 from prompt_toolkit.input import create_pipe_input
 from prompt_toolkit.output import DummyOutput
 
+from vocabulary_machine import profile
 from vocabulary_machine.app import App, Subject
 
 
-def capture(folder, sizes, extended=False):
+def tour():
+    """Keys for a one-word session, including a return through history."""
+    return iter([
+        ("home", "1"), ("english", "click:Vocabulary"), ("vocabulary", "3"),
+        ("settings", "1"), ("methods", "6"), ("settings-back", "8"),
+        ("plan", "1"), ("explain", "A sample explanation.\r"),
+        ("rating", "1\r"), ("result", "r"), ("review", "b"), ("summary", "\r"),
+        ("updated", "3"), ("history", "1"), ("saved", "\r"),
+        ("history-back", "2"), ("plan-back", "1"), ("answer-format", "1"), ("choice-plan", "1"),
+        ("multiple-choice", "1\r"), ("choice-result", "\r"), ("return-home", "7"),
+        ("profile-menu", "3"),
+        ("profile", "1"), ("finish", "4"),
+    ])
+
+
+def capture(folder, sizes, extended=False, steps=None):
     output = DummyOutput()
     output.get_size = lambda: sizes[0]
-    home = App(SimpleNamespace(pack=None), False)
+    home = App(SimpleNamespace(pack=None, profile=None, command=None), False)
     if extended:
         for name in ("German", "Mathematics", "Music"):
             home.subjects[name] = Subject(name, {})
@@ -32,6 +49,9 @@ def capture(folder, sizes, extended=False):
             return
         h, w = sizes[0]
         name = f"{w}x{h}" + ("-extended" if extended else "") + f"-{phase}"
+        if steps:
+            page, keys = next(steps)
+            name = f"{w}x{h}-{page}"
         lines, html = [], []
         for y in range(h):
             row = screen.data_buffer[y]
@@ -56,7 +76,13 @@ def capture(folder, sizes, extended=False):
             '<pre style="margin:0;font:16px/1.25 monospace">' + "\n".join(html) + "</pre>", encoding="utf8")
         print(name, flush=True)
         phase += 1
-        if phase == 1:
+        if steps:
+            if keys.startswith("click:"):
+                target = keys.removeprefix("click:")
+                y, x = next((i, row.index(target) + 1) for i, row in enumerate(lines, 1) if target in row)
+                keys = f"\x1b[<0;{x};{y}M\x1b[<0;{x};{y}m"
+            pipe.send_text(keys)
+        elif phase == 1:
             pipe.send_text("\x1b[B" * (len(home.subjects)))
         elif len(sizes) > 1:
             sizes.pop(0)
@@ -71,14 +97,29 @@ def capture(folder, sizes, extended=False):
     with create_pipe_input() as pipe, create_app_session(input=pipe, output=output), \
             patch.object(Application, "run", run), patch("vocabulary_machine.terminal.shutil.get_terminal_size",
                                                         return_value=(sizes[0].columns, sizes[0].rows)):
-        home.run()
+        if steps:
+            with TemporaryDirectory() as temp, patch.object(profile, "registry", return_value=Path(temp) / "registry.json"):
+                home.root = profile.activate(Path(temp) / "preview", create=True)
+                data = profile.manifest(home.root)
+                data["settings"].update(daily_new=1, test_count=1)
+                profile.write(home.root / "profile.json", data)
+                home.run()
+        else:
+            home.run()
 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("folder", type=Path)
-    folder = parser.parse_args().folder
+    parser.add_argument("--tour", action="store_true", help="Include a sample learning session")
+    args = parser.parse_args()
+    folder = args.folder
     folder.mkdir(parents=True, exist_ok=True)
     for size in (Size(44, 160), Size(24, 80), Size(16, 60)):
         capture(folder, [size])
+        if args.tour and size.rows == 16:
+            capture(folder, [size], steps=iter([("home", "1"), ("english", "1"), ("vocabulary", "7"),
+                                                ("finish", "4")]))
+        elif args.tour:
+            capture(folder, [size], steps=tour())
     capture(folder, [Size(44, 160), Size(24, 80), Size(16, 60)], extended=True)
