@@ -42,14 +42,14 @@ These are different ways to learn vocabulary. Make each one selectable by the us
 
 | Stable ID | Learning way | Main activity |
 |---|---|---|
-| `topic_path` | Topic path | Choose a themed group such as Place, Greeting, People, Food, Job or Romance and love. |
+| `topic_group` | Topic group | Choose a themed group such as Place, Greeting, People, Food, Job or Romance and love. |
 | `word_family` | Word family | Explore a root, affixes and related forms together inside a group. |
 | `etymology_walk` | Etymology walk | Follow one selected word through its history and changes in meaning. |
 | `document_words` | Words from my document | Explore words found in a user-provided PDF or text and see their frequency bands. |
 
 The selected learning way must be saved with the learner's settings and recorded in each session and result. It determines how Lattice selects the next word and frames the learning activity. AI question generation can support each way while preserving the selected word and sense.
 
-The user also wants to see words grouped and choose a group to explore. Keep the learning-way ID separate from the chosen group ID. For example, the user can choose `topic_path` and then the German group `de.topic.romance_love`. A word-family group could use an ID such as `de.family.lieb`. Keep IDs stable when display labels or descriptions change.
+The user also wants to see words grouped and choose a group to explore. Keep the learning-way ID separate from the chosen group ID. For example, the user can choose `topic_group` and then the German group `de.topic.romance_love`. A word-family group could use an ID such as `de.family.lieb`. Keep IDs stable when display labels or descriptions change.
 
 The German Romance and love group can contain words connected by topic, including **Liebe** (love), **lieben** (to love), **sich verlieben** (to fall in love), **verliebt** (in love), **Liebesbrief** (love letter), **Zuneigung** (affection) and **Beziehung** (relationship). Within it, the `lieb` family connects forms such as *Liebe*, *lieben*, *verlieben*, *verliebt* and *Liebesbrief*. Words such as *Zuneigung* and *Beziehung* belong to the topic group without being members of that same word family. Duden's children's dictionary groups words under “Liebe und Gefühle” and gives related examples including *lieben*, *sich verlieben* and *Liebe*.[^duden-love]
 
