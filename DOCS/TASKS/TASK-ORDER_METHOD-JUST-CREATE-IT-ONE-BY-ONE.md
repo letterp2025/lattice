@@ -1,6 +1,6 @@
 # Task order: METHOD-JUST-CREATE-IT-ONE-BY-ONE
 
-**Status: In progress.** The static reference bank and Learn today method are implemented. The coverage report shows Explain/reference data for all 136,018 OEWN word/POS records, but only 40 records (0.0294%) have a structurally complete multiple-choice set. The remaining 135,978 (99.9706%) still need choices. Plausibility, ambiguity and item-by-item review are not established by the coverage checker.
+**Status: In progress.** The static reference bank and Learn today method are implemented. The coverage report shows Explain/reference data for all 136,018 OEWN word/POS records, but 41 records (0.0301%) have a structurally complete multiple-choice set. The remaining 135,977 (99.9699%) still need choices. The newly authored 'hood item has author review recorded; the coverage checker does not judge distractor quality.
 
 ## Goal
 
@@ -93,7 +93,7 @@ The full per-word ledger is required for the checker's exact comparison, but do 
 - [x] Every item is assigned to a selectable band or named coverage group; the full-coverage selection reaches every word, including unranked words.
 - [ ] The authoring manifest records source identity, question state, band, review state, and any exception. Work can resume without losing its place or silently skipping a word.
 - [x] The structural coverage checker is implemented and used. Its concise report shows multiple-choice coverage, percent remaining, per-band/group progress, and missing, duplicate, draft-only, invalid, or blocked counts. It reports Explain/reference data separately and does not count it toward coverage. The per-word review ledger remains unfinished.
-- [ ] Every Multiple choice item has one defensible answer and two plausible, unambiguous distractors; no unfinished item is presented as complete. All-word multiple-choice coverage remains 40/136,018.
-- [ ] The method samples only predefined, versioned multiple-choice items for every OEWN word in Learn today and records method and data versions in results. The current app can sample all-word Explain/reference items and the 40 structurally complete multiple-choice items; the all-word multiple-choice data set is incomplete.
+- [ ] Every Multiple choice item has one defensible answer and two plausible, unambiguous distractors; no unfinished item is presented as complete. All-word multiple-choice coverage is 41/136,018.
+- [ ] The method samples only predefined, versioned multiple-choice items for every OEWN word in Learn today and records method and data versions in results. The current app can sample all-word Explain/reference items and the 41 structurally complete multiple-choice items; the all-word multiple-choice data set is incomplete.
 - [x] Human and JSON Learn today flows for this method are implemented and automated checks cover source mapping, band assignment, item structure, selection and result records. These checks do not validate all-word multiple-choice coverage or semantic item quality.
 - [x] `QUESTION_METHODS.md` names the method and states its current limitations and coverage accurately.

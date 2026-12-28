@@ -1,0 +1,25 @@
+{
+  "language": "en",
+  "version": "en-oewn-authored-1",
+  "source": "Lattice-authored question tied to an OEWN 2026 sense.",
+  "items": [
+    {
+      "id": "oewn-hood-neighborhood",
+      "word": "'hood",
+      "pos": "noun",
+      "sense": "08242255-n",
+      "oewn_pos": "n",
+      "context": "After college, he moved back to his old 'hood to be near the people he grew up with.",
+      "hint": "Think about the place he returned to, not something he put on or opened.",
+      "meaning": "an urban neighborhood, often in a lower-income inner-city area",
+      "distractors": [
+        "a protective covering over a vehicle's engine",
+        "a cloth covering for the head, often attached to a coat"
+      ],
+      "answer_formats": ["choose", "explain"],
+      "predefined_origin": "Lattice-authored from OEWN sense 08242255-n",
+      "review_status": "reviewed",
+      "review_notes": "Author review: the sentence supports the informal neighborhood sense; both distractors are other hood senses and do not fit the sentence. Not learner-tested."
+    }
+  ]
+}
