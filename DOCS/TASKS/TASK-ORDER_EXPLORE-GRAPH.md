@@ -1,6 +1,6 @@
 # Explore Graph for English vocabulary
 
-**Status** B · Tree is implemented in English → Vocabulary. Learner review is open. The browser map remains a proposal.
+**Status** B · Tree is implemented in English → Vocabulary. The creator prefers this layout. Conversational branch wording is proposed. The browser map remains a proposal.
 
 ## Current implementation
 
@@ -152,7 +152,59 @@ Reviewed the 72-column color comparison and a simulated 60 × 16 terminal. Switc
 
 > I dont understand "Broader"?
 
-**Original prototype.** For the first noun meaning of *forest*, the dictionary describes the plants growing together. The labels **Broader** and **More specific** are now **Category** and **Types of forest**. The eight results come from a single relationship.
+> let us design on the task order to find a way to make the branch name such "Category" , "Topic" be more human like .. like netflix row "If you .." "This is..." like the branch is talking to you
+
+## Branches that speak to the learner
+
+**Design direction from the creator.** Make branch headings feel like a person inviting the learner to notice or follow something. Familiar words such as “Category” and “Topic” describe database organization. They do not give the learner a reason to open a word. Write a short phrase that fits the current word and the choices shown below it.
+
+**AI suggestion for dictionary relationships.** Use a small set of sentence patterns tied to what the source relation actually says.
+
+| Relationship | Branch heading | With the forest meaning shown |
+|---|---|---|
+| Broader category | “A forest is a kind of...” | **vegetation** |
+| Same meaning | “You might also call this...” | **wood** · **woods** |
+| More specific kinds | “A forest can be...” | **grove** · **jungle** · **rainforest** |
+| Member or component | “A forest can include...” | **underbrush** · **tree** |
+| Parts | “A tree has...” | **trunk** · **crown** · **limb** |
+| Substance | “A leaf can be made of...” | Source-linked material words |
+
+Read each heading and a choice aloud as one thought. For example, “A forest can be a rainforest.” and “A tree has a trunk.” If a phrase stops sounding natural with a word in the row, revise the phrase or move that word to another branch. Keep the source relation available in branch details so the conversational wording can be checked against the data.
+
+**AI suggestion for authored topic groups.** Topic branches can invite the learner into a scene or interest. Use “If you want to spend time in a forest, you could...” before **hiking**, **camping** and **exploring**. Use “What might you hear in a forest?” before **rustle**, **chirp** and **crackle**. Use “If you’re curious about life in the woods, follow...” before **wildlife**, **deer** and **owl**. These are Lattice-authored associations. They should sound like invitations, with a visible indication that this is a topic path rather than a dictionary-defined relation.
+
+Try a few voice styles in a rendered screen before settling the copy. Candidate styles include a direct observation (“A forest can be...”), a gentle prompt (“What else might be in a forest?”), and an invitation (“If forests interest you, explore...”). Keep headings short enough to scan, understandable on first reading, and appropriate for different ages. Avoid assuming that a learner likes a topic or already knows a word.
+
+### Copy rules to carry into implementation
+
+- Describe the connection in everyday language and let the learner infer how a choice fits.
+- Make the heading work with every word in its branch, including phrases and alternate spellings.
+- Use the selected word’s meaning and part of speech when wording a prompt. A word with several meanings may need different branches under each meaning.
+- Keep topic invitations separate from dictionary relations. Preserve the topic group ID and show its authored example when a learner wants context.
+- Avoid teaching a false relation through a catchy phrase. If a dictionary link is too loose or confusing to state naturally, show its source meaning and allow the learner to skip it.
+- Give larger branches an obvious continuation such as “Five more kinds of forest...” so the sentence still introduces the full group.
+- Keep keyboard and mouse selection, the path trail, and back behavior the same while copy is explored.
+
+The next design review should compare the existing labels with the candidate phrases above in the actual Tree. Review whether each heading and each example choice reads naturally, whether topic rows feel inviting, and whether dictionary and authored connections remain clear. The copy is proposed until the creator reviews it.
+
+### Copy review work
+
+1. Map each dictionary relation used by the tree to its meaning and a conversational pattern. Name the patterns independently from their displayed English wording so the same relation can have language-specific phrasing later.
+2. Try the patterns on concrete and abstract nouns, phrases, verbs, alternate spellings and words with several meanings. Check that all choices under one heading complete the thought naturally.
+3. Write topic invitations that describe the scene or interest and preserve the authored example that explains each connection. Keep the invitation short enough to scan beside its choices.
+4. Render the same word and sense with both the current labels and proposed phrases. Review at 60 × 16 and 104 × 34. Check branch identity, overflow, continuation controls, selection, search results and path return.
+5. Keep candidate copy marked proposed until the creator selects a style. Record any wording that needs a specific relation or cannot use one shared pattern.
+
+### Acceptance criteria for branch wording
+
+- [ ] A learner can understand what to expect by reading each branch phrase and a word beneath it.
+- [ ] Dictionary branch copy states the relationship accurately for every displayed choice and current sense.
+- [ ] Topic copy invites exploration while showing that the connection comes from a Lattice-authored group.
+- [ ] Larger branches tell the learner how many more choices are available.
+- [ ] Phrases remain readable at 60 × 16 and do not obscure the current word, definition, selection or return path.
+- [ ] The chosen wording style is recorded as accepted before it replaces the current branch labels.
+
+**Original prototype.** For the first noun meaning of *forest*, the dictionary describes the plants growing together. The earlier labels **Broader** and **More specific** became **Category** and **Types of forest**. The eight results come from a single relationship.
 
 **AI suggestion for review.** Give each branch a question the learner can answer by reading the words underneath. Show a visible way to reach the remaining entries in a branch. Keep the familiar tree structure.
 
