@@ -35,7 +35,7 @@ Progress is private to the active profile and scoped to `oewn:2026`. Opening a w
 
 - [x] Persist word openings and accumulated viewing time in a profile-backed store.
 - [x] Show explored spelling count and percentage against the OEWN 2026 dictionary.
-- [x] Mark unopened, opened and latest self-rated recall states with distinct colors and readable codes.
+- [x] Mark unopened, opened and latest self-rated recall states with distinct colors and readable labels, and omit the repeated code from new-word buttons.
 - [x] Keep exposure time separate from recall ratings.
 - [x] Add a Test action that hides the definition, accepts an explanation, offers an explicit definition reveal and records a self-rating.
 - [x] Keep Explore mode as the default with the definition visible.

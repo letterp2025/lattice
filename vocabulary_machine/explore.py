@@ -83,7 +83,9 @@ def tree_rows(tree, width, height, progress):
     for code in STATUS_CODES:
         if code != "new":
             colors.append((MUTED, " ", None))
-        colors.append((STATUS_STYLES[code], f" {STATUS_CODES[code]} {STATUS_LABELS[code]} ", None))
+        label = (f" {STATUS_LABELS[code]} " if code == "new"
+                 else f" {STATUS_CODES[code]} {STATUS_LABELS[code]} ")
+        colors.append((STATUS_STYLES[code], label, None))
     info = tree.info
     status = status_line(progress, pos.word, pos.sense)
     word = clip(pos.word, width - get_cwidth(info) - 14)
@@ -133,8 +135,9 @@ def tree_rows(tree, width, height, progress):
             state, _ = progress.status(link.word, link.sense)
             action = ("open", row, column)
             style = STATUS_STYLES[state]
+            code = "" if state == "new" else STATUS_CODES[state] + " "
             chips.append((FOCUS if active else style, "› " if active else "  ", action))
-            chips.append((style, f"{STATUS_CODES[state]} {clip(link.word, space)} ", action))
+            chips.append((style, f"{code}{clip(link.word, space)} ", action))
             chips.append(("", " ", None))
         if more:
             chips.append((LABEL, more, ("all" if offset else "more", row)))
