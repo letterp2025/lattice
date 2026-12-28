@@ -87,6 +87,7 @@ class Position:
 
 class WordTree:
     def __init__(self, start="forest"):
+        self.testing = False
         self.records = dict(packs.synsets())
         self.senses = defaultdict(list)
         self.kinds = defaultdict(list)

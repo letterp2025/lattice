@@ -5,11 +5,64 @@ from pathlib import Path
 from types import SimpleNamespace
 from unittest.mock import patch
 
+from prompt_toolkit.application import create_app_session
+from prompt_toolkit.input import create_pipe_input
+from prompt_toolkit.output import DummyOutput
+
 from vocabulary_machine import explore, profile
 from vocabulary_machine.explore_progress import Store
+from vocabulary_machine.word_tree import Position
 
 
 class ExploreProgressStatusTests(unittest.TestCase):
+    def test_inline_test_keeps_graph_and_records_only_explicit_rating(self):
+        tree = SimpleNamespace(pos=Position("forest", "a"), testing=False, trail=[], branches=[],
+                               senses={"forest": ["a"]}, info="noun", definition="A wooded area",
+                               visible_count=0, has_more=False)
+        with tempfile.TemporaryDirectory() as folder, closing(Store(Path(folder))) as store, \
+                create_pipe_input() as pipe, create_app_session(input=pipe, output=DummyOutput()):
+            store.show(tree.pos)
+            # Type graph shortcuts as text, reveal, cancel, then try again and rate.
+            pipe.send_text("teTmq/D+ \r\x1b")
+            pipe.send_text("eA grove of trees\r3q")
+            self.assertEqual(explore.screen(tree, store), "q")
+            self.assertTrue(tree.testing)
+            status, row = store.status("forest", "a")
+            self.assertEqual((status, row["test_count"], row["open_count"]), ("partly", 1, 1))
+            self.assertIsNotNone(store.started)
+
+    def test_test_mode_hides_both_definitions_and_keeps_topic_examples(self):
+        link = SimpleNamespace(word="wood", sense="a", example="")
+        tree = SimpleNamespace(pos=Position("forest", "a"), testing=True, trail=[],
+                               senses={"forest": ["a"]}, info="noun", definition="A wooded area",
+                               visible_count=1, branch=SimpleNamespace(links=[link]), has_more=False,
+                               records={"a": {"definition": ["A wooded area"]}})
+        with tempfile.TemporaryDirectory() as folder, closing(Store(Path(folder))) as store:
+            store.show(tree.pos)
+            for width in (58, 76):
+                def render():
+                    rows = explore.header_rows(tree, width, store) + explore.footer_rows(tree, width)
+                    return "\n".join("".join(cell[1] for cell in row) for row in rows)
+
+                tree.testing = False
+                link.example = ""
+                self.assertEqual(render().count(tree.definition), 2)
+                self.assertNotIn("Missed", render())
+                tree.testing = True
+                self.assertNotIn(tree.definition, render())
+                self.assertNotIn("Missed", render())
+                link.example = "They walked through the wood."
+                self.assertIn(link.example, render())
+
+    def test_long_comparisons_fit_and_can_be_read_in_full(self):
+        answer = "木" * 170
+        rows, page = explore.comparison_rows(answer, "A wooded area", 58, 999)
+        self.assertGreater(page, 0)
+        self.assertEqual(len(rows), explore.FOOTER_ROWS)
+        self.assertIn("A wooded area", str(rows))
+        for row in rows:
+            self.assertLessEqual(sum(explore.get_cwidth(cell[1]) for cell in row), 58)
+
     def test_direct_graph_reopens_profile_and_accumulates_only_active_word_time(self):
         forest = SimpleNamespace(word="forest", sense="a")
         tree = SimpleNamespace(pos=forest)

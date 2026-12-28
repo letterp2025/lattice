@@ -1,8 +1,8 @@
 # Explore Graph for English vocabulary
 
-**Status** Tree, automatic connection reveal, profile-backed word exploration tracking, and the first recall-check flow are implemented in English -> Vocabulary. Learner review is open. The browser map remains a proposal.
+**Status** Tree, automatic connection reveal, profile-backed word exploration tracking, and inline Test mode are implemented in English -> Vocabulary. Learner review is open. The browser map remains a proposal.
 
-**Next task** [Explore Graph in Test mode](TASK-ORDER_EXPLORE-GRAPH-TEST-MODE.md) supersedes the separate recall screen described below. Keep the learner on the graph with definitions hidden as they navigate, explain and self-rate.
+**Implemented** [Explore Graph in Test mode](TASK-ORDER_EXPLORE-GRAPH-TEST-MODE.md) replaces the original separate recall screen. The current definition appears during comparison only.
 
 ## Current implementation
 
@@ -29,7 +29,7 @@ Keep the word and coverage header pinned at the top and the selected-word detail
 
 The top of Explore Graph shows explored spellings out of the dictionary spelling count and the percentage covered. Graph word buttons use the spelling-wide profile record: unopened spellings use the New color and opened spellings use the Seen color, across all their meanings. A meaning's latest self-rating appears in the selected meaning's top status line; it does not change the word button's exposure color. Time and opening count stay visible as spelling-level exposure information and do not imply understanding. The [status records task order](TASK-ORDER_EXPLORE-STATUS-RECORDS.md) defines this split between global word exposure and sense-specific recall ratings.
 
-**Explore mode** is the default. It shows the current definition and connection groups. Press **T · Test this word** to enter a recall check for the current spelling and meaning. Hide the definition while the learner enters an explanation. After submission, offer **Show definition**; then ask the learner to rate the explanation using the existing self-ratings. Save the rating, attempt count and timestamp for that spelling and sense, then return to Explore mode. Do not claim the self-rating is an objective vocabulary-level score.
+**Explore mode** is the default. It shows the current definition and connection groups. Press **T** to browse in Test mode with definitions hidden. Click the answer field or press **E** to type. **Show definition** compares the answer inline and makes the four self-ratings available. Saving a rating updates the selected meaning and returns to browsing in Test mode. Press **T** again to restore Explore mode. Do not claim the self-rating is an objective vocabulary-level score.
 
 Progress is private to the active profile and scoped to `oewn:2026`. Opening a word records a visit; leaving it adds elapsed viewing time. Recall data is sense-specific while coverage counts distinct dictionary spellings. Custom language packs and other languages do not share this file. The typed explanation is not retained in this first version; only the recall rating and summary are saved.
 
@@ -42,7 +42,7 @@ Progress is private to the active profile and scoped to `oewn:2026`. Opening a w
 - [x] Add a Test action that hides the definition, accepts an explanation, offers an explicit definition reveal and records a self-rating.
 - [x] Keep Explore mode as the default with the definition visible.
 - [x] Pin the header and footer to the terminal edges and keep branch navigation in the middle viewport.
-- [x] Color graph word buttons from spelling-wide New/Seen profile records and show only the four recall labels in the bottom legend; see the [status records task order](TASK-ORDER_EXPLORE-STATUS-RECORDS.md).
+- [x] Color graph word buttons from spelling-wide New/Seen profile records and show the four rating buttons only during comparison. For details, see the [status records task order](TASK-ORDER_EXPLORE-STATUS-RECORDS.md).
 
 Eight [starter topic groups](../../vocabulary_machine/packs/en-topics.json) use stable IDs under `en.topic.`. Each member gives a spelling, a specific OEWN synset and a Lattice-authored example. The tree marks authored invitations with **· topic**. Details names the source. The separate [learning ways proposal](TASK-ORDER_AI-GUIDED-VOCABULARY-LEARNING.md#selectable-learning-ways) still covers future topic selection in Learn today.
 
@@ -50,10 +50,10 @@ Eight [starter topic groups](../../vocabulary_machine/packs/en-topics.json) use 
 
 ```powershell
 .\.venv\Scripts\python.exe preview_graph.py
-.\.venv\Scripts\python.exe preview_graph.py --capture build\explore-status-context
+.\.venv\Scripts\python.exe preview_graph.py --capture build\inline-test
 ```
 
-The integrated capture records automatic group-by-group reveal at 104 by 34 and 60 by 16, the camping to shelter to architecture path, Back restoration, and the Forest sounds group. It also captures the immediate reveal-rest control and a recall check from hidden definition through explicit definition reveal and self-rating. The four-label recall key was reviewed at both sizes; New/Seen word colors are driven by the profile's spelling-wide opening record. Native terminal mouse behavior remains unverified.
+The integrated capture records automatic group-by-group reveal at 104 by 34 and 60 by 16, the camping to shelter to architecture path, Back restoration, and the Forest sounds group. It also captures the immediate reveal-rest control and a recall check from hidden definition through explicit definition reveal and self-rating. The four rating buttons appear on reveal at both sizes. New/Seen word colors are driven by the profile's spelling-wide opening record. Native terminal mouse behavior remains unverified.
 
 ## Creator direction
 
@@ -249,14 +249,14 @@ The local dictionary, topic data and lookup indexes still load into memory when 
 
 ### Preview review
 
-**Reviewed in the terminal simulator.** The local `build/explore-status-context/` captures show the first group, later automatic reveals, an immediate reveal-rest action, branch paging, and a full recall check with contextual status labels. Captures and screenshot renders are local and ignored by Git.
+**Reviewed in the terminal simulator.** The local `build/inline-test/` captures show the first group, later automatic reveals, an immediate reveal-rest action, branch paging, and a full recall check with contextual status labels. Captures and screenshot renders are local and ignored by Git.
 
 - At 104 by 34, groups appeared one by one on the timer. Pressing or clicking **Show remaining now** displayed the rest immediately.
 - At 60 by 16, the view followed the newly revealed group so it stayed visible. The flow opened *chirp*, returned to Forest sounds, and reached search.
 - The header and footer stay pinned at 104 by 34 and 60 by 16. The middle viewport shows the relevant branch range and moves as the learner navigates; opening or revealing groups does not shift the header or footer.
 - Explore coverage counts distinct OEWN spellings. Spelling history determines word button colors. The total and recall summary appear as plain text beside the headword.
 - The integrated preview preserves revealed groups on Back through **forest -> camping -> shelter -> architecture**. Details and meaning changes remain in the walkthrough.
-- The recall preview hides the definition during entry, offers an explicit **Show definition** step, then reveals it before self-rating. The **forest** button under *chirp* keeps the Seen color. Reopening **forest** shows **Partly** in the status line. The 60 by 16 preview keeps **T Test**, search, random, Back and close controls visible.
+- The recall preview hides the definition during entry, offers an inline **Show definition** action, then reveals it before self-rating. The **forest** button under *chirp* keeps the Seen color. Reopening **forest** shows **Partly** in the status line. The 60 by 16 preview keeps **T Test**, search, random, Back and close controls visible.
 
 **Open review.** Check whether the 0.8-second pace feels calm and gives the learner time to notice each group. Review unusual phrases, abstract nouns and long words across more entries. Check whether the latest self-rating colors and separate exposure totals feel clear without implying overall mastery. Native terminal clicks and dictionary relationship quality remain unverified.
 

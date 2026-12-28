@@ -3,7 +3,7 @@
 | Task order | Status | Purpose |
 |---|---|---|
 | [0. Explore Graph](TASK-ORDER_EXPLORE-GRAPH.md) | Implemented · Learner review open | Explore dictionary relationships, track spelling coverage and time in the active profile, and run self-rated recall checks. |
-| [Explore Graph in Test mode](TASK-ORDER_EXPLORE-GRAPH-TEST-MODE.md) | Planned | Browse the same tree with definitions hidden. Explain, reveal and self-rate inline. |
+| [Explore Graph in Test mode](TASK-ORDER_EXPLORE-GRAPH-TEST-MODE.md) | Implemented | Browse the same tree with definitions hidden. Explain, reveal and self-rate inline. |
 | [Explore Graph status records and labels](TASK-ORDER_EXPLORE-STATUS-RECORDS.md) | Implemented · Previewed at 60×16 and 104×34 | Show each profile's total viewing time per spelling. Color word buttons by exposure and record recall ratings per meaning. |
 | [Shared TUI layout and visual preview](TASK-ORDER_HOME-TUI.md) | Implemented · Native interaction review pending | Center menus, learning screens and results. Preview the full flow with a temporary profile. |
 | [Vocabulary library and CLI self-test plan](TASK-ORDER_VOCABULARY_LIBRARY_AND_CLI_SELF_TEST.md) | Local prototype implemented, evaluation pending | Provide a [language-neutral CLI](../../README.md) with human terminal interaction, JSON access for external AI agents, daily learning, and per-run records stored under a user profile. |

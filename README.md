@@ -43,7 +43,7 @@ The method and answer format are separate choices. The current answer format app
 
 ## Explore Graph
 
-**Total** shows how long you have viewed this spelling in Explore Graph across visits, meanings and restarts. The interactive graph saves time every second and when you leave a word. Search, details, branch selection and recall checks pause the timer. Running `preview_graph.py` directly uses your active Lattice profile. Automated captures use temporary profiles.
+**Total** shows how long you have viewed this spelling in Explore Graph across visits, meanings and restarts. The interactive graph saves time every second and when you leave a word. Search, details, branch selection, typing and self-rating pause the timer. Running `preview_graph.py` directly uses your active Lattice profile. Automated captures use temporary profiles.
 
 In **English → Vocabulary**, click **0. Explore Graph** or press **0**. The tree starts at *forest*. Enter on the Vocabulary menu still starts **Learn today** when available. Browsing uses the local English dictionary. The active profile records each opened spelling and its viewing time in `learning/explore-en-oewn-2026.sqlite3`; this does not change Learn today review dates or test results.
 
@@ -55,9 +55,13 @@ Opening a word shows its definition and first connection group. The remaining gr
 
 The graph keeps its word and coverage header at the top and the selected-word detail and controls at the bottom. Branch groups use the space between them. When the groups do not all fit, the middle viewport shows a range and moves as you navigate while the header and footer stay in place.
 
-The top of the graph shows how many distinct dictionary spellings you have opened and the percentage explored. Word buttons use the spelling-wide profile record: the New color means you have never opened that spelling; the Seen color means you have. This color is shared across the spelling's meanings and does not change when you self-rate one meaning. The bottom panel explains only the four recall ratings shown in the selected meaning's top status line: **M Missed**, **? Not sure**, **P Partly** and **G Got it**. **T Test** hides the definition and asks you to explain the current meaning from memory. After you submit, choose **Show definition** when you are ready to compare, then self-rate your explanation. The profile saves the rating and attempt summary, not your typed explanation. **D** shows how often you opened the current word, time spent with it and its recall checks. Time is accumulated on the spelling-wide record. A check returns you to Explore mode after you rate it.
+The top of the graph shows how many distinct dictionary spellings you have opened and the percentage explored. Word buttons use the spelling-wide profile record: the New color means you have never opened that spelling; the Seen color means you have. This color is shared across the spelling's meanings and does not change when you self-rate one meaning. **D** shows the full opening count, time and recall history for the current meaning.
 
-Click a word to open it. Use ↑ and ↓ to choose a branch, ← and → to preview a word, and Enter to open it. Click **+5 more** to see the remaining five words in a group of eight, or press **+** for the entire branch. **R** picks a random word from the selected branch. **T** starts a recall check, **M** changes the meaning, **D** shows details, and **/** searches by spelling or prefix. **Esc** retraces your path and **Q** closes the tree. Small windows and plain mode use numbered menus.
+Press **T** or click **T Test** to keep exploring the same tree with definitions hidden. Follow links, search or change meanings freely. Press **T** again to restore definitions.
+
+To check a word, click the answer field below the branches or press **E**. Type your explanation, then press **Enter** or click **Show definition**. The footer compares the two texts. Use Up and Down to read longer answers. Only now do the four rating buttons appear. Click one or press **1 Missed**, **2 Not sure**, **3 Partly** or **4 Got it**. **Esc** cancels without saving. Either way, the definition disappears and you continue in Test mode. The profile stores the rating and check count for that meaning. Your typed explanation is discarded.
+
+Click a word to open it. Use ↑ and ↓ to choose a branch, ← and → to preview a word, and Enter to open it. Click **+5 more** to see the remaining five words in a group of eight, or press **+** for the entire branch. **R** picks a random word from the selected branch. **M** changes the meaning, **D** shows details, and **/** searches by spelling or prefix. **Esc** retraces your path and **Q** closes the tree. Small windows and plain mode use numbered menus.
 
 ## Controls
 
