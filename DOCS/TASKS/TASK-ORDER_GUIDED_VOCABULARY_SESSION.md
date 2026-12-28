@@ -76,7 +76,7 @@ Put the method in plain view before the first question and repeat it in the resu
 
 **Explain these methods** can give more detail inside Settings. Some matched study material was authored with AI in advance. Lattice assembles those questions from saved meaning groups and sentence patterns. It can also extract dictionary cards for explanations. All methods work offline without a running AI model. See the [question methods document](../QUESTION_METHODS.md) for the current method definitions and code map.
 
-**Proposed starting settings** Use the Saved question bank, Explain and scheduled reviews, with the profile's daily target of three new words by default. The learner can change both the question method and answer format in Settings before starting each round.
+**Proposed starting settings** Use the Saved question bank, Explain and scheduled reviews, with the profile's daily target of three new words by default. The learner can change the answer format directly on the Vocabulary plan and change both the question method and answer format in Settings.
 
 | Setting | Effect |
 |---|---|

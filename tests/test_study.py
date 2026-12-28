@@ -42,10 +42,14 @@ class Offline(unittest.TestCase):
     def test_terminal_and_json_work_without_network(self):
         directory = self.base / "disposable"
         self.command("profile", "create", directory)
-        self.command("--plain", answers=["en", "vocabulary", "settings", "answer", "choose",
-                                         "size", "1", "save", "learn", "/hint", "4", "", "home", "exit"])
+        first = self.command("--plain", answers=["en", "vocabulary", "answer", "choose", "settings",
+                                                 "size", "1", "save", "learn", "/hint", "4", "", "home", "exit"])
+        self.assertIn("Answer format   Explain in your own words", first)
+        self.assertIn("Answer format   Multiple choice", first)
         first = profile.load_result(directory, profile.manifest(directory), "latest")
         self.assertEqual(first["summary"]["assisted_counts"]["not_sure"], 1)
+        self.assertEqual(first["mode"], "choose")
+        self.assertEqual(profile.manifest(directory)["settings"]["vocabulary"]["en"]["answer"], "choose")
         public = self.base / "public.json"
         self.command("test", "start", "--interface", "json", "--count", 1, "--output", public)
         prompt = profile.read(public)
@@ -61,7 +65,8 @@ class Offline(unittest.TestCase):
         self.command("profile", "create", directory)
         generated, selected = contrasts.practice(42, 2)
         first = self.command("--plain", answers=["en", "vocabulary", "settings", "source", "generated",
-                                                 "seed", "42", "size", "2", "save", "learn",
+                                                 "save", "answer", "choose", "settings", "seed", "42",
+                                                 "size", "2", "save", "learn",
                                                  "1", "4", "", "home", "exit"])
         manifest = profile.manifest(directory)
         self.assertEqual(len(manifest["runs"]), 1)
@@ -74,12 +79,12 @@ class Offline(unittest.TestCase):
         self.assertEqual([q["item_id"] for q in result["questions"]],
                          [i["id"] for i in selected])
         self.assertEqual(result["summary"]["total"], 2)
-        self.assertIn("Generated from related meanings  |  Choose a meaning", first)
+        self.assertIn("Matched meaning builder  |  Multiple choice", first)
         self.assertIn("Question set seed 42", first)
         self.assertNotIn("Your vocabulary level", first)
         self.assertTrue((directory / "results" / f"{result['id']}.json").exists())
         listing = self.command("results", "list")
-        self.assertIn("Generated from related meanings", listing)
+        self.assertIn("Matched meaning builder", listing)
         invalid = self.command("--plain", answers=["en", "vocabulary", "settings", "size", "21",
                                                    "back", "home", "exit"])
         self.assertIn("Choose 1 to 20 questions", invalid)

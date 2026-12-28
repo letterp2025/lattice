@@ -16,7 +16,7 @@ The dictionary cards are a card-building path inside daily learning. They are no
 
 ## How the methods are selected
 
-The learner enters **Lattice → English → Vocabulary → Learn today**. Vocabulary settings choose the method and its compatible answer and review options. The plan previews the resulting method, count, feedback and review behavior. **Learn today** starts the round. The learner does not need a separate command for each method.
+The learner enters **Lattice → English → Vocabulary**. The plan shows **Learn today** and the current answer format. Clicking **Answer format** opens Multiple choice or Explain, saves the preference in the profile, then returns to the plan. **Settings** also exposes the format alongside method, review and count options. The learner starts a round with **Learn today** and does not need a separate command for each method.
 
 The source IDs `predefined`, `generated` and `dictionary` remain in profile settings and saved records so existing profiles and results keep working. The UI now calls them **Saved question bank**, **Matched meaning builder** and **Dictionary example cards**. Historical records can use their saved method ID. Records without enough evidence continue to display an unknown method.
 

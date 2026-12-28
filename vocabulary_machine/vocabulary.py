@@ -119,7 +119,6 @@ def edit(app, settings, pack, previous):
                 notes.append("The app assembles questions from prepared meaning groups and sentence patterns.")
                 notes.append("One word per topic, up to 20. It can repeat words in a later round.")
                 notes.append("This method does not update review dates.")
-            notes.append("Multiple choice or Explain. Review dates stay unchanged. Words may repeat.")
         else:
             notes.append("Add Open English Wordnet definition and example cards to daily learning.")
             notes.append("Explain with scheduled reviews. The cards do not use multiple-choice distractors.")
@@ -358,6 +357,10 @@ def open_module(app, language, previous=None):
             run = None
             preview = f"{reports.SOURCES[active.source]} unavailable.\n{error}\nChoose a source in Settings."
         options = {"learn": "Learn today"} if run else {}
+        if not previous and active.source in ("predefined", "generated"):
+            options["answer"] = f"Answer format   {reports.FORMATS[active.mode]}"
+        elif active.source == "dictionary":
+            options["answer"] = "Answer format   Explain (required for dictionary cards)"
         options.update(settings="Settings", history="History")
         if not run:
             preview = "Learn today  /  No session available\n" + preview
@@ -375,6 +378,16 @@ def open_module(app, language, previous=None):
                 if updated:
                     save_preferences(root, data["profile_id"], language, updated)
                     settings, previous = updated, None
+            elif action == "answer":
+                if active.source == "dictionary":
+                    app.notice(title, "Dictionary example cards currently support Explain. "
+                               "Choose another question method to use Multiple choice.")
+                    continue
+                selected = app.menu(title, "Choose how you want to answer today's questions.",
+                                    {**reports.FORMATS, "back": "Back"})
+                if selected != "back":
+                    settings = replace(settings, answer=selected)
+                    save_preferences(root, data["profile_id"], language, settings)
             elif action == "reset":
                 previous = None
             elif action == "lookup":

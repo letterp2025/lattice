@@ -135,7 +135,8 @@ def results(root, data, args):
             print("No completed runs yet.")
         for r in reversed(data["runs"]):
             print(r["id"], r["completed"][:10], r["respondent"], *profile.scope(r),
-                  reports.source_label(r), r["mode"], r["summary"]["total"], "words")
+                  reports.source_label(r), reports.FORMATS.get(r["mode"], r["mode"]),
+                  r["summary"]["total"], "words")
         return
     if args.action == "remove" and args.id == "latest":
         raise ValueError("Removal requires the full run ID.")
