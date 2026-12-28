@@ -320,6 +320,35 @@ def prepare(pack, settings, state, extra, previous, fresh, prepared):
     return run, "\n".join(lines + notes)
 
 
+def plan_summary(run, settings, previous, state, day):
+    if not run:
+        if settings.scheduled:
+            today = day.isoformat()
+            introduced = sum(item["introduced"] == today for item in state.values())
+            if introduced >= settings.daily:
+                upcoming = min((item["due"] for item in state.values() if item["due"] > today), default=None)
+                return "Daily goal reached" + (f"  \u00b7  Next review {upcoming}" if upcoming else "")
+        return "No questions available. Try another selection in Settings."
+
+    count = len(run["questions"])
+    if settings.scheduled:
+        reviews = sum(q["previous"] is not None for q in run["questions"])
+        parts = []
+        if reviews:
+            parts.append(f"{reviews} due")
+        if count > reviews:
+            parts.append(f"{count - reviews} new")
+        amount = ", ".join(parts)
+    else:
+        amount = f"{count} question" + ("s" if count != 1 else "")
+    parts = [amount, reports.SOURCES[settings.source]]
+    if previous:
+        parts.append(reports.FORMATS[settings.mode])
+    if run.get("band_filter"):
+        parts.append(f"Band {run['band_filter']}")
+    return "  \u00b7  ".join(parts)
+
+
 def save_round(root, data, record):
     with profile.lock(root):
         profile.recover(root)
@@ -411,8 +440,10 @@ def open_module(app, language, previous=None):
                 prepared = contrasts.catalog(dict(packs.synsets()), ranks, True, matched=True)
             method_data = oewn_bank if active.source == "oewn_predefined" else prepared
             run, preview = prepare(pack, active, state, extra, previous, fresh, method_data)
+            summary = plan_summary(run, active, previous, state, day)
         except (OSError, ValueError, BadZipFile, KeyError) as error:
             run = None
+            summary = f"{reports.SOURCES[active.source]} unavailable. See Details."
             preview = f"{reports.SOURCES[active.source]} unavailable.\n{error}\nChoose a source in Settings."
         options = {"learn": "Learn today"} if run else {}
         if not previous and active.source in ("predefined", "generated", "oewn_predefined"):
@@ -427,7 +458,7 @@ def open_module(app, language, previous=None):
         if previous:
             options["reset"] = "Clear series selection"
         options.update(back="Back", home="Home")
-        action = app.menu(title, preview, options)
+        action = app.menu(title, preview, options, summary=summary)
         try:
             if action == "back":
                 return

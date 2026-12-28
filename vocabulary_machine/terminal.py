@@ -77,7 +77,17 @@ class Home(Exception):
     """Return to the subject picker."""
 
 
-def menu(title, prompt, options, use_plain):
+def menu(title, prompt, options, use_plain, *, summary=None):
+    if summary is not None and not use_plain:
+        actions = {k: v for k, v in options.items() if k not in ("back", "home")}
+        if fits(title, summary, actions, menu=True):
+            while True:
+                result, _ = screen(title, summary, actions, menu=True, plan=True)
+                if result != "details":
+                    return result
+                # Keep the current selection while the learner inspects the plan.
+                menu("Session details", prompt, {"back": "Back"}, False)
+
     home = title == "Home" and "history" in options
     if not use_plain and fits(title, prompt, options, menu=True):
         return screen(title, prompt, options, menu=True)[0]
@@ -163,7 +173,8 @@ def plain(title, prompt, options, hint, *, guided=False):
             print("Choose a number above." if options else "Enter an explanation or type 'not sure'.")
 
 
-def screen(title, prompt, options, hint=None, *, menu=False, shortcuts="", path_action=None, default="", guided=False):
+def screen(title, prompt, options, hint=None, *, menu=False, shortcuts="", path_action=None,
+           default="", guided=False, plan=False):
     from prompt_toolkit import Application
     from prompt_toolkit.key_binding import KeyBindings
     from prompt_toolkit.layout import Layout, Window
@@ -223,7 +234,9 @@ def screen(title, prompt, options, hint=None, *, menu=False, shortcuts="", path_
         app.exit(exception=KeyboardInterrupt())
 
     def back():
-        if menu:
+        if plan:
+            choose("back")
+        elif menu:
             choose("back" if "back" in options else "exit")
         else:
             app.exit(exception=Back())
@@ -262,6 +275,8 @@ def screen(title, prompt, options, hint=None, *, menu=False, shortcuts="", path_
         return line(content, focus=True)
 
     def controls():
+        if menu and len(options) == 1 and "back" in options:
+            return [("#a3abc0", "Enter or Esc to go back")]
         if menu:
             numbers = f"1\u2013{len(options)}" if len(options) > 1 else "1"
             return [("#a3abc0", f"Click or press {numbers}  \u00b7  \u2191 \u2193 and Enter")]
@@ -272,9 +287,12 @@ def screen(title, prompt, options, hint=None, *, menu=False, shortcuts="", path_
         return buttons + [(active, f" Enter  {path_action or 'Submit'} ", click(submit))]
 
     bind("enter", submit)
-    if guided or path_action or (menu and ("back" in options or "exit" in options)):
+    if plan or guided or path_action or (menu and ("back" in options or "exit" in options)):
         bind("escape", back)
-    if menu and "home" in options:
+    if plan:
+        bind("d", lambda: choose("details"))
+        bind("D", lambda: choose("details"))
+    if plan or (menu and "home" in options):
         bind("home", lambda: choose("home"))
     if not menu:
         bind("f3", clear)
@@ -286,6 +304,11 @@ def screen(title, prompt, options, hint=None, *, menu=False, shortcuts="", path_
         bind("f2", toggle)
 
     def footer():
+        if plan:
+            muted = "#a3abc0"
+            return [(muted, "Esc Back", click(back)), ("", "    "),
+                    (muted, "Home", click(lambda: choose("home"))), ("", "    "),
+                    (muted, "D Details", click(lambda: choose("details")))]
         if guided or path_action:
             label = " Esc  Leave without saving " if guided else " Esc  Back "
             return [(idle, label, click(back))]
@@ -295,6 +318,8 @@ def screen(title, prompt, options, hint=None, *, menu=False, shortcuts="", path_
     if not home:
         rows.append(_gap())
     for number, (key, label) in enumerate(options.items(), 1):
+        if plan and key == "settings" and number > 1:
+            rows.append(_gap())
         if home and key == "history":
             rows.extend([_gap(), line([(accent, "Your activity")])])
         if home and key == "exit":
@@ -304,7 +329,11 @@ def screen(title, prompt, options, hint=None, *, menu=False, shortcuts="", path_
         rows.append(editor)
     if not menu:
         rows.append(line(lambda: [("#ffcc87", hint if shown else message)]))
-    rows.extend([_gap(), line(controls), line(footer)])
+    rows.append(_gap())
+    if not plan:
+        rows.append(line(controls))
+    if not (menu and len(options) == 1 and "back" in options):
+        rows.append(line(footer))
     layout = Layout(_panel(lambda: title, width, rows))
     app = Application(layout=layout, key_bindings=keys, mouse_support=True, full_screen=True)
     return app.run()

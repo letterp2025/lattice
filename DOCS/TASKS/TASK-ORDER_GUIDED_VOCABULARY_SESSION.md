@@ -49,16 +49,19 @@ What would you like to work on?
 ```text
 LATTICE  ›  English  ›  Vocabulary
 
-Today                2 due for review · 3 new words
-Question method      Saved question bank
-Answer               Explain in your own words
-Feedback             Compare and rate after each word
-Next review          Your ratings set the dates
+10 questions  ·  Saved question bank
 
-  [ Learn today ]
+ > 1. Learn today
+   2. Answer format   Multiple choice
 
-  Settings    History    Look up a word    Back
+   3. Settings
+   4. Session history
+   5. Look up a word
+
+Esc Back    Home    D Details
 ```
+
+**Implemented compact plan.** The interactive screen shows the count and source once. Scheduled sessions show due and new counts. Select Details by mouse or press D for availability, feedback, review timing and any session notes. Returning keeps the prepared questions. Back and Home remain clickable in the footer. Plain prompts keep the full text and numbered navigation.
 
 The numbers above are illustrative. Calculate the counts from the active profile. **Back** goes up one level and **Home** returns to the subject list. After a session, return to the current submodule with updated counts. History, Profile, Settings and Lookup are utilities. They never start a different kind of lesson.
 

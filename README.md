@@ -8,7 +8,7 @@ Open **Lattice** with one command.
 lattice
 ```
 
-Select **English → Vocabulary → Learn today**. Each submodule has one study action. The Vocabulary screen shows how many words to expect, where they come from, how to answer, when feedback appears and whether review dates will change. Press Enter to use the displayed plan, or open **Settings** to change it.
+Select **English → Vocabulary → Learn today**. Each submodule has one study action. The Vocabulary screen shows the session size and question source. Press Enter to start, or select **Answer format** to switch formats. Click **Details** or press D to see availability, feedback timing and review settings. Use **Settings** to change the plan.
 
 ## Start on Windows
 

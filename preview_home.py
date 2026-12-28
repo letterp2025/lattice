@@ -22,11 +22,11 @@ def tour():
     return iter([
         ("home", "1"), ("english", "click:Vocabulary"), ("vocabulary", "3"),
         ("settings", "1"), ("methods", "6"), ("settings-back", "8"),
-        ("plan", "1"), ("explain", "A sample explanation.\r"),
+        ("plan", "click:D Details"), ("details", "1"), ("resume", "1"), ("explain", "A sample explanation.\r"),
         ("rating", "1\r"), ("result", "r"), ("review", "b"), ("summary", "\r"),
         ("updated", "3"), ("history", "1"), ("saved", "\r"),
         ("history-back", "2"), ("plan-back", "1"), ("answer-format", "1"), ("choice-plan", "1"),
-        ("multiple-choice", "1\r"), ("choice-result", "\r"), ("return-home", "7"),
+        ("multiple-choice", "1\r"), ("choice-result", "\r"), ("return-home", "click:Home"),
         ("profile-menu", "3"),
         ("profile", "1"), ("finish", "4"),
     ])
@@ -118,7 +118,7 @@ if __name__ == "__main__":
     for size in (Size(44, 160), Size(24, 80), Size(16, 60)):
         capture(folder, [size])
         if args.tour and size.rows == 16:
-            capture(folder, [size], steps=iter([("home", "1"), ("english", "1"), ("vocabulary", "7"),
+            capture(folder, [size], steps=iter([("home", "1"), ("english", "1"), ("vocabulary", "click:Home"),
                                                 ("finish", "4")]))
         elif args.tour:
             capture(folder, [size], steps=tour())

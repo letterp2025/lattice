@@ -38,8 +38,8 @@ class App:
         self.root = None
         self.prompt = partial(terminal.profile_prompt, use_plain=plain)
 
-    def menu(self, title, prompt, options):
-        action = terminal.menu(title, prompt, options, self.plain)
+    def menu(self, title, prompt, options, *, summary=None):
+        action = terminal.menu(title, prompt, options, self.plain, summary=summary)
         if action == "home":
             raise terminal.Home
         return action
