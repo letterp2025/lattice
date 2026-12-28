@@ -25,6 +25,17 @@ Design and evaluate a selection method that can consider:
 
 Explain why a word was selected in terms the learner can understand. Keep selection inputs visible and adjustable where practical. Frequency is useful evidence, but it does not by itself define the best next word. Do not claim that a word inventory or coverage percentage measures the learner's complete vocabulary.
 
+## Learning structure and enjoyment
+
+Discuss and decide how Lattice should make vocabulary learning enjoyable and easy to follow. The creator raised these directions for that discussion:
+
+- Introduce common words through familiar themes such as **Place**, **Greeting**, **People**, **Food** and **Job**, in a guided progression like Duolingo's topic-based lessons.
+- **Cluster by root & mutation (families, not entries): A single root (rupt, spec, tend, duct) turns one memorization task into a network. You stop learning isolated labels and start recognizing the plumbing underneath.** Evaluate how word families, roots, affixes and changes of form can connect useful vocabulary. Verify each relationship for the target language instead of assuming every similar-looking word shares a root.
+- **Follow etymological detours (one word per walk): Pick one word from a scene—say threshold, reverie, or lattice—and trace where it crossed borders, drifted, or turned metaphorical.** Explore this as an optional path that connects a word's history and changing meaning to a learner's current interests.
+- Let a learner provide a PDF or text document. Extract its words, map forms to dictionary entries, and show how common each word is by the chosen frequency source and band. Help the learner choose words from the document for study. Define document parsing, ambiguous word senses, privacy and whether document text is sent to an AI service.
+
+Treat these as design directions to evaluate. Decide how topic lessons, word families, etymological walks and personal documents can work together without making a session feel like a disconnected list or overwhelming the learner with unfamiliar material.
+
 ## Build the question during learning
 
 For a selected target, give the AI the exact source word, part of speech, sense, definition and suitable context. Ask it to prepare a clear learner-facing prompt, an example or context when needed, a useful hint, and an answer activity in the learner's saved format.
@@ -32,6 +43,31 @@ For a selected target, give the AI the exact source word, part of speech, sense,
 For multiple choice, require one answer that matches the selected sense and wrong options that are plausible but clearly incorrect in the given context. Check the proposed content for duplicate wording, more than one defensible answer, unrelated options, grammar or length clues, and disagreement with the source sense. If the response fails those checks, ask for a revision or choose another word. Do not silently save a failed draft as a valid question.
 
 Keep the question, source sense, model/provider identifier where available, generation time, validation result, answer, hint use and learner response in the session record. Decide which generated items can be reused and what learner evidence is needed before treating them as reliable saved questions.
+
+## Report a question
+
+Show a **Report this question** action on each question during a test or learning session. Let the learner explain what they believe is wrong. Useful report details can include an incorrect or unclear definition, context that does not fit, more than one answer that seems correct, an implausible distractor, a spelling or grammar problem, or a hint that gives away the answer. Keep the learner's explanation as free text too.
+
+Save the report with the exact word, part of speech, sense, prompt, options, hint, and generation metadata needed to reproduce and review the item later. Keep the answer key and internal validation details in the private report record. Give the learner a simple confirmation and let them return to the question. Define storage location, export, privacy and retention before implementation.
+
+## Continue when prepared data runs out
+
+The current static bank has 41 prepared multiple-choice items. The rejected 1,000-item batch briefly raised the structural count to 1,041, but those entries were removed because their quality was questionable. Treat 41 and 1,041 as historical counts, not quality thresholds.
+
+When a learner reaches the end of the currently usable prepared items, tell them the set is exhausted and that they need to call an AI to develop more data. Explain how to request more questions through the AI authoring CLI. The CLI must verify that a proposed item targets an uncovered or explicitly requested word and sense, then validate the content before adding it to the learner's usable question set. Do not quietly label an unreviewed draft as ready.
+
+## AI authoring CLI
+
+Provide a command-line interface that an external AI can call repeatedly to create a test entry for an uncovered word. It must give the AI a clear structured contract and return structured results. The CLI should be able to:
+
+- list or select the next uncovered target with its exact dictionary identity and source definition
+- accept an AI-proposed question, context, hint, correct answer and distractors as JSON
+- check schema, word/POS/sense mapping, duplicates, choice count, answer overlap, missing fields and source conflicts
+- report rejected or review-needed content with specific reasons
+- save accepted entries with stable IDs, provenance, timestamps, validation status and links to the source sense
+- report current usable coverage and the remaining work without dumping the full inventory
+
+Make repeated calls resumable and safe. Do not overwrite a reviewed item silently. Allow a correction to target an existing item by ID, preserve revision history, and make it possible to inspect or roll back an AI-created change. Keep API credentials outside the CLI data files and result records. The CLI itself can validate structure and source mapping, but must not claim that those checks prove a question is unambiguous or enjoyable.
 
 ## Learner progress
 
@@ -53,13 +89,17 @@ Evaluate word selection separately from question quality. Ask whether introduced
 
 ## Work order
 
-1. Define the learner information and progress events needed to choose the next word. Keep collection limited to information the feature needs.
-2. Propose a word-selection rule using frequency, learner goals, prior exposure, answer history and review need. Describe how unknown and unranked words are handled.
-3. Define the runtime AI request and response format, service configuration, failure behavior and privacy boundary.
-4. Build question generation around a specific source sense and answer format. Add checks for ambiguous or invalid output and a clear retry or skip path.
-5. Connect generated learning to the existing Learn today flow and saved user profile.
-6. Evaluate usefulness of selected words, question clarity, distractor quality, progress updates and learner experience.
-7. Update the method guide, task index and coverage reporting to reflect the accepted runtime method. Retire static data only when the new flow has been implemented and its migration impact is understood.
+1. Discuss the learning structure, including topic lessons, common words, word families, etymology and words taken from a learner's documents.
+2. Define the learner information and progress events needed to choose the next word. Keep collection limited to information the feature needs.
+3. Propose and evaluate a word-selection rule using frequency, learner goals, prior exposure, answer history and review need. Describe how unknown and unranked words are handled.
+4. Define the runtime AI request and response format, service configuration, failure behavior and privacy boundary.
+5. Build question generation around a specific source sense and answer format. Add checks for ambiguous or invalid output and a clear retry or skip path.
+6. Add a report action to each question and a review flow that stores enough information to reproduce the reported item.
+7. Build the external AI authoring CLI with a resumable uncovered-word workflow, structured validation and safe save or revision behavior.
+8. Connect generated learning to the existing Learn today flow and saved user profile. Add a clear message and authoring instructions when the usable prepared set is exhausted.
+9. Define PDF and text import, frequency-band reporting, word-form mapping, privacy handling and AI data boundaries.
+10. Evaluate usefulness of selected words, question clarity, distractor quality, report usefulness, progress updates and learner experience.
+11. Update the method guide, task index and coverage reporting to reflect the accepted runtime method. Retire static data only when the new flow has been implemented and its migration impact is understood.
 
 ## Acceptance criteria
 
@@ -71,3 +111,8 @@ Evaluate word selection separately from question quality. Ask whether introduced
 - [ ] Learner history records exposure, answers, hint use and review state for the selected word and sense.
 - [ ] AI service configuration, errors and data handling are documented.
 - [ ] Word-selection usefulness and question quality are evaluated as separate outcomes.
+- [ ] Each question has a report action that records what the learner says is wrong and preserves the item for later review.
+- [ ] When usable prepared questions run out, Lattice tells the learner how to call AI to add more.
+- [ ] An external AI can use the CLI to create, validate, revise and safely save entries for uncovered words.
+- [ ] The learning design evaluates topic paths, common words, word families, etymological walks, and learner-provided documents.
+- [ ] Document import can identify words and report their source-based frequency bands with documented privacy behavior.
