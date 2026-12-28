@@ -1,0 +1,112 @@
+# Explore Graph for English vocabulary
+
+**Status** Design research complete. The interface, library and implementation are open. This order covers discovery only.
+
+## Creator direction
+
+> create 0. Explore Graph
+
+> the important is that the user can have experience exploring the language .. this more about discovering the design of it
+
+Give the learner a way to wander through the entire dictionary, even when they have no particular word in mind. The [learning ways proposal](TASK-ORDER_AI-GUIDED-VOCABULARY-LEARNING.md#selectable-learning-ways) leaves room for `topic_group` later. The dictionary already provides meaningful connections to follow today.
+
+## Proposed entry point
+
+Place **0. Explore Graph** at the top of English → Vocabulary. Keep **Learn today** selected when the screen opens so Enter still starts the planned session. Pressing 0 or clicking the new row opens the explorer directly.
+
+```text
+LATTICE                    English / Vocabulary
+
+10 questions  ·  Saved question bank
+
+   0. Explore Graph
+ > 1. Learn today
+   2. Answer format   Multiple choice
+   3. Look up a word
+
+   4. Settings
+   5. Session history
+
+Esc Back    Home    D Details
+```
+
+**AI suggestion.** Keep Look up a word for a direct definition. Explore Graph invites the learner to follow connections. It should open even when no questions are available. Keep 0 fixed in that state. The [menu renderer](../../vocabulary_machine/terminal.py) currently numbers from 1 and selects the first row. A future implementation needs explicit shortcuts and initial focus, including the plain menu equivalent.
+
+## What a learner could discover
+
+**AI suggestion.** Open with a few interesting starting words, a search field and **Surprise me**. Give each starting word a short clue that suggests a question. For example, *What changes when forest is a verb?* A learner can also browse the whole alphabetical index or zoom out to a map.
+
+Selecting **forest** reveals three meanings. Give each a short label before showing its connections. These examples come from the local dictionary. The short labels are proposed interface copy.
+
+| Meaning of forest | What the learner can follow |
+|---|---|
+| Trees and other plants · noun | **woods** shares this meaning. **Vegetation** is broader. **Grove**, **jungle** and **rainforest** are more specific. |
+| The land covered by trees · noun | **Woodland** shares this meaning. **Biome** is broader. **Riparian forest** is more specific. |
+| To establish a forest · verb | **Afforest** shares this meaning. **Plant** is broader. **Reforest** is more specific. |
+
+One possible terminal view after choosing the first meaning follows.
+
+```text
+Explore Graph                         Search  /
+
+                    vegetation
+                        ↑ broader
+    wood, woods  ──  FOREST  ·  noun       1 of 3
+    same meaning        ↓ kinds
+              grove   jungle   rainforest   +5
+
+    The trees and plants in a densely wooded area
+
+    Change meaning     More kinds     Back
+```
+
+Selecting **rainforest** moves it to the center. Show **forest → rainforest** above the definition and explain that a rainforest is a kind of forest with heavy annual rainfall. Offer **rain forest** as another spelling. Back restores the previous meaning, expanded branches and focus. The learner can now take the **grove** branch or try the verb.
+
+Keep labels readable and positions stable while browsing. Use text to explain each connection even when colors distinguish it. Offer a selectable list alongside a dense graph, with equivalent keyboard and mouse navigation. Keep the trail local to the visit. Browsing alone should leave [Explain coverage](TASK-ORDER_AI-GUIDED-VOCABULARY-LEARNING.md), review dates and results untouched.
+
+## How large is the graph?
+
+**Inspected locally.** The [OEWN 2026 core archive](../../DATA/dictionaries/oewn/2026/DATASET.md) supplies the following counts. The [predefined pack builder](../../vocabulary_machine/oewn_predefined.py) selects one meaning per entry for its reference cards. Use the original archive for the graph to preserve the other meanings.
+
+| Count | What was counted |
+|---:|---|
+| 128,063 | Distinct spelling strings, preserving capitalization |
+| 136,018 | Entries keyed by spelling and original part-of-speech key |
+| 185,181 | Individual senses linking entries to meanings |
+| 107,535 | Synsets, each representing one shared meaning |
+| 88,106 | Explicit broader-meaning links in the `hypernym` field |
+
+**AI suggestion.** Model each word entry and each shared meaning as a node. Keep the original sense ID on each entry-to-meaning link. Scope identities to the language, source and release. The first model would contain **243,553 nodes and 273,287 links** before adding other relation types. A narrower-meaning link can be read by following a broader-meaning link backwards. Show familiar words on screen and keep the IDs behind them.
+
+The counts can be reproduced by reading `src/yaml/entries-*.json` inside the ZIP, counting spelling keys, their part-of-speech records and each record's `sense` array. Count the IDs and sum the lengths of `hypernym` arrays across the noun, verb, adjective and adverb synset files. For the example above, inspect `08455525-n`, `09306921-n`, `01570669-v` and `08456118-n`.
+
+Two findings affect the design.
+
+- **Sparse areas.** 13,740 meanings have a single sense link and no broader or narrower link in this model. Other relation types may exist. Keep every entry reachable through search and the index, including unranked words, phrases and words without questions. Offer another starting word if there is nowhere to go.
+- **Crowded areas.** The verb meaning `00126072-v` for *change* has 433 incoming broader-meaning links. Show a few examples, the remaining count and a way to browse or filter the complete list. On the overview, reveal more labels as the learner zooms in. Explain connections from the source data. Spatial proximity alone cannot establish a topic, shared root or word history.
+
+## Which libraries could work?
+
+**Documentation reviewed.** These are candidates. Rendering speed, readability and integration with Lattice have yet to be measured.
+
+| Candidate | Best use in Lattice | Tradeoff to investigate |
+|---|---|---|
+| [Sigma.js and Graphology](https://www.sigmajs.org/) | A local browser map with pan, zoom and progressively visible labels. The project describes WebGL rendering at the scale of hundreds of thousands of nodes and edges. Try its [adjustable large graph demo](https://www.sigmajs.org/examples/core/large-graph/). | Drawing the graph, computing useful positions and reading word labels are separate challenges. Compare precomputed positions with a smaller view on the target hardware. |
+| [Netext with Textual](https://mahrz24.github.io/netext/user-guide/textual-widget/) | An interactive terminal diagram with clickable nodes and edges. Its [widget API](https://mahrz24.github.io/netext/api/textual-widget/) supports zoom and a viewport. | Lattice uses [prompt_toolkit](../../pyproject.toml). The Textual widget needs a separate view or integration work. Compare with a simple grouped list in the existing terminal. |
+| [Cytoscape.js](https://js.cytoscape.org/) | A browser view focused on one word, with styled relationships and built-in layout choices such as concentric rings. | Check dense branches and [label and edge costs](https://js.cytoscape.org/#performance) before considering the full map. |
+
+[Visuwords](https://visuwords.com/page/about) is a useful design reference. It lets people inspect WordNet definitions by touching nodes and drag nodes apart to clarify links. For Lattice, compare that freedom with a fixed arrangement where broader meanings stay above the word and narrower meanings below.
+
+## Recommendation and next design review
+
+**AI suggestion.** Start with a focused word view in a local browser using Sigma.js and Graphology, launched from **0. Explore Graph**. Give the learner an optional zoomed-out overview of the full graph. Keep the dictionary, layout data and browser assets local so exploration works offline without AI. Compare this with a terminal view of the same words before choosing a permanent interface.
+
+For a future prototype, use the same dictionary index and the same tasks in both views.
+
+1. Start without typing a word. Discover a new word and explain why it connects to the starting word.
+2. Follow **forest → rainforest**, go back and switch to the verb. Observe whether the learner notices why the neighbors changed.
+3. Browse the crowded *change* branch, a sparse meaning and an unranked phrase. Check that every entry and sense is accessible even if its label is hidden. Report reachable counts against the totals above.
+4. Capture both views, including a small terminal. Record time to first usable word, time to open a neighbor, peak memory and any label overlap or loss of focus. Measure the full map separately using actual OEWN data.
+5. Record which view makes it easiest to discover an unexpected word, explain the connection and return to a previous branch. Decide whether the full map adds enough value to keep, and whether opening a browser interrupts exploration.
+
+The next decision is the experience to prototype. Topic authoring, recommendations, grading and changes to Learn today remain separate work.
