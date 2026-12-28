@@ -1,6 +1,6 @@
 # Vocabulary Level Test Plan
 
-**Status**  Prototype implemented, assessment design proposed
+**Status**  Vocabulary prototype implemented. User-level grading is halted. Assessment grading proposals in this document are historical design notes and are not authorized for implementation.
 
 **Version**  0.4
 
@@ -65,9 +65,9 @@ Treat a **headword or lemma** as the item being tested. Do not infer that knowin
 
 The [result screen and series selection](../README.md#review-or-continue) report one round at a time. The selection rule uses observed responses to choose fresh items. It does not estimate ability. Opening a hint tells us only that the hint was displayed. A correct answer with a hint retains full credit in the round summary.
 
-### Proposed grading method
+### Halted grading proposal
 
-**AI suggestion, pending evaluation.** Grade evidence of word knowledge by task and frequency band. Keep a short check useful even when the sample cannot support a grade.
+**Halted by the creator.** Do not implement a vocabulary-level grade from this proposal. The following notes remain as historical discussion only. Existing item-level right/wrong feedback and round summaries do not assign the learner an overall vocabulary level.
 
 1. **Recognition.** For each band, report correct answers over all first attempts without a hint. Keep “Not sure” in that denominator. Show hint-opened results separately. A question with a hint can be replaced with a different unseen question for grading. Give the learner a practice setting in a future version so they can explore the controls outside a graded attempt.
 2. **Explanation.** Show the learner's ratings separately. For a later reviewed score, award 2 for the target sense in the learner's own words, 1 for a related meaning lacking an essential distinction and 0 for a conflicting meaning. For “eager”, wanting to begin captures the sense. Being ready alone leaves out desire. Keep uncertainty visible. Check agreement among reviewers before using this scale.

@@ -23,6 +23,10 @@ Rebuild the static data with `python -m vocabulary_machine.oewn_predefined`; ref
 
 The next method is **AI-guided vocabulary learning**. During Learn today, AI would help select a useful word from the learner's goals, prior answers, encountered language, word frequency and review needs, then build a sense-aware question for that session. This direction is recorded in [`TASK-ORDER_AI-GUIDED-VOCABULARY-LEARNING.md`](TASKS/TASK-ORDER_AI-GUIDED-VOCABULARY-LEARNING.md). It is proposed and not implemented.
 
+The long-term reusable test bank should accept community contributions and work toward full coverage over time. Accepted shared-bank items will record who authored them and carry the official stable authoring method ID `community_authored`. This contribution path is planned, not implemented. AI assistance will be recorded separately from contributor attribution.
+
+User-level grading is halted. Lattice may still show whether an individual multiple-choice answer was right or wrong and report what happened in a round. Do not turn those results into an overall vocabulary grade under the current direction. See the [assessment plan's halted grading proposal](VOCABULARY_LEVEL_TEST_PLAN.md#halted-grading-proposal).
+
 ## How the methods are selected
 
 The learner enters **Lattice → English → Vocabulary**. The plan shows **Learn today** and the current answer format. Clicking **Answer format** opens Multiple choice or Explain, saves the preference in the profile, then returns to the plan. **Settings** also exposes the format alongside method, review and count options. The learner starts a round with **Learn today** and does not need a separate command for each method.

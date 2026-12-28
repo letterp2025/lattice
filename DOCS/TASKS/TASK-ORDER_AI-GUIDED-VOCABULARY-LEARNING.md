@@ -2,6 +2,8 @@
 
 **Status: Proposed.** The creator wants Lattice to use AI during learning and form questions as the learner progresses through a language or subject. The first subject is English vocabulary. The main design problem is deciding which words are useful to teach next.
 
+The static all-word authoring attempt was too large to prepare reliably. Questions will be developed carefully along the learning path. The reusable test bank should support contributions from other community authors, with eventual full coverage as a long-term goal.
+
 ## Goal
 
 Build a learning path that introduces useful words, checks what the learner understands, and uses their activity to choose what to teach and review next. Generate the question for the selected word during the learning session. Do not require a finished static multiple-choice question for every dictionary entry.
@@ -90,6 +92,14 @@ Provide a command-line interface that an external AI can call repeatedly to crea
 
 Make repeated calls resumable and safe. Do not overwrite a reviewed item silently. Allow a correction to target an existing item by ID, preserve revision history, and make it possible to inspect or roll back an AI-created change. Keep API credentials outside the CLI data files and result records. The CLI itself can validate structure and source mapping, but must not claim that those checks prove a question is unambiguous or enjoyable.
 
+## Community authored test data
+
+Prepare the reusable question data for contributions from other people. Every contributed entry must record who authored it and how it was authored. The official stable authoring method ID for an accepted shared-bank entry is `community_authored`. Keep that ID stable in item records and public data. Store contributor identity in a stable `author_id` and a clear display attribution. A pseudonymous contributor identity can be used when the author does not want a public name.
+
+Record the exact source word, part of speech and sense, plus the entry's context, choices, hint, status, review history and revisions. Record whether AI assisted separately from the authoring method ID, so AI support does not erase who takes responsibility for a contribution. Draft, review-needed, approved, rejected and retired states must remain distinguishable. Only approved contributions enter the shared usable bank.
+
+Support careful growth toward eventual full word coverage through community contributions. Coverage is a long-term accounting goal. It does not require every OEWN entry to receive a question before learners can use the app. The authoring CLI must show which words and senses already have approved entries so contributors can fill gaps without creating duplicate or conflicting items.
+
 ## Learner progress
 
 Create an understandable state for each learned target. It should distinguish words that are new, currently being learned, due for review, understood in a recent answer, and still uncertain. Define how an answer and hint use change that state. Keep multiple senses distinct where the learner has encountered them separately.
@@ -117,12 +127,13 @@ Evaluate word selection separately from question quality. Ask whether introduced
 5. Build question generation around a specific source sense and answer format. Add checks for ambiguous or invalid output and a clear retry or skip path.
 6. Add a report action to each question and a review flow that stores enough information to reproduce the reported item.
 7. Build the external AI authoring CLI with a resumable uncovered-word workflow, structured validation and safe save or revision behavior.
-8. Connect generated learning to the existing Learn today flow and saved user profile. Add a clear message and authoring instructions when the usable prepared set is exhausted.
-9. Define PDF and text import, frequency-band reporting, word-form mapping, privacy handling and AI data boundaries.
-10. Evaluate usefulness of selected words, question clarity, distractor quality, report usefulness, progress updates and learner experience.
-11. Register the learning ways under stable IDs, let the learner select one, and store the selected ID in preferences and learning records.
-12. Keep automatic recommendations for the order of learning ways as a later task. Use evidence from learner progress and evaluations before recommending a sequence.
-13. Update the method guide, task index and coverage reporting to reflect the accepted runtime method. Retire static data only when the new flow has been implemented and its migration impact is understood.
+8. Define community attribution, the official `community_authored` method ID, review states, revision history and how approved contributions enter the shared bank.
+9. Connect generated learning to the existing Learn today flow and saved user profile. Add a clear message and authoring instructions when the usable prepared set is exhausted.
+10. Define PDF and text import, frequency-band reporting, word-form mapping, privacy handling and AI data boundaries.
+11. Evaluate usefulness of selected words, question clarity, distractor quality, report usefulness, progress updates and learner experience.
+12. Register the learning ways under stable IDs, let the learner select one, and store the selected ID in preferences and learning records.
+13. Keep automatic recommendations for the order of learning ways as a later task. Use evidence from learner progress and evaluations before recommending a sequence.
+14. Update the method guide, task index and coverage reporting to reflect the accepted runtime method. Retire static data only when the new flow has been implemented and its migration impact is understood.
 
 ## Acceptance criteria
 
@@ -137,11 +148,14 @@ Evaluate word selection separately from question quality. Ask whether introduced
 - [ ] Each question has a report action that records what the learner says is wrong and preserves the item for later review.
 - [ ] When usable prepared questions run out, Lattice tells the learner how to call AI to add more.
 - [ ] An external AI can use the CLI to create, validate, revise and safely save entries for uncovered words.
+- [ ] An accepted shared-bank entry records its contributor and uses the stable official authoring method ID `community_authored`.
+- [ ] Community contributors can add reviewed entries over time, with provenance, review states, revision history and duplicate checks supporting eventual full coverage.
 - [ ] The learning design evaluates topic paths, common words, word families, etymological walks, and learner-provided documents.
 - [ ] Each learning way has a stable ID, a separate learner-facing name, and can be selected directly by the learner.
 - [ ] Each group under a learning way has its own stable ID. The learner can browse and choose groups independently of the learning-way ID.
 - [ ] The selected learning way is saved in preferences and recorded in session and result data.
 - [ ] Any future recommended order of learning ways is based on learner evidence and remains separate from direct user selection.
 - [ ] Document import can identify words and report their source-based frequency bands with documented privacy behavior.
+- [ ] User-level grading remains halted unless the creator explicitly reopens and accepts a grading task. Existing item-level right/wrong feedback does not assign an overall vocabulary grade.
 
 [^duden-love]: [Duden, Grundschulwörterbuch: “Liebe und Gefühle”](https://cdn.duden.de/public_files/2019-12/GSWB_9783411060689_Sachwortschatz.pdf#page=3). The list includes a semantic group of feelings and actions. [Duden, “sich verlieben”](https://www.duden.de/rechtschreibung/verlieben) identifies it as a verb meaning to fall in love.

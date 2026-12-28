@@ -1,6 +1,6 @@
 # Task order 03 • Continue an assessment with fresh questions
 
-**Status**  Implemented. Runtime review pending. The sampling heuristic and [grading method](../VOCABULARY_LEVEL_TEST_PLAN.md#proposed-grading-method) are AI suggestions. Grading remains a proposal. See the [continuation rules](../../README.md#review-or-continue).
+**Status**  Implemented. Runtime review pending. The sampling heuristic remains a proposal. User-level grading is halted. See the [continuation rules](../../README.md#review-or-continue).
 
 ## Goal
 
