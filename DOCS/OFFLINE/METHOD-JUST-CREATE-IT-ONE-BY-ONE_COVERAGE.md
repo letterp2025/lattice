@@ -10,10 +10,10 @@
 ## Multiple-choice coverage
 
 - OEWN inventory: **136,018** word/POS records
-- Multiple-choice-ready items: **41 / 136,018 (0.0301%)**
-- Remaining: **135,977 (99.9699%)**
-- Items without a unique, complete multiple-choice set: **135,977**
-- Multiple-choice items with explicit review metadata: **1**
+- Multiple-choice-ready items: **1,041 / 136,018 (0.7653%)**
+- Remaining: **134,977 (99.2347%)**
+- Items without a unique, complete multiple-choice set: **134,977**
+- Multiple-choice items with explicit review metadata: **1,001**
 - Explain/reference data present: **136,018 / 136,018 (100.0000%)**; this does not count toward multiple-choice coverage
 - Draft items: **0**
 - Blocked items: **0**
@@ -25,12 +25,12 @@
 
 | Band/group | Inventory | MC-ready | MC remaining | % remaining | Explain/reference data |
 |---|---:|---:|---:|---:|---:|
-| 1 | 1,459 | 8 | 1,451 | 99.4517% | 1,459 |
-| 2 | 1,230 | 8 | 1,222 | 99.3496% | 1,230 |
-| 3 | 1,154 | 8 | 1,146 | 99.3068% | 1,154 |
-| 4 | 1,998 | 8 | 1,990 | 99.5996% | 1,998 |
-| 5 | 40,681 | 8 | 40,673 | 99.9803% | 40,681 |
-| unranked | 89,496 | 1 | 89,495 | 99.9989% | 89,496 |
+| 1 | 1,459 | 82 | 1,377 | 94.3797% | 1,459 |
+| 2 | 1,230 | 72 | 1,158 | 94.1463% | 1,230 |
+| 3 | 1,154 | 73 | 1,081 | 93.6742% | 1,154 |
+| 4 | 1,998 | 135 | 1,863 | 93.2432% | 1,998 |
+| 5 | 40,681 | 674 | 40,007 | 98.3432% | 40,681 |
+| unranked | 89,496 | 5 | 89,491 | 99.9944% | 89,496 |
 
 ## Data issues
 
@@ -38,7 +38,7 @@
 
 ## Next source item
 
-- `'tween` (adverb; OEWN POS `r`)
+- `'tween decks` (adverb; OEWN POS `r`)
 
 The checker compares the full OEWN inventory internally and keeps this report concise.
 Regenerate the static bank with `python -m vocabulary_machine.oewn_predefined`.

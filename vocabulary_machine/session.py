@@ -26,7 +26,7 @@ def create(pack, items, mode, respondent, response_language, state=None):
     for index, item in enumerate(items, 1):
         question = {k: item[k] for k in ("word", "pos", "context", "meaning", "hint",
                                          "sense", "rank", "band") if k in item}
-        if item.get("prompt"):
+        if mode == "explain" and item.get("prompt"):
             question["prompt"] = item["prompt"]
         question.update(id=f"q{index}", item_id=item["id"], source=item.get("source", pack["source"]))
         if state is not None:
