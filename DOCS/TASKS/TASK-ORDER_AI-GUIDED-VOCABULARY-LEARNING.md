@@ -42,12 +42,18 @@ These are different ways to learn vocabulary. Make each one selectable by the us
 
 | Stable ID | Learning way | Main activity |
 |---|---|---|
-| `topic_path` | Topic path | Learn common words through themes such as Place, Greeting, People, Food and Job. |
-| `word_family` | Word family | Explore a root, affixes and related forms together. |
+| `topic_path` | Topic path | Choose a themed group such as Place, Greeting, People, Food, Job or Romance and love. |
+| `word_family` | Word family | Explore a root, affixes and related forms together inside a group. |
 | `etymology_walk` | Etymology walk | Follow one selected word through its history and changes in meaning. |
 | `document_words` | Words from my document | Explore words found in a user-provided PDF or text and see their frequency bands. |
 
 The selected learning way must be saved with the learner's settings and recorded in each session and result. It determines how Lattice selects the next word and frames the learning activity. AI question generation can support each way while preserving the selected word and sense.
+
+The user also wants to see words grouped and choose a group to explore. Keep the learning-way ID separate from the chosen group ID. For example, the user can choose `topic_path` and then the German group `de.topic.romance_love`. A word-family group could use an ID such as `de.family.lieb`. Keep IDs stable when display labels or descriptions change.
+
+The German Romance and love group can contain words connected by topic, including **Liebe** (love), **lieben** (to love), **sich verlieben** (to fall in love), **verliebt** (in love), **Liebesbrief** (love letter), **Zuneigung** (affection) and **Beziehung** (relationship). Within it, the `lieb` family connects forms such as *Liebe*, *lieben*, *verlieben*, *verliebt* and *Liebesbrief*. Words such as *Zuneigung* and *Beziehung* belong to the topic group without being members of that same word family. Duden's children's dictionary groups words under “Liebe und Gefühle” and gives related examples including *lieben*, *sich verlieben* and *Liebe*.[^duden-love]
+
+This lets a learner first pick the subject they enjoy, then notice roots and word-form changes among words in that group. A topic group and a word family are related organizing tools, with different boundaries.
 
 These IDs identify the learning activity. They do not decide which activity the learner should do next. Keep selection and progress data suitable for future recommendations, but leave the recommended order of learning ways undecided until a later design and evaluation step. The learner remains able to choose a learning way directly.
 
@@ -133,6 +139,9 @@ Evaluate word selection separately from question quality. Ask whether introduced
 - [ ] An external AI can use the CLI to create, validate, revise and safely save entries for uncovered words.
 - [ ] The learning design evaluates topic paths, common words, word families, etymological walks, and learner-provided documents.
 - [ ] Each learning way has a stable ID, a separate learner-facing name, and can be selected directly by the learner.
+- [ ] Each group under a learning way has its own stable ID. The learner can browse and choose groups independently of the learning-way ID.
 - [ ] The selected learning way is saved in preferences and recorded in session and result data.
 - [ ] Any future recommended order of learning ways is based on learner evidence and remains separate from direct user selection.
 - [ ] Document import can identify words and report their source-based frequency bands with documented privacy behavior.
+
+[^duden-love]: [Duden, Grundschulwörterbuch: “Liebe und Gefühle”](https://cdn.duden.de/public_files/2019-12/GSWB_9783411060689_Sachwortschatz.pdf#page=3). The list includes a semantic group of feelings and actions. [Duden, “sich verlieben”](https://www.duden.de/rechtschreibung/verlieben) identifies it as a verb meaning to fall in love.
