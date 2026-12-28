@@ -303,18 +303,29 @@ def capture_tree(folder):
 
     folder.mkdir(parents=True, exist_ok=True)
     capture(folder, [Size(34, 104)], steps=iter([
-        ("home", "1"), ("english", "1"), ("plan", "0"), ("forest", "click:+5 more"),
-        ("remaining", "click:Back"), ("again", "click:camping"), ("camping", "click:shelter"),
-        ("shelter", "click:architecture"), ("architecture", "click:Esc Back"),
-        ("restored", "click:Esc Back"), ("camping-back", "click:Esc Back"),
-        ("forest-back", "click:chirp"), ("chirp", "click:Esc Back"),
-        ("sound-selected", "d"), ("topic-details", "1"), ("forest-again", "m"),
+        ("home", "1"), ("english", "1"), ("plan", "0"),
+        ("forest-first-group", "wait"), ("forest-two-groups", "wait"),
+        ("forest-three-groups", "click:Show remaining now"),
+        ("forest-all-groups", "click:+5 more"), ("remaining", "click:Back"),
+        ("forest-topic", "click:camping"), ("camping-first-group", "wait"),
+        ("camping-two-groups", "click:Show remaining now"),
+        ("camping-all-groups", "click:shelter"), ("shelter-first-group", "wait"),
+        ("shelter-two-groups", "click:Show remaining now"),
+        ("shelter-all-groups", "click:architecture"), ("architecture", "click:Esc Back"),
+        ("restored-shelter", "click:Esc Back"), ("restored-camping", "click:Esc Back"),
+        ("restored-forest", "click:chirp"), ("chirp-first-group", "wait"),
+        ("chirp-two-groups", "click:Esc Back"),
+        ("sound-selected", "d"), ("topic-details", "1"), ("forest-next-meaning", "m"),
         ("forest-land", "m"), ("forest-verb", "click:Q Close"),
         ("returned", "click:Home"), ("end", "4"),
     ]))
     capture(folder, [Size(16, 60)], steps=iter([
-        ("home", "1"), ("english", "1"), ("plan", "0"), ("forest", "\x1b[A"),
-        ("sounds", "\x1b[C"), ("chirp-preview", "\r"), ("chirp", "click:Esc Back"),
+        ("home", "1"), ("english", "1"), ("plan", "0"),
+        ("forest-first-group", "wait"), ("forest-two-groups", "wait"),
+        ("forest-three-groups", "wait"), ("forest-four-groups", "wait"),
+        ("forest-five-groups", "wait"), ("forest-six-groups", "click:Show remaining now"),
+        ("forest-sounds", "click:chirp"),
+        ("chirp-first-group", "click:Esc Back"),
         ("back", "/"), ("search", "rainforest\r"), ("rainforest", "q"),
         ("returned", "click:Home"), ("end", "4"),
     ]))

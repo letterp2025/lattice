@@ -1,5 +1,6 @@
 """Interactive and plain terminal views for the vocabulary tree."""
 
+import asyncio
 from dataclasses import replace
 import shutil
 from textwrap import wrap
@@ -23,6 +24,7 @@ WORD = "bold #ffcc87"
 FOCUS = "bold bg:#60d9c7 #102334"
 NODE = "bg:#203448 #edf2fa"
 TOPIC_MARK = "  · topic"
+REVEAL_INTERVAL = 0.8
 
 
 def clip(text, width):
@@ -55,9 +57,10 @@ def tree_rows(tree, width, height):
         text = lines[i] if i < visible - 1 else " ".join(lines[i:])
         rows.append([(TEXT, clip(text, width), "d")])
 
-    # Each branch has a heading and a row of choices. Prefer keeping all branches visible.
-    count = len(tree.branches)
-    available = height - len(rows) - 5
+    # Reveal one connection group at a time; users can still page through revealed groups.
+    count = tree.visible_count
+    total = len(tree.branches)
+    available = height - len(rows) - (7 if tree.has_more else 6)
     limit = max(1, available // 2)
     start = max(0, min(pos.row - limit + 1, count - limit))
     end = min(start + limit, count)
@@ -91,7 +94,8 @@ def tree_rows(tree, width, height):
         if roomy and row + 1 < end:
             rows.append([(LINE, "│", None)])
 
-    if len(rows) + 3 < height:
+    footer_count = 3 if tree.has_more else 2
+    if len(rows) + footer_count + 1 < height:
         rows.append([])
     if count:
         link = tree.branch.links[pos.column]
@@ -99,7 +103,7 @@ def tree_rows(tree, width, height):
         rows.append([(MUTED, clip(f"{link.word}  ·  {detail}", width), "d")])
     else:
         rows.append([(MUTED, "No links here. Search or try Surprise me.", None)])
-    if len(rows) + 2 < height:
+    if len(rows) + footer_count < height:
         rows.append([])
     rows.append([(MUTED, "↑", "up"), (MUTED, "↓ Branch   ", "down"),
                  (MUTED, "←", "left"), (MUTED, "→ Word   ", "right"), (LABEL, "Enter Open", "enter"),
@@ -109,13 +113,39 @@ def tree_rows(tree, width, height):
                  (MUTED, "   ", None), (LABEL, "Esc Back", "escape"), (MUTED, "   ", None),
                  (LABEL, "Q Close", "q"),
                  (MUTED, "   ", None), (LABEL, "+ All", "all")])
+    if tree.has_more:
+        rows.append([(LABEL, f"N  Show remaining now  ·  {total - count} left", "reveal")])
     return rows
 
 
 def screen(tree):
     keys = KeyBindings()
+    reveal_task = None
+
+    def stop_auto_reveal():
+        nonlocal reveal_task
+        if reveal_task and not reveal_task.done():
+            reveal_task.cancel()
+        reveal_task = None
+
+    async def auto_reveal():
+        try:
+            while tree.has_more:
+                await asyncio.sleep(REVEAL_INTERVAL)
+                if tree.reveal_next():
+                    app.invalidate()
+        except asyncio.CancelledError:
+            pass
+
+    def start_auto_reveal():
+        nonlocal reveal_task
+        stop_auto_reveal()
+        if tree.has_more:
+            reveal_task = app.create_background_task(auto_reveal())
 
     def choose(action):
+        previous = (tree.pos.word, tree.pos.sense)
+        stop_auto_reveal()
         if isinstance(action, tuple):
             kind, row, *column = action
             if kind in ("all", "more"):
@@ -135,11 +165,15 @@ def screen(tree):
                 return
         elif action == "m":
             tree.next_meaning()
+        elif action in ("n", "reveal"):
+            tree.reveal_remaining()
         elif action == "r":
             tree.surprise()
         elif isinstance(action, str):
             app.exit(result=action)
             return
+        if previous != (tree.pos.word, tree.pos.sense):
+            start_auto_reveal()
         app.invalidate()
 
     def click(action):
@@ -148,7 +182,7 @@ def screen(tree):
                 choose(action)
         return handle
 
-    for key in ("up", "down", "left", "right", "tab", "enter", "escape", "m", "r", "q", "/", "d"):
+    for key in ("up", "down", "left", "right", "tab", "enter", "escape", "m", "n", "r", "q", "/", "d"):
         keys.add(key, eager=True)(lambda event, k=key: choose(k))
         if len(key) == 1 and key.isalpha():
             keys.add(key.upper(), eager=True)(lambda event, k=key: choose(k))
@@ -172,7 +206,7 @@ def screen(tree):
 
     control = FormattedTextControl(content, focusable=True, show_cursor=False)
     app = Application(layout=Layout(Window(control)), key_bindings=keys, mouse_support=True, full_screen=True)
-    return app.run()
+    return app.run(pre_run=start_auto_reveal)
 
 
 def pick(title, choices, plain, *, surprise=False, more=False):
@@ -203,11 +237,13 @@ def pick(title, choices, plain, *, surprise=False, more=False):
 
 def text_menu(tree):
     start = tree.pos.row // 5 * 5
-    branches = tree.branches[start:start + 5]
+    branches = tree.branches[start:min(start + 5, tree.visible_count)]
     options = {f"branch-{i}": f"{heading(b)}{TOPIC_MARK if b.is_topic else ''} ({len(b.links)})"
                for i, b in enumerate(branches, start)}
-    if len(tree.branches) > 5:
-        options["next"] = "More branches" if start + 5 < len(tree.branches) else "First branches"
+    if tree.visible_count > 5:
+        options["next"] = "More branches" if start + 5 < tree.visible_count else "First branches"
+    if tree.has_more:
+        options["reveal"] = f"Show remaining groups now ({len(tree.branches) - tree.visible_count} left)"
     options.update(search="Search", meaning="Next meaning", close="Close graph", back="Back")
     answer = terminal.menu("Explore Graph", f"{tree.pos.word}  {tree.info}\n{tree.definition}", options, True)
     if answer == "close":
@@ -215,8 +251,11 @@ def text_menu(tree):
     if answer.startswith("branch-"):
         tree.pos = replace(tree.pos, row=int(answer.removeprefix("branch-")), column=0)
         return "all"
+    if answer == "reveal":
+        tree.reveal_remaining()
+        return None
     if answer == "next":
-        tree.pos = replace(tree.pos, row=start + 5 if start + 5 < len(tree.branches) else 0, column=0)
+        tree.pos = replace(tree.pos, row=start + 5 if start + 5 < tree.visible_count else 0, column=0)
     elif answer == "search":
         return "/"
     elif answer == "meaning":

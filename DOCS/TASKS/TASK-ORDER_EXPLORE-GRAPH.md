@@ -1,23 +1,29 @@
 # Explore Graph for English vocabulary
 
-**Status** B · Tree is implemented in English → Vocabulary. [Conversational headings and stable branch IDs](#branches-that-speak-to-the-learner) are in the app. Learner review is open. The browser map remains a proposal.
+**Status** B: Tree and automatic connection reveal are implemented in English -> Vocabulary. Conversational headings and stable branch IDs are in the app. Learner review is open. The browser map remains a proposal.
 
 ## Current implementation
 
 Open **0. Explore Graph** from the built-in English Vocabulary screen. [Controls and examples](../../README.md#explore-graph) cover the interactive tree. The [menu renderer](../../vocabulary_machine/terminal.py) starts numbering at zero for this menu and keeps Learn today selected when available. The tree also opens when the current plan has no questions. Custom packs do not use this English graph.
 
-The [word tree](../../vocabulary_machine/word_tree.py) indexes OEWN synset members, meanings and incoming category links when opened. It also reads member, part and substance relations. The [terminal view](../../vocabulary_machine/explore.py) displays a few choices per branch with access to all remaining choices. Search looks up spellings or prefixes independently of rank, question availability or topic membership. Back restores the previous word, sense, branch and selection for the duration of the visit. Browsing creates no learning record.
+The [word tree](../../vocabulary_machine/word_tree.py) indexes OEWN synset members, meanings and incoming category links when opened. It also reads member, part and substance relations. The [terminal view](../../vocabulary_machine/explore.py) reveals one connection group at a time, with up to three choices per branch and access to all remaining choices. Search looks up spellings or prefixes independently of rank, question availability or topic membership. Back restores the previous word, sense, revealed groups, branch and selection for the duration of the visit. Browsing creates no learning record.
+
+### Progressive connection reveal
+
+**Implemented for learner review.** Opening a word shows its headword, meaning and first connection group. The remaining groups appear automatically, one every 0.8 seconds, in top-to-bottom order. Any keyboard or mouse input stops the sequence so the tree does not move while the learner acts. Press N or click **Show remaining now** to reveal the rest immediately. The compact text fallback does not animate; it offers **Show remaining groups now** to display all groups immediately. Back restores the previous word and its revealed groups, then resumes the sequence if any groups remain.
+
+This is a short, timed sequence that lets the learner see each relationship group arrive separately. The 0.8-second interval is an initial design choice for learner review.
 
 Eight [starter topic groups](../../vocabulary_machine/packs/en-topics.json) use stable IDs under `en.topic.`. Each member gives a spelling, a specific OEWN synset and a Lattice-authored example. The tree marks authored invitations with **· topic**. Details names the source. The separate [learning ways proposal](TASK-ORDER_AI-GUIDED-VOCABULARY-LEARNING.md#selectable-learning-ways) still covers future topic selection in Learn today.
 
-**Previewed.** From the repository root, run the commands below separately to open Tree directly or capture the integrated walkthrough with an isolated profile.
+**Previewed.** From the repository root, run the commands below separately to open Tree directly or capture the automatic reveal walkthrough with an isolated profile.
 
 ```powershell
 .\.venv\Scripts\python.exe preview_graph.py
-.\.venv\Scripts\python.exe preview_graph.py --capture build\branch-prompts
+.\.venv\Scripts\python.exe preview_graph.py --capture build\auto-reveal
 ```
 
-Reviewed the 104 × 34 rendered screen in `build/tree/104x34-forest.html`. Simulated menu input opened 0, showed the five remaining forest types, followed **forest → camping → shelter → architecture**, returned to shelter with architecture selected, and closed to Vocabulary. A separate 60 × 16 preview scrolled to Forest sounds, opened chirp, restored the selection and searched for rainforest. Native terminal mouse behavior remains unverified.
+The integrated capture records automatic group-by-group reveal at 104 by 34 and 60 by 16, the camping to shelter to architecture path, Back restoration, and the Forest sounds group. It also captures the immediate reveal-rest control. The first three group states were reviewed at 104 by 34, and the automatic small-terminal sequence was reviewed at 60 by 16. Native terminal mouse behavior remains unverified.
 
 ## Creator direction
 
@@ -213,13 +219,13 @@ The local dictionary, topic data and lookup indexes still load into memory when 
 
 ### Preview review
 
-**Reviewed in the terminal simulator.** Compare the original local `build/tree/104x34-forest.html` with `build/branch-prompts/104x34-forest.html`. The latter directory also contains the 60 × 16 previews. Captures are local and ignored by Git.
+**Reviewed in the terminal simulator.** The local `build/auto-reveal/` captures show the first group, later automatic reveals, an immediate reveal-rest action, and branch paging at both terminal sizes. Captures and screenshot renders are local and ignored by Git.
 
-- The wide tree showed all seven forest branches. The five remaining kinds opened from **+5 more**. The path through camping, shelter and architecture returned to shelter with architecture selected.
-- At 60 × 16, the topic invitation and marker fit together. Opening *chirp* changed the invitation. Back restored the selection, and search opened *rainforest*.
-- In the wide view, Details identified the Forest sounds topic and displayed the authored example. Changing the noun meaning and switching to the verb showed different connections.
+- At 104 by 34, groups appeared one by one on the timer. Pressing or clicking **Show remaining now** displayed the rest immediately.
+- At 60 by 16, the view followed the newly revealed group so it stayed visible. The flow opened *chirp*, returned to Forest sounds, and reached search.
+- The integrated preview preserves revealed groups on Back through **forest -> camping -> shelter -> architecture**. Details and meaning changes remain in the walkthrough.
 
-**Open review.** Check whether learners can predict the connection before opening a word. Review unusual phrases, abstract nouns and long words across more entries. Native terminal clicks and the quality of every dictionary relationship remain unverified.
+**Open review.** Check whether the 0.8-second pace feels calm and gives the learner time to notice each group. Review unusual phrases, abstract nouns and long words across more entries. Native terminal clicks and dictionary relationship quality remain unverified.
 
 ## Possible later browser comparison
 

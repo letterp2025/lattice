@@ -49,6 +49,8 @@ Under **What can it include?**, open **tree** to explore its parts. Or follow **
 
 Headings adapt to the word you’re exploring. From *forest*, **What might you hear in a forest?** leads to *rustle*, *chirp* and *crackle*. Open *chirp* and the same group invites you to **Imagine the sounds of the woods…** with a path back to *forest*. All headings come from local language files.
 
+Opening a word shows its definition and first connection group. The remaining groups appear automatically, one every 0.8 seconds. Any key or click stops the sequence so the tree does not move while you act. Press **N** or click **Show remaining now** to reveal the rest immediately. The compact text fallback does not animate; choose **Show remaining groups now** to display all groups immediately. Back restores the previous word and its reveal progress, then resumes the sequence if groups remain.
+
 Click a word to open it. Use ↑ and ↓ to choose a branch, ← and → to preview a word, and Enter to open it. Click **+5 more** to see the remaining five words in a group of eight, or press **+** for the entire branch. **R** picks a random word from the selected branch. **M** changes the meaning, **D** shows the full definitions, and **/** searches by spelling or prefix. **Esc** retraces your path and **Q** closes the tree. Small windows and plain mode use numbered menus.
 
 ## Controls

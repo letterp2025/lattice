@@ -82,6 +82,7 @@ class Position:
     sense: str
     row: int = 0
     column: int = 0
+    revealed: int = 1
 
 
 class WordTree:
@@ -182,20 +183,47 @@ class WordTree:
                 short_label=topic.label, links=Choices(topic.members, skip=index),
             ))
 
+        self.revealed = min(max(position.revealed, 1 if self.branches else 0), len(self.branches))
+        row = min(position.row, max(self.revealed - 1, 0))
+        column = min(position.column, len(self.branches[row].links) - 1) if self.branches else 0
+        self.pos = replace(position, row=row, column=column)
+
+    @property
+    def visible_count(self):
+        return self.revealed
+
+    @property
+    def has_more(self):
+        return self.revealed < len(self.branches)
+
+    def reveal_next(self):
+        """Reveal one more connection group and focus it."""
+        if not self.has_more:
+            return False
+        self.pos = replace(self.pos, row=self.revealed, column=0)
+        self.revealed += 1
+        return True
+
+    def reveal_remaining(self):
+        """Show all groups immediately and focus the last one revealed."""
+        if self.has_more:
+            self.pos = replace(self.pos, row=len(self.branches) - 1, column=0)
+        self.revealed = len(self.branches)
+
     @property
     def branch(self):
         return self.branches[self.pos.row]
 
     def move(self, step, *, vertical=False):
-        if not self.branches:
+        if not self.visible_count:
             return
         if vertical:
-            self.pos = replace(self.pos, row=(self.pos.row + step) % len(self.branches), column=0)
+            self.pos = replace(self.pos, row=(self.pos.row + step) % self.visible_count, column=0)
         else:
             self.pos = replace(self.pos, column=(self.pos.column + step) % len(self.branch.links))
 
     def open(self, link):
-        self.trail.append(self.pos)
+        self.trail.append(replace(self.pos, revealed=self.revealed))
         self.restore(Position(link.word, link.sense))
 
     def back(self):

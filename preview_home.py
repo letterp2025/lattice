@@ -84,6 +84,8 @@ def capture(folder, sizes, extended=False, steps=None):
             if keys == "finish":
                 app.exit(result=("exit", False))
                 return
+            if keys == "wait":
+                return
             if keys.startswith("click:"):
                 target = keys.removeprefix("click:")
                 y, x = next((i, row.index(target) + 1) for i, row in enumerate(lines, 1) if target in row)
@@ -97,9 +99,9 @@ def capture(folder, sizes, extended=False, steps=None):
         else:
             app.exit(result=("exit", False))
 
-    def run(app):
+    def run(app, *args, **kwargs):
         app.after_render += render
-        return original(app)
+        return original(app, *args, **kwargs)
 
     with create_pipe_input() as pipe, create_app_session(input=pipe, output=output), \
             patch.object(Application, "run", run), patch("vocabulary_machine.terminal.shutil.get_terminal_size",
