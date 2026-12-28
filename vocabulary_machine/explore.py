@@ -3,6 +3,7 @@
 import asyncio
 from contextlib import closing
 from dataclasses import replace
+from datetime import datetime
 from functools import partial
 import shutil
 
@@ -160,7 +161,7 @@ def body_rows(tree, width, height, progress):
     return rows
 
 
-def footer_rows(tree, width):
+def footer_rows(tree, width, record=None):
     """Keep the answer field above the pinned navigation controls."""
     if tree.visible_count:
         link = tree.branch.links[tree.pos.column]
@@ -186,18 +187,23 @@ def footer_rows(tree, width):
         left = len(tree.branches) - tree.visible_count
         label = "N Show rest" if width < 70 else "N  Show remaining now"
         reveal = [(LABEL, f"{label}  \u00b7  {left} left", "reveal")]
-    prompt, field = [], []
-    if tree.testing:
+    prompt, field, history = [], [], []
+    if record and record["word_checks"]:
+        count = record["word_checks"]
+        history = [(LABEL, f"H History  ·  {count} check" + ("s" if count != 1 else "") + " for this word", "history")]
+    if tree.testing and record and record["test_count"]:
+        prompt = [(GROUP, f"Saved rating  ·  {RATINGS[record['last_rating']]}", None)]
+        field = [(LABEL, "E Try again", "explain")]
+    elif tree.testing:
         prompt = [(GROUP, clip(f"Explain {tree.pos.word} in your own words", width), "explain")]
         field = [(NODE, " > Click or press E to type".ljust(width), "explain")]
-    return [reveal, prompt, field, [], [], detail_row, row_one, row_two]
+    return [reveal, prompt, field, history, [], detail_row, row_one, row_two]
 
 
-def comparison_rows(answer, definition, width, page):
-    """Page long explanations inside the footer without displacing the tree."""
+def wrap_entries(entries, width):
     lines = []
-    for label, value in (("You", answer), ("Definition", definition)):
-        line = f"{label}  "
+    for label, value in entries:
+        line = f"{label}  " if label else ""
         for part in value.split():
             if get_cwidth(line + part) > width:
                 lines.append(line.rstrip())
@@ -209,6 +215,47 @@ def comparison_rows(answer, definition, width, page):
                 line += char
             line += " "
         lines.append(line.rstrip())
+    return lines
+
+
+def history_entries(tree, progress):
+    """Show each saved answer alongside its meaning, timestamp and self-rating."""
+    word = tree.pos.word
+    attempts, summaries = progress.history(word)
+    senses = tree.senses[word]
+    entries = []
+    for item in attempts:
+        number = senses.index(item["sense_id"]) + 1
+        stamp = datetime.fromisoformat(item["tested_at"]).astimezone().strftime("%Y-%m-%d %H:%M:%S")
+        entries.append(("", f"{stamp}  ·  Meaning {number}/{len(senses)}  ·  {RATINGS[item['rating']]}"))
+        entries.append(("You", item["explanation"]))
+    earlier = sum(row["test_count"] for row in summaries) - len(attempts)
+    if earlier:
+        entries.append(("", f"Earlier checks without saved answers: {earlier}"))
+        for row in summaries:
+            number = senses.index(row["sense_id"]) + 1
+            totals = ", ".join(f"{RATINGS[key]} {row[column]}" for key, column in
+                               explore_progress.RATING_COLUMNS.items() if row[column])
+            entries.append((f"Meaning {number}/{len(senses)} overall", totals))
+    return entries
+
+
+def history_rows(entries, width, page):
+    lines = wrap_entries(entries, width)
+    pages = max(1, (len(lines) + 5) // 6)
+    page = min(max(0, page), pages - 1)
+    rows = [[(GROUP, "Answer history", None), (MUTED, f"   {page + 1}/{pages}", None)]]
+    rows.extend([(TEXT, line, None)] for line in lines[page * 6:page * 6 + 6])
+    rows.extend([[] for _ in range(7 - len(rows))])
+    controls = [(LABEL, "Esc Back", "cancel")]
+    if pages > 1:
+        controls.extend([(LABEL, "    ↑ Previous", "up"), (LABEL, "   ↓ Next", "down")])
+    return [*rows, controls], page
+
+
+def comparison_rows(answer, definition, width, page):
+    """Page long explanations inside the footer without displacing the tree."""
+    lines = wrap_entries([("You", answer), ("Definition", definition)], width)
     pages = (len(lines) + 2) // 3
     page = min(max(0, page), pages - 1)
     rows = [[(TEXT, line, None)] for line in lines[page * 3:page * 3 + 3]]
@@ -228,6 +275,7 @@ def screen(tree, progress):
     keys = KeyBindings()
     reveal_task = None
     phase = "browse"
+    history = []
     page = 0
     message = ""
     editor = TextArea(multiline=False, prompt=" > ", height=1, style=NODE, wrap_lines=False)
@@ -280,7 +328,7 @@ def screen(tree, progress):
         app.invalidate()
 
     def dispatch(action):
-        nonlocal phase, page, message
+        nonlocal phase, page, message, history
         if action == "q":
             app.exit(result="q")
             return
@@ -296,15 +344,16 @@ def screen(tree, progress):
                 phase, page = "compare", 0
                 app.layout.focus(body)
                 return
-            if phase == "compare" and action in ("up", "down"):
+            if phase in ("compare", "history") and action in ("up", "down"):
                 page += 1 if action == "down" else -1
                 return
             navigate = isinstance(action, tuple) or action == "m"
             if phase == "compare" and action in RATINGS:
-                progress.rate(tree.pos.word, tree.pos.sense, action)
+                progress.rate(tree.pos.word, tree.pos.sense, action, editor.text)
             elif action != "cancel" and not navigate:
                 return
             phase = "browse"
+            history = []
             editor.text = ""
             app.layout.focus(body)
             progress.show(tree.pos)
@@ -312,6 +361,13 @@ def screen(tree, progress):
                 return
         if action == "test":
             tree.testing = not tree.testing
+            return
+        if action == "history":
+            history = history_entries(tree, progress)
+            if history:
+                stop_auto_reveal()
+                progress.pause()
+                phase, page = "history", 0
             return
         if action == "explain":
             stop_auto_reveal()
@@ -365,13 +421,14 @@ def screen(tree, progress):
     for key in ("up", "down", "left", "right", "tab", "enter", "escape", "m", "n", "r", "q", "/", "d"):
         bind(key, key, browsing)
     bind("t", "test", browsing)
+    bind("h", "history", browsing)
     bind("+", "all", browsing)
     bind("e", "explain", browsing & Condition(lambda: tree.testing))
     bind("escape", "cancel", ~browsing)
     bind("f3", "clear", editing)
     bind("enter", "compare", editing)
     for key in ("up", "down"):
-        bind(key, key, comparing)
+        bind(key, key, ~browsing & ~editing)
     for number, code in enumerate(STATUS_CONTEXT, 1):
         bind(str(number), code, comparing)
     keys.add("c-c")(lambda event: choose("q"))
@@ -395,8 +452,11 @@ def screen(tree, progress):
                     [(GROUP, message, None)]]
         elif phase == "compare":
             rows, page = comparison_rows(editor.text, tree.definition, width, page)
+        elif phase == "history":
+            rows, page = history_rows(history, width, page)
         else:
-            rows = footer_rows(tree, width)
+            _, record = progress.status(tree.pos.word, tree.pos.sense)
+            rows = footer_rows(tree, width, record)
         margin = " " * ((columns - width) // 2)
         fragments = [("", margin)]
         for index, row in enumerate(rows):
@@ -465,8 +525,11 @@ def text_menu(tree, progress):
         options["next"] = "More branches" if start + 5 < tree.visible_count else "First branches"
     if tree.has_more:
         options["reveal"] = f"Show remaining groups now ({len(tree.branches) - tree.visible_count} left)"
+    _, record = progress.status(tree.pos.word, tree.pos.sense)
     if tree.testing:
-        options["explain"] = "Explain this meaning"
+        options["explain"] = "Try again" if record["test_count"] else "Explain this meaning"
+    if record["word_checks"]:
+        options["history"] = "Answer history"
     options.update(test="Switch to Explore" if tree.testing else "Switch to Test", search="Search", meaning="Next meaning",
                    close="Close graph", back="Back")
     explored, percentage = progress.coverage(len(tree.senses))
@@ -486,8 +549,8 @@ def text_menu(tree, progress):
     if answer == "test":
         tree.testing = not tree.testing
         return None
-    if answer == "explain":
-        return "explain"
+    if answer in ("explain", "history"):
+        return answer
     if answer == "next":
         tree.pos = replace(tree.pos, row=start + 5 if start + 5 < tree.visible_count else 0, column=0)
     elif answer == "search":
@@ -522,7 +585,7 @@ def plain_recall(tree, progress):
         rating, _ = terminal.plain(title, feedback, options, None, guided=True)
     except terminal.Back:
         return
-    progress.rate(word, sense, rating)
+    progress.rate(word, sense, rating, explanation)
 
 
 def explore(plain=False, start="forest", root=None):
@@ -552,6 +615,9 @@ def explore(plain=False, start="forest", root=None):
                     tree.open(matches[index])
             elif action == "explain":
                 plain_recall(tree, progress)
+            elif action == "history":
+                lines = wrap_entries(history_entries(tree, progress), max(30, w - 2))
+                terminal.menu("Answer history", "\n".join(lines), {"back": "Back"}, True)
             elif (isinstance(action, tuple) or action == "all") and tree.branches:
                 mode, row = action if isinstance(action, tuple) else ("all", tree.pos.row)
                 branch = tree.branches[row]

@@ -26,12 +26,13 @@ Keep the word and coverage header pinned at the top and the selected-word detail
 |---|---|
 | `words` | Exact spelling, first and last opening time, opening count, and accumulated viewing seconds. |
 | `meanings` | Spelling and OEWN synset, check count, last check time and rating, and counts for each self-rating. |
+| `attempts` | One row per completed check with spelling, synset, answer text, self-rating and timestamp. |
 
 The top of Explore Graph shows explored spellings out of the dictionary spelling count and the percentage covered. Graph word buttons use the spelling-wide profile record: unopened spellings use the New color and opened spellings use the Seen color, across all their meanings. A meaning's latest self-rating appears in the selected meaning's top status line; it does not change the word button's exposure color. Time and opening count stay visible as spelling-level exposure information and do not imply understanding. The [status records task order](TASK-ORDER_EXPLORE-STATUS-RECORDS.md) defines this split between global word exposure and sense-specific recall ratings.
 
 **Explore mode** is the default. It shows the current definition and connection groups. Press **T** to browse in Test mode with definitions hidden. Click the answer field or press **E** to type. **Show definition** compares the answer inline and makes the four self-ratings available. Saving a rating updates the selected meaning and returns to browsing in Test mode. Press **T** again to restore Explore mode. Do not claim the self-rating is an objective vocabulary-level score.
 
-Progress is private to the active profile and scoped to `oewn:2026`. Opening a word records a visit; leaving it adds elapsed viewing time. Recall data is sense-specific while coverage counts distinct dictionary spellings. Custom language packs and other languages do not share this file. The typed explanation is not retained in this first version; only the recall rating and summary are saved.
+Progress is private to the active profile and scoped to `oewn:2026`. Opening a word records a visit. Leaving it adds elapsed viewing time. Recall data is sense-specific while coverage counts distinct dictionary spellings. Custom language packs and other languages do not share this file. After rating, **E Try again** starts another attempt. **H History** lists saved answers and ratings for the word across meanings.
 
 **Subtasks completed**
 

@@ -14,6 +14,7 @@ Use the active profile's Explore Graph database in [`explore_progress.py`](../..
 
 - `words` has one row per spelling. It records first and last opening times, opening count, and accumulated viewing seconds. This is the profile-wide record across every OEWN meaning for that spelling.
 - `meanings` has one row per spelling and OEWN sense after a completed recall check. It records the check count, last check, latest self-rating, and rating totals.
+- `attempts` stores the answer text, self-rating, spelling, OEWN sense and UTC timestamp for each newly completed check. The summary and attempt are saved in one transaction. Older profiles keep their summaries. **H History** identifies earlier checks without stored text.
 
 | Display | Profile evidence | Effect |
 |---|---|---|

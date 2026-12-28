@@ -59,7 +59,9 @@ The top of the graph shows how many distinct dictionary spellings you have opene
 
 Press **T** or click **T Test** to keep exploring the same tree with definitions hidden. Follow links, search or change meanings freely. Press **T** again to restore definitions.
 
-To check a word, click the answer field below the branches or press **E**. Type your explanation, then press **Enter** or click **Show definition**. The footer compares the two texts. Use Up and Down to read longer answers. Only now do the four rating buttons appear. Click one or press **1 Missed**, **2 Not sure**, **3 Partly** or **4 Got it**. **Esc** cancels without saving. Either way, the definition disappears and you continue in Test mode. The profile stores the rating and check count for that meaning. Your typed explanation is discarded.
+To check a word, click the answer field below the branches or press **E**. Type your explanation, then press **Enter** or click **Show definition**. The footer compares the two texts. Use Up and Down to read longer answers. Only now do the four rating buttons appear. Click one or press **1 Missed**, **2 Not sure**, **3 Partly** or **4 Got it**. **Esc** cancels without saving.
+
+Choosing a rating saves your explanation, self-rating, meaning and timestamp in your local profile. The graph hides the definition and shows **Saved rating**. Continue browsing in Test mode or choose **E Try again**. Press **H** in either mode to review this word's checks across all meanings, newest first. Older versions kept rating totals without answer text. History identifies these earlier checks separately.
 
 Click a word to open it. Use ↑ and ↓ to choose a branch, ← and → to preview a word, and Enter to open it. Click **+5 more** to see the remaining five words in a group of eight, or press **+** for the entire branch. **R** picks a random word from the selected branch. **M** changes the meaning, **D** shows details, and **/** searches by spelling or prefix. **Esc** retraces your path and **Q** closes the tree. Small windows and plain mode use numbered menus.
 

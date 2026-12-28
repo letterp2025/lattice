@@ -30,6 +30,49 @@ class ExploreProgressStatusTests(unittest.TestCase):
             status, row = store.status("forest", "a")
             self.assertEqual((status, row["test_count"], row["open_count"]), ("partly", 1, 1))
             self.assertIsNotNone(store.started)
+            attempts, _ = store.history("forest")
+            self.assertEqual([a["explanation"] for a in attempts], ["A grove of trees"])
+            footer = str(explore.footer_rows(tree, 58, row))
+            self.assertIn("Saved rating", footer)
+            self.assertIn("Try again", footer)
+            self.assertNotIn("Click or press E", footer)
+
+    def test_repeated_answers_and_ratings_survive_restart_across_meanings(self):
+        tree = SimpleNamespace(pos=Position("forest", "a"), senses={"forest": ["a", "b"]})
+        with tempfile.TemporaryDirectory() as folder:
+            with closing(Store(Path(folder))) as store:
+                store.show(tree.pos)
+                store.rate("forest", "a", "missed", "A meadow")
+                store.rate("forest", "b", "partly", "A wooded place")
+                store.rate("forest", "a", "got_it", "Trees growing together")
+            with closing(Store(Path(folder))) as store:
+                attempts, _ = store.history("forest")
+                self.assertEqual([(a["sense_id"], a["rating"], a["explanation"]) for a in attempts],
+                                 [("a", "got_it", "Trees growing together"),
+                                  ("b", "partly", "A wooded place"), ("a", "missed", "A meadow")])
+                self.assertTrue(all(a["tested_at"] for a in attempts))
+                self.assertFalse(store.history("tree")[0])
+                _, row = store.status("forest", "a")
+                self.assertEqual((row["word_checks"], row["test_count"]), (3, 2))
+                self.assertIn("Meaning 2/2", str(explore.history_entries(tree, store)))
+
+    def test_previous_summary_is_preserved_without_inventing_previous_answers(self):
+        tree = SimpleNamespace(pos=Position("forest", "a"), senses={"forest": ["a"]})
+        with tempfile.TemporaryDirectory() as folder:
+            with closing(Store(Path(folder))) as store:
+                store.show(tree.pos)
+                with store.db:
+                    store.db.execute("DROP TABLE attempts")
+                    store.db.execute("""INSERT INTO meanings
+                        (spelling, sense_id, test_count, last_rating, partly_count)
+                        VALUES ('forest', 'a', 2, 'partly', 2)""")
+            with closing(Store(Path(folder))) as store:
+                store.rate("forest", "a", "got_it", "A stand of trees")
+                history = str(explore.history_entries(tree, store))
+                self.assertIn("without saved answers: 2", history)
+                self.assertIn("Partly 2", history)
+                self.assertIn("A stand of trees", history)
+                self.assertEqual(store.status("forest", "a")[1]["test_count"], 3)
 
     def test_test_mode_hides_both_definitions_and_keeps_topic_examples(self):
         link = SimpleNamespace(word="wood", sense="a", example="")
@@ -126,7 +169,7 @@ class ExploreProgressStatusTests(unittest.TestCase):
                 self.assertEqual(store.status("forest", "sense-b")[0], "explored")
 
                 # A completed self-rating applies only to the selected sense.
-                store.rate("forest", "sense-a", "partly")
+                store.rate("forest", "sense-a", "partly", "A group of trees.")
                 self.assertEqual(store.exposure_status("forest")[0], "seen")
                 self.assertEqual(store.status("forest", "sense-a")[0], "partly")
                 self.assertEqual(store.status("forest", "sense-b")[0], "explored")

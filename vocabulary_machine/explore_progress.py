@@ -71,6 +71,18 @@ class Store:
                     ))
                 elif metadata != {"schema": "1", "language": LANGUAGE, "dictionary": DICTIONARY}:
                     raise ValueError(f"Unsupported Explore Graph progress database: {self.path}")
+                # Existing profiles have rating totals but no previous answer text.
+                self.db.execute("""CREATE TABLE IF NOT EXISTS attempts (
+                    id INTEGER PRIMARY KEY,
+                    spelling TEXT NOT NULL,
+                    sense_id TEXT NOT NULL,
+                    tested_at TEXT NOT NULL,
+                    explanation TEXT NOT NULL,
+                    rating TEXT NOT NULL,
+                    FOREIGN KEY (spelling, sense_id) REFERENCES meanings(spelling, sense_id)
+                        ON DELETE CASCADE
+                )""")
+                self.db.execute("CREATE INDEX IF NOT EXISTS attempts_by_word ON attempts(spelling, id)")
         except sqlite3.Error as error:
             raise ValueError(f"Cannot open Explore Graph progress database: {error}") from error
 
@@ -122,9 +134,11 @@ class Store:
         self.current = position.word
         self.started = monotonic()
 
-    def rate(self, spelling, sense, rating):
+    def rate(self, spelling, sense, rating, explanation):
         if rating not in RATING_COLUMNS:
             raise ValueError(f"Unknown Explore Graph self-rating: {rating}")
+        if not explanation.strip():
+            raise ValueError("An explanation is required for a recall check.")
         stamp = profile.now()
         column = RATING_COLUMNS[rating]
 
@@ -135,8 +149,23 @@ class Store:
                      "test_count=meanings.test_count+1, last_tested=excluded.last_tested, "
                      f"last_rating=excluded.last_rating, {column}=meanings.{column}+1")
             self.db.execute(query, (spelling, sense, stamp, rating))
+            self.db.execute("""INSERT INTO attempts(spelling, sense_id, tested_at, explanation, rating)
+                               VALUES (?, ?, ?, ?, ?)""", (spelling, sense, stamp, explanation, rating))
 
         self._write(action)
+
+    def history(self, spelling):
+        """Return completed answers newest first and all-time totals by meaning."""
+        try:
+            attempts = self.db.execute(
+                "SELECT * FROM attempts WHERE spelling=? ORDER BY id DESC", (spelling,)
+            ).fetchall()
+            summaries = self.db.execute(
+                "SELECT * FROM meanings WHERE spelling=? ORDER BY sense_id", (spelling,)
+            ).fetchall()
+            return attempts, summaries
+        except sqlite3.Error as error:
+            raise ValueError(f"Cannot read Explore Graph history: {error}") from error
 
     def coverage(self, total):
         try:
@@ -158,7 +187,9 @@ class Store:
     def status(self, spelling, sense):
         try:
             row = self.db.execute("""
-                SELECT w.open_count, w.seconds_viewed, m.test_count, m.last_rating
+                SELECT w.open_count, w.seconds_viewed, m.test_count, m.last_rating,
+                       (SELECT COALESCE(SUM(test_count), 0) FROM meanings
+                        WHERE spelling=w.spelling) AS word_checks
                 FROM words AS w LEFT JOIN meanings AS m
                   ON w.spelling=m.spelling AND m.sense_id=?
                 WHERE w.spelling=?""", (sense, spelling)).fetchone()

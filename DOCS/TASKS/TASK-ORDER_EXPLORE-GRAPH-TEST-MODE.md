@@ -24,7 +24,9 @@ For example, turn on Test at **forest**, follow **jungle**, go back and open **r
 - [x] Keep all branch headings, related words, synonyms, topic groups and example sentences available. Hide dictionary definitions in the header, the selected link preview, Details and any search or branch results. When an example is missing, omit the definition fallback. Keep the definition row reserved so the tree stays still.
 - [x] Show an answer field in the pinned panel during Test. Click the field or press **E** to type about the current headword and meaning. Keep the four ratings hidden during Explore, Test browsing and typing. Typing letters such as T, M or Q must enter text. Escape cancels editing and restores graph navigation.
 - [x] After entry, press **Enter** or click **Show definition**. Compare their explanation with the current meaning in place. Keep other definitions hidden. Offer **Missed**, **Not sure**, **Partly** and **Got it** in the footer by click or number keys 1 through 4. Keep the tree visible through entry, comparison and rating. No separate prompt, results page or modal.
-- [x] On rating or cancellation, hide the definition again and stay in Test. Opening another word or meaning clears the previous reveal and draft. Save a check only on explicit rating, for the exact spelling and sense being checked. Keep typed explanations private and transient.
+- [x] On rating or cancellation, hide the definition again and stay in Test. Opening another word or meaning clears the previous reveal and draft. Save a check only on explicit rating, for the exact spelling and sense being checked.
+- [x] Save each completed explanation with its rating and timestamp in the active profile. Show **Saved rating** and **E Try again** for a rated meaning. A new attempt requires an explicit action. Browsing and canceled drafts create no attempts.
+- [x] Make **H History** available in both modes. Count all checks for the spelling across meanings. Display the saved answers newest first with meaning number, time and rating in the graph footer. Preserve earlier rating totals and disclose when earlier answers are unavailable.
 - [x] Use the same profile records in both modes. Count time spent browsing once. Changing mode must neither restart the timer nor add an opening. Preserve the existing pause during answer entry and rating.
 
 ## Implementation and checks
@@ -34,5 +36,7 @@ In [explore.py](../../vocabulary_machine/explore.py), keep the mode with the gra
 - [x] Extend [the terminal walkthrough](../../preview_graph.py) at 60×16 and 104×34 using a temporary profile. Capture the same tree before switching, during navigation, while typing, on reveal and after rating. Verify the headword and branches stay visible and aligned. Check keyboard and mouse controls.
 - [x] Check a link with a dictionary preview and a topic link with an example. Verify no definition appears before explicit reveal, including on resize, Back or a meaning change. Allow access to long answers and definitions within the panel.
 - [x] Verify browsing alone creates no ratings. Rate one meaning, open another and return. Confirm the saved rating belongs only to the original meaning, the total continues and Test remains active with definitions hidden.
+
+**Tested** The terminal walkthrough in `build/inline-test/` covers the inline controls at both sizes, including a saved answer after reopening the graph. [Progress tests](../../tests/test_explore_progress.py) cover repeated ratings across meanings, cancellation and older profiles with summaries alone. Mouse checks used simulated terminal input. Native terminal clicks remain unverified.
 
 This task covers Explore Graph only. Learn today and proficiency grading stay unchanged.
