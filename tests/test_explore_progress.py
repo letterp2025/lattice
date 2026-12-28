@@ -85,6 +85,8 @@ class ExploreProgressStatusTests(unittest.TestCase):
             for width in (58, 76):
                 def render():
                     rows = explore.header_rows(tree, width, store) + explore.footer_rows(tree, width)
+                    self.assertEqual([action for _, _, action in rows[-2]],
+                                     ["up", "down", "left", "right", "enter"])
                     return "\n".join("".join(cell[1] for cell in row) for row in rows)
 
                 tree.testing = False

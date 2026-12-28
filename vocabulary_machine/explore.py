@@ -181,8 +181,7 @@ def footer_rows(tree, width, record=None):
 
     row_one = [(MUTED, "\u2191", "up"), (MUTED, "\u2193 Branch   ", "down"),
                (MUTED, "\u2190", "left"), (MUTED, "\u2192 Word   ", "right"),
-               (LABEL, "Enter Open", "enter"), (MUTED, "   ", None), (LABEL, "M Meaning", "m"),
-               (MUTED, "   ", None), (LABEL, "D Details", "d")]
+               (LABEL, "Enter Open", "enter")]
     surprise = "R Random" if width < 70 else "R Surprise me"
     gap = (MUTED, "  " if width < 70 else "   ", None)
     row_two = [(LABEL, "T Explore" if tree.testing else "T Test", "test"), gap,

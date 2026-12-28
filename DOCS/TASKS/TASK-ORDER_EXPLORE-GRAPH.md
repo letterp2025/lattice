@@ -22,6 +22,8 @@ Keep the word and coverage header pinned at the top and the selected-word detail
 
 The six-row header leaves one blank line above the definition and one below. Test mode reserves the same space so switching modes keeps the branches in place. At 16 rows, branch navigation shares the heading line to keep the word buttons visible.
 
+In both modes the first footer control row shows only **Branch**, **Word** and **Enter Open**. The **M** and **D** shortcuts remain available. Clicking the meaning counter cycles meanings, and clicking a visible definition or preview opens Details.
+
 **Implemented for learner review.** The [progress store](../../vocabulary_machine/explore_progress.py) saves Explore Graph data in the active profile at `learning/explore-en-oewn-2026.sqlite3`. Use SQLite so updates touch indexed word and meaning rows instead of rewriting a growing progress file as the learner explores the 128,063 dictionary spellings. Keep dictionary opening history and self-rated recall as separate signals. Count a spelling as explored after it is opened. Track total time spent viewing that spelling and the number of openings. Key recall checks by spelling and OEWN synset so the learner's different meanings stay distinct.
 
 | Table | Saved information |
