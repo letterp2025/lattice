@@ -2,6 +2,8 @@
 
 **Status** Tree, automatic connection reveal, profile-backed word exploration tracking, and the first recall-check flow are implemented in English -> Vocabulary. Learner review is open. The browser map remains a proposal.
 
+**Next task** [Explore Graph in Test mode](TASK-ORDER_EXPLORE-GRAPH-TEST-MODE.md) supersedes the separate recall screen described below. Keep the learner on the graph with definitions hidden as they navigate, explain and self-rate.
+
 ## Current implementation
 
 Open **0. Explore Graph** from the built-in English Vocabulary screen. [Controls and examples](../../README.md#explore-graph) cover the interactive tree. The [menu renderer](../../vocabulary_machine/terminal.py) starts numbering at zero for this menu and keeps Learn today selected when available. The tree also opens when the current plan has no questions. Custom packs do not use this English graph.
