@@ -4,11 +4,11 @@ import asyncio
 from contextlib import closing
 from dataclasses import replace
 import shutil
-from textwrap import wrap
 
 from prompt_toolkit import Application
 from prompt_toolkit.key_binding import KeyBindings
-from prompt_toolkit.layout import Layout, Window
+from prompt_toolkit.layout import HSplit, Layout, Window
+from prompt_toolkit.layout.dimension import Dimension
 from prompt_toolkit.layout.controls import FormattedTextControl
 from prompt_toolkit.mouse_events import MouseEventType
 from prompt_toolkit.utils import get_cwidth
@@ -42,6 +42,10 @@ STATUS_CODES = {
 }
 
 
+HEADER_ROWS = 6
+FOOTER_ROWS = 4
+
+
 def clip(text, width):
     if width <= 0:
         return ""
@@ -73,11 +77,10 @@ def status_line(progress, word, sense):
     return f"{STATUS_LABELS[status]} · " + " · ".join(details)
 
 
-def tree_rows(tree, width, height, progress):
-    """Build rows of (style, text, action) for the current viewport."""
+def header_rows(tree, width, progress):
     pos = tree.pos
     title = "LATTICE  /  Explore Graph"
-    crumbs = "  ›  ".join(p.word for p in tree.trail[-3:])
+    crumbs = "  \u203a  ".join(p.word for p in tree.trail[-3:])
     explored, percentage = progress.coverage(len(tree.senses))
     colors = []
     for code in STATUS_CODES:
@@ -90,85 +93,90 @@ def tree_rows(tree, width, height, progress):
     status = status_line(progress, pos.word, pos.sense)
     word = clip(pos.word, width - get_cwidth(info) - 14)
     remaining = width - get_cwidth(word) - get_cwidth(info) - 6
-    rows = [[(LABEL, title, None), (MUTED, "   " + clip(crumbs, width - len(title) - 3), None)],
-            [(MUTED, f"Words explored  {explored:,} / {len(tree.senses):,}  ·  {percentage:.4f}%", None)],
-            colors,
-            [],
+    return [[(LABEL, title, None), (MUTED, "   " + clip(crumbs, width - get_cwidth(title) - 3), None)],
+            [(MUTED, f"Words explored  {explored:,} / {len(tree.senses):,}  \u00b7  {percentage:.4f}%", None)],
+            colors, [],
             [(WORD, word, None), (MUTED, "   " + info, "m"),
-             (MUTED, "   " + clip(status, remaining), None)]]
-    lines = wrap(tree.definition, width) or [""]
-    visible = min(len(lines), 2 if height >= 20 else 1)
-    for i in range(visible):
-        text = lines[i] if i < visible - 1 else " ".join(lines[i:])
-        rows.append([(TEXT, clip(text, width), "d")])
+             (MUTED, "   " + clip(status, remaining), None)],
+            [(TEXT, clip(tree.definition, width), "d")]]
 
-    # Reveal one connection group at a time; users can still page through revealed groups.
+
+def body_rows(tree, width, height, progress):
+    """Build the scrollable branch rows between the fixed header and footer."""
     count = tree.visible_count
     total = len(tree.branches)
-    # Reserve the reveal control and choose spacing once for the complete tree.
-    available = height - len(rows) - 6
-    limit = max(1, available // 2)
-    start = max(0, min(pos.row - limit + 1, count - limit))
+    if count == 0 or height <= 0:
+        return []
+
+    limit = max(1, height // 2)
+    has_navigation = count > limit
+    if has_navigation:
+        limit = max(1, (height - 1) // 2)
+    start = max(0, min(tree.pos.row - limit + 1, count - limit))
     end = min(start + limit, count)
-    roomy = available >= 3 * total - 1
-    if count > limit:
-        rows.append([(MUTED, f"Branches {start + 1}–{end} of {count}   ", None),
-                     (LABEL, "↑ Previous", "up"), (MUTED, "   ", None), (LABEL, "↓ Next", "down")])
-    else:
-        rows.append([(LINE, "│" if count else "", None)])
+    roomy = not has_navigation and height >= 3 * count - 1
+    rows = []
+    if has_navigation:
+        navigation = [(MUTED, f"Branches {start + 1}\u2013{end} of {count}   ", None)]
+        if start:
+            navigation.extend([(LABEL, "\u2191 Previous", "up"), (MUTED, "   ", None)])
+        if end < count:
+            navigation.append((LABEL, "\u2193 Next", "down"))
+        rows.append(navigation)
 
     for row in range(start, end):
         branch = tree.branches[row]
-        last = row == count - 1
+        last = row == total - 1
         marker = TOPIC_MARK if branch.is_topic else ""
         title = heading(branch, width - 4 - get_cwidth(marker))
-        rows.append([(LINE, "╰── " if last else "├── ", None),
+        rows.append([(LINE, "\u2570\u2500\u2500 " if last else "\u251c\u2500\u2500 ", None),
                      (GROUP, title, ("branch", row)), (MUTED, marker, ("branch", row))])
-        chips = [(LINE, "    " if last else "│   ", None)]
+        chips = [(LINE, "    " if last else "\u2502   ", None)]
         n = len(branch.links)
-        offset = pos.column // 3 * 3 if pos.row == row else 0
+        offset = tree.pos.column // 3 * 3 if tree.pos.row == row else 0
         page = branch.links[offset:offset + 3]
         more = (f" +{n - 3} more " if not offset else f" All {n} ") if n > 3 else ""
-        space = (width - 4 - len(more)) // len(page) - 6
+        space = max(1, (width - 4 - get_cwidth(more)) // len(page) - 6)
         for column, link in enumerate(page, offset):
-            active = (row, column) == (pos.row, pos.column)
+            active = (row, column) == (tree.pos.row, tree.pos.column)
             state, _ = progress.status(link.word, link.sense)
             action = ("open", row, column)
             style = STATUS_STYLES[state]
             code = "" if state == "new" else STATUS_CODES[state] + " "
-            chips.append((FOCUS if active else style, "› " if active else "  ", action))
+            chips.append((FOCUS if active else style, "\u203a " if active else "  ", action))
             chips.append((style, f"{code}{clip(link.word, space)} ", action))
             chips.append(("", " ", None))
         if more:
             chips.append((LABEL, more, ("all" if offset else "more", row)))
         rows.append(chips)
         if roomy and row + 1 < end:
-            rows.append([(LINE, "│", None)])
+            rows.append([(LINE, "\u2502", None)])
 
-    footer_count = 3 if tree.has_more else 2
-    if len(rows) + footer_count + 1 < height:
-        rows.append([])
-    if count:
-        link = tree.branch.links[pos.column]
-        detail = link.example or tree.records[link.sense]["definition"][0]
-        rows.append([(MUTED, clip(f"{link.word}  ·  {detail}", width), "d")])
-    else:
-        rows.append([(MUTED, "No links here. Search or try Surprise me.", None)])
-    if len(rows) + footer_count < height:
-        rows.append([])
-    rows.append([(MUTED, "↑", "up"), (MUTED, "↓ Branch   ", "down"),
-                 (MUTED, "←", "left"), (MUTED, "→ Word   ", "right"), (LABEL, "Enter Open", "enter"),
-                 (MUTED, "   ", None), (LABEL, "M Meaning", "m"), (MUTED, "   ", None),
-                 (LABEL, "D Details", "d")])
-    surprise = "R Random" if width < 70 else "R Surprise me"
-    rows.append([(LABEL, "T Test", "test"), (MUTED, "   ", None), (LABEL, "/ Search", "/"),
-                 (MUTED, "   ", None), (LABEL, surprise, "r"),
-                 (MUTED, "   ", None), (LABEL, "Esc Back", "escape"), (MUTED, "   ", None),
-                 (LABEL, "Q Close", "q"),
-                 (MUTED, "   ", None), (LABEL, "+ All", "all")])
-    if tree.has_more:
-        rows.append([(LABEL, f"N  Show remaining now  ·  {total - count} left", "reveal")])
     return rows
+
+
+def footer_rows(tree, width):
+    """Keep the selected-word detail and controls at the terminal bottom."""
+    if tree.visible_count:
+        link = tree.branch.links[tree.pos.column]
+        detail = link.example or tree.records[link.sense]["definition"][0]
+        detail_row = [(MUTED, clip(f"{link.word}  \u00b7  {detail}", width), "d")]
+    else:
+        detail_row = [(MUTED, "No links here. Search or try Surprise me.", None)]
+    row_one = [(MUTED, "\u2191", "up"), (MUTED, "\u2193 Branch   ", "down"),
+               (MUTED, "\u2190", "left"), (MUTED, "\u2192 Word   ", "right"),
+               (LABEL, "Enter Open", "enter"), (MUTED, "   ", None), (LABEL, "M Meaning", "m"),
+               (MUTED, "   ", None), (LABEL, "D Details", "d")]
+    surprise = "R Random" if width < 70 else "R Surprise me"
+    row_two = [(LABEL, "T Test", "test"), (MUTED, "   ", None), (LABEL, "/ Search", "/"),
+               (MUTED, "   ", None), (LABEL, surprise, "r"), (MUTED, "   ", None),
+               (LABEL, "Esc Back", "escape"), (MUTED, "   ", None), (LABEL, "Q Close", "q"),
+               (MUTED, "   ", None), (LABEL, "+ All", "all")]
+    reveal = []
+    if tree.has_more:
+        reveal = [(LABEL, f"N  Show remaining now  \u00b7  {len(tree.branches) - tree.visible_count} left", "reveal")]
+        return [detail_row, row_one, row_two, reveal]
+    return [[], detail_row, row_one, row_two]
 
 
 def screen(tree, progress):
@@ -249,17 +257,20 @@ def screen(tree, progress):
     keys.add("+")(lambda event: choose("all"))
     keys.add("c-c")(lambda event: choose("q"))
 
-    def content():
+    def content(region):
         height, columns = app.output.get_size()
         if columns < 60 or height < 16:
-            return [(MUTED, "Resize to 60 × 16 or larger. Q closes.")]
+            return [(MUTED, "Resize to 60 \u00d7 16 or larger. Q closes.")] if region == "header" else []
         width = min(columns - 2, 76)
-        top_padding = min(2, (height - 16) // 6)
-        rows = tree_rows(tree, width, height - top_padding, progress)
+        body_height = height - HEADER_ROWS - FOOTER_ROWS
+        if region == "header":
+            rows = header_rows(tree, width, progress)
+        elif region == "body":
+            rows = body_rows(tree, width, body_height, progress)
+        else:
+            rows = footer_rows(tree, width)
         margin = " " * ((columns - width) // 2)
-        # Keep a stable top anchor while groups arrive; vertical centering makes
-        # the entire tree shift upward on every reveal.
-        fragments = [("", "\n" * top_padding + margin)]
+        fragments = [("", margin)]
         for index, row in enumerate(rows):
             if index:
                 fragments.append(("", "\n" + margin))
@@ -267,8 +278,16 @@ def screen(tree, progress):
                 fragments.append((style, text, click(action)) if action else (style, text))
         return fragments
 
-    control = FormattedTextControl(content, focusable=True, show_cursor=False)
-    app = Application(layout=Layout(Window(control)), key_bindings=keys, mouse_support=True, full_screen=True)
+    def window(region, rows, weight=0):
+        control = FormattedTextControl(lambda: content(region), focusable=True, show_cursor=False)
+        height = Dimension(preferred=rows, max=rows) if not weight else Dimension(weight=weight)
+        return Window(control, height=height, wrap_lines=False, dont_extend_height=not weight)
+
+    header = window("header", HEADER_ROWS)
+    body = window("body", 0, weight=1)
+    footer = window("footer", FOOTER_ROWS)
+    app = Application(layout=Layout(HSplit([header, body, footer]), focused_element=body),
+                      key_bindings=keys, mouse_support=True, full_screen=True)
     return app.run(pre_run=start_auto_reveal)
 
 

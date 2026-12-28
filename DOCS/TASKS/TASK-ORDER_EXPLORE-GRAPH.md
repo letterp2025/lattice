@@ -14,7 +14,7 @@ The [word tree](../../vocabulary_machine/word_tree.py) indexes OEWN synset membe
 
 This is a short, timed sequence that lets the learner see each relationship group arrive separately. The 0.8-second interval is an initial design choice for learner review.
 
-Keep the Explore Graph content aligned to a fixed top position for the current terminal size. As each group appears, add it below the existing content. Do not vertically recenter the whole tree after a reveal, because that makes the word and earlier groups drift upward while the learner is reading.
+Keep the word and coverage header pinned at the top and the selected-word detail and controls pinned at the bottom. Put the branch groups in the middle viewport. When more groups exist than fit there, show a branch range and let the learner move through it while the top and bottom regions stay still. As groups appear, add them within the middle viewport. Do not vertically recenter the whole tree after a reveal, because that makes the word and earlier groups drift while the learner is reading. The terminal has no web-style z-index; use separate layout regions so the branch list cannot cover the header or footer.
 
 ### Explore progress and recall checks
 
@@ -39,6 +39,7 @@ Progress is private to the active profile and scoped to `oewn:2026`. Opening a w
 - [x] Keep exposure time separate from recall ratings.
 - [x] Add a Test action that hides the definition, accepts an explanation, offers an explicit definition reveal and records a self-rating.
 - [x] Keep Explore mode as the default with the definition visible.
+- [x] Pin the header and footer to the terminal edges and keep branch navigation in the middle viewport.
 
 Eight [starter topic groups](../../vocabulary_machine/packs/en-topics.json) use stable IDs under `en.topic.`. Each member gives a spelling, a specific OEWN synset and a Lattice-authored example. The tree marks authored invitations with **· topic**. Details names the source. The separate [learning ways proposal](TASK-ORDER_AI-GUIDED-VOCABULARY-LEARNING.md#selectable-learning-ways) still covers future topic selection in Learn today.
 
@@ -46,7 +47,7 @@ Eight [starter topic groups](../../vocabulary_machine/packs/en-topics.json) use 
 
 ```powershell
 .\.venv\Scripts\python.exe preview_graph.py
-.\.venv\Scripts\python.exe preview_graph.py --capture build\auto-reveal
+.\.venv\Scripts\python.exe preview_graph.py --capture build\explore-pinned-regions-final
 ```
 
 The integrated capture records automatic group-by-group reveal at 104 by 34 and 60 by 16, the camping to shelter to architecture path, Back restoration, and the Forest sounds group. It also captures the immediate reveal-rest control and a recall check from hidden definition through explicit definition reveal and self-rating. The first three group states and recall flow were reviewed at 104 by 34, and the automatic reveal and test controls were reviewed at 60 by 16. Native terminal mouse behavior remains unverified.
@@ -245,11 +246,11 @@ The local dictionary, topic data and lookup indexes still load into memory when 
 
 ### Preview review
 
-**Reviewed in the terminal simulator.** The local `build/explore-progress-final/` captures show the first group, later automatic reveals, an immediate reveal-rest action, branch paging, and a full recall check. Captures and screenshot renders are local and ignored by Git.
+**Reviewed in the terminal simulator.** The local `build/explore-pinned-regions-final/` captures show the first group, later automatic reveals, an immediate reveal-rest action, branch paging, and a full recall check. Captures and screenshot renders are local and ignored by Git.
 
 - At 104 by 34, groups appeared one by one on the timer. Pressing or clicking **Show remaining now** displayed the rest immediately.
 - At 60 by 16, the view followed the newly revealed group so it stayed visible. The flow opened *chirp*, returned to Forest sounds, and reached search.
-- The content now uses a fixed top inset per terminal size. Captures at 104 by 34 keep the title at row 2 from the first group through all groups; captures at 60 by 16 keep it at row 0. New rows extend below the existing content instead of vertically recentering it.
+- The header and footer stay pinned at 104 by 34 and 60 by 16. The middle viewport shows the relevant branch range and moves as the learner navigates; opening or revealing groups does not shift the header or footer.
 - Explore coverage counts distinct OEWN spellings. Recall summaries are keyed by spelling and synset; the latest self-rating sets the node color, while time spent remains a separate exposure measure.
 - The integrated preview preserves revealed groups on Back through **forest -> camping -> shelter -> architecture**. Details and meaning changes remain in the walkthrough.
 - The recall preview hides the definition during entry, offers an explicit **Show definition** step, then reveals it before self-rating. It shows **forest** as **Partly** when opened from *chirp*. The 60 by 16 preview keeps **T Test**, search, random, Back and close controls visible.
