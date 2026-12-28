@@ -3,6 +3,7 @@
 import asyncio
 from contextlib import closing
 from dataclasses import replace
+from functools import partial
 import shutil
 
 from prompt_toolkit import Application
@@ -13,7 +14,7 @@ from prompt_toolkit.layout.controls import FormattedTextControl
 from prompt_toolkit.mouse_events import MouseEventType
 from prompt_toolkit.utils import get_cwidth
 
-from . import explore_progress, terminal
+from . import explore_progress, profile, terminal
 from .session import RATINGS
 from .word_tree import WordTree
 
@@ -22,7 +23,6 @@ MUTED = "#a3abc0"
 LINE = "#64869e"
 TEXT = "#edf2fa"
 GROUP = "bold #60d9c7"
-WORD = "bold #ffcc87"
 FOCUS = "bold bg:#60d9c7 #102334"
 NODE = "bg:#203448 #edf2fa"
 TOPIC_MARK = "  · topic"
@@ -42,8 +42,15 @@ STATUS_CODES = {
 }
 
 
-HEADER_ROWS = 6
-FOOTER_ROWS = 4
+HEADER_ROWS = 4
+FOOTER_ROWS = 8
+
+STATUS_CONTEXT = {
+    "missed": "I could not explain this meaning correctly",
+    "not_sure": "Unsure if my explanation matched this meaning",
+    "partly": "My explanation captured only part of it",
+    "got_it": "My explanation captured the meaning accurately",
+}
 
 
 def clip(text, width):
@@ -66,15 +73,22 @@ def heading(branch, width=None):
 
 def status_line(progress, word, sense):
     status, entry = progress.status(word, sense)
+    return format_status(progress, word, status, entry)
+
+
+def format_status(progress, word, status, entry):
     if not entry:
         return "New · not opened"
     opens = entry["open_count"]
-    details = [f"{opens} open" + ("" if opens == 1 else "s"),
-               explore_progress.duration(entry["seconds_viewed"] + progress.elapsed())]
+    total = entry["seconds_viewed"] + (progress.elapsed() if word == progress.current else 0)
+    details = [f"Total {explore_progress.duration(total)}", STATUS_LABELS[status]]
+    details.append(f"{opens} open" + ("" if opens == 1 else "s"))
+    if status == "explored":
+        details.append("no saved rating")
     checks = entry["test_count"]
     if checks:
         details.append(f"{checks} check" + ("" if checks == 1 else "s"))
-    return f"{STATUS_LABELS[status]} · " + " · ".join(details)
+    return " · ".join(details)
 
 
 def header_rows(tree, width, progress):
@@ -82,21 +96,17 @@ def header_rows(tree, width, progress):
     title = "LATTICE  /  Explore Graph"
     crumbs = "  \u203a  ".join(p.word for p in tree.trail[-3:])
     explored, percentage = progress.coverage(len(tree.senses))
-    colors = []
-    for code in STATUS_CODES:
-        if code != "new":
-            colors.append((MUTED, " ", None))
-        label = (f" {STATUS_LABELS[code]} " if code == "new"
-                 else f" {STATUS_CODES[code]} {STATUS_LABELS[code]} ")
-        colors.append((STATUS_STYLES[code], label, None))
     info = tree.info
-    status = status_line(progress, pos.word, pos.sense)
-    word = clip(pos.word, width - get_cwidth(info) - 14)
+    state, entry = progress.status(pos.word, pos.sense)
+    status = format_status(progress, pos.word, state, entry)
+    word_style = STATUS_STYLES["explored" if entry else "new"]
+    word = clip(pos.word, width - get_cwidth(info) - 25)
     remaining = width - get_cwidth(word) - get_cwidth(info) - 6
+    while get_cwidth(status) > remaining and " · " in status:
+        status = status.rsplit(" · ", 1)[0]
     return [[(LABEL, title, None), (MUTED, "   " + clip(crumbs, width - get_cwidth(title) - 3), None)],
             [(MUTED, f"Words explored  {explored:,} / {len(tree.senses):,}  \u00b7  {percentage:.4f}%", None)],
-            colors, [],
-            [(WORD, word, None), (MUTED, "   " + info, "m"),
+            [(word_style, word, None), (MUTED, "   " + info, "m"),
              (MUTED, "   " + clip(status, remaining), None)],
             [(TEXT, clip(tree.definition, width), "d")]]
 
@@ -139,12 +149,11 @@ def body_rows(tree, width, height, progress):
         space = max(1, (width - 4 - get_cwidth(more)) // len(page) - 6)
         for column, link in enumerate(page, offset):
             active = (row, column) == (tree.pos.row, tree.pos.column)
-            state, _ = progress.status(link.word, link.sense)
+            exposure, _ = progress.exposure_status(link.word)
             action = ("open", row, column)
-            style = STATUS_STYLES[state]
-            code = "" if state == "new" else STATUS_CODES[state] + " "
+            style = STATUS_STYLES["new" if exposure == "new" else "explored"]
             chips.append((FOCUS if active else style, "\u203a " if active else "  ", action))
-            chips.append((style, f"{code}{clip(link.word, space)} ", action))
+            chips.append((style, f"{clip(link.word, space)} ", action))
             chips.append(("", " ", None))
         if more:
             chips.append((LABEL, more, ("all" if offset else "more", row)))
@@ -156,13 +165,20 @@ def body_rows(tree, width, height, progress):
 
 
 def footer_rows(tree, width):
-    """Keep the selected-word detail and controls at the terminal bottom."""
+    """Keep contextual status labels, selected-word detail and controls at the bottom."""
+    legend_rows = [
+        [(STATUS_STYLES[code], f"{STATUS_CODES[code]} {STATUS_LABELS[code]} ", None),
+         (MUTED, context, None)]
+        for code, context in STATUS_CONTEXT.items()
+    ]
+
     if tree.visible_count:
         link = tree.branch.links[tree.pos.column]
         detail = link.example or tree.records[link.sense]["definition"][0]
         detail_row = [(MUTED, clip(f"{link.word}  \u00b7  {detail}", width), "d")]
     else:
         detail_row = [(MUTED, "No links here. Search or try Surprise me.", None)]
+
     row_one = [(MUTED, "\u2191", "up"), (MUTED, "\u2193 Branch   ", "down"),
                (MUTED, "\u2190", "left"), (MUTED, "\u2192 Word   ", "right"),
                (LABEL, "Enter Open", "enter"), (MUTED, "   ", None), (LABEL, "M Meaning", "m"),
@@ -174,9 +190,10 @@ def footer_rows(tree, width):
                (MUTED, "   ", None), (LABEL, "+ All", "all")]
     reveal = []
     if tree.has_more:
-        reveal = [(LABEL, f"N  Show remaining now  \u00b7  {len(tree.branches) - tree.visible_count} left", "reveal")]
-        return [detail_row, row_one, row_two, reveal]
-    return [[], detail_row, row_one, row_two]
+        left = len(tree.branches) - tree.visible_count
+        label = "N Show rest" if width < 70 else "N  Show remaining now"
+        reveal = [(LABEL, f"{label}  \u00b7  {left} left", "reveal")]
+    return [reveal, *legend_rows, detail_row, row_one, row_two]
 
 
 def screen(tree, progress):
@@ -203,6 +220,22 @@ def screen(tree, progress):
         stop_auto_reveal()
         if tree.has_more:
             reveal_task = app.create_background_task(auto_reveal())
+
+    async def tick():
+        while True:
+            await asyncio.sleep(1)
+            try:
+                progress.checkpoint()
+            except (OSError, ValueError) as error:
+                app.exit(exception=error)
+                return
+            # During the reveal the tree already redraws every 0.8 seconds.
+            if reveal_task is None or reveal_task.done():
+                app.invalidate()
+
+    def start():
+        start_auto_reveal()
+        app.create_background_task(tick())
 
     def choose(action):
         previous = (tree.pos.word, tree.pos.sense)
@@ -288,7 +321,7 @@ def screen(tree, progress):
     footer = window("footer", FOOTER_ROWS)
     app = Application(layout=Layout(HSplit([header, body, footer]), focused_element=body),
                       key_bindings=keys, mouse_support=True, full_screen=True)
-    return app.run(pre_run=start_auto_reveal)
+    return app.run(pre_run=start)
 
 
 def pick(title, choices, plain, *, progress, surprise=False, more=False):
@@ -388,6 +421,8 @@ def recall_check(tree, progress, plain):
 
 
 def explore(plain=False, start="forest", root=None):
+    if root is None:
+        root = profile.select(None, partial(terminal.profile_prompt, use_plain=plain))
     tree = WordTree(start)
     with closing(explore_progress.Store(root)) as progress:
         while True:

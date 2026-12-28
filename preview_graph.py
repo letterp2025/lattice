@@ -335,7 +335,7 @@ def capture_tree(folder):
         ("home", "1"), ("english", "1"), ("plan", "0"),
         ("forest-first-group", "wait"), ("forest-two-groups", "wait"),
         ("forest-three-groups", "wait"), ("forest-four-groups", "wait"),
-        ("forest-five-groups", "wait"), ("forest-six-groups", "click:Show remaining now"),
+        ("forest-five-groups", "wait"), ("forest-six-groups", "click:N Show rest"),
         ("forest-sounds", "click:chirp"),
         ("chirp-first-group", "click:Esc Back"),
         ("back", "/"), ("search", "rainforest\r"), ("rainforest", "q"),

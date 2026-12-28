@@ -10,7 +10,7 @@ The [word tree](../../vocabulary_machine/word_tree.py) indexes OEWN synset membe
 
 ### Progressive connection reveal
 
-**Implemented for learner review.** Opening a word shows its headword, meaning and first connection group. The remaining groups appear automatically, one every 0.8 seconds, in top-to-bottom order. Any keyboard or mouse input stops the sequence so the tree does not move while the learner acts. Press N or click **Show remaining now** to reveal the rest immediately. The compact text fallback does not animate; it offers **Show remaining groups now** to display all groups immediately. Back restores the previous word and its revealed groups, then resumes the sequence if any groups remain.
+**Implemented for learner review.** Opening a word shows its headword, meaning and first connection group. The remaining groups appear automatically, one every 0.8 seconds, in top-to-bottom order. Any keyboard or mouse input stops the sequence so the tree does not move while the learner acts. On wider terminals, press N or click **Show remaining now**; on the compact layout, press N or click **N Show rest**. The compact text fallback does not animate; it offers **Show remaining groups now** to display all groups immediately. Back restores the previous word and its revealed groups, then resumes the sequence if any groups remain.
 
 This is a short, timed sequence that lets the learner see each relationship group arrive separately. The 0.8-second interval is an initial design choice for learner review.
 
@@ -25,7 +25,7 @@ Keep the word and coverage header pinned at the top and the selected-word detail
 | `words` | Exact spelling, first and last opening time, opening count, and accumulated viewing seconds. |
 | `meanings` | Spelling and OEWN synset, check count, last check time and rating, and counts for each self-rating. |
 
-The top of Explore Graph shows explored spellings out of the dictionary spelling count and the percentage covered. Unopened words use the default node color. Opened words with no recall check use a separate color. A tested word uses the color of its latest self-rating: **Missed**, **Not sure**, **Partly**, or **Got it**. Time and opening count stay visible as exposure information; they do not raise a recall rating or get blended into a hidden mastery score. Keep a readable legend and text labels so color is not the only signal.
+The top of Explore Graph shows explored spellings out of the dictionary spelling count and the percentage covered. Graph word buttons use the spelling-wide profile record: unopened spellings use the New color and opened spellings use the Seen color, across all their meanings. A meaning's latest self-rating appears in the selected meaning's top status line; it does not change the word button's exposure color. Time and opening count stay visible as spelling-level exposure information and do not imply understanding. The [status records task order](TASK-ORDER_EXPLORE-STATUS-RECORDS.md) defines this split between global word exposure and sense-specific recall ratings.
 
 **Explore mode** is the default. It shows the current definition and connection groups. Press **T · Test this word** to enter a recall check for the current spelling and meaning. Hide the definition while the learner enters an explanation. After submission, offer **Show definition**; then ask the learner to rate the explanation using the existing self-ratings. Save the rating, attempt count and timestamp for that spelling and sense, then return to Explore mode. Do not claim the self-rating is an objective vocabulary-level score.
 
@@ -40,6 +40,7 @@ Progress is private to the active profile and scoped to `oewn:2026`. Opening a w
 - [x] Add a Test action that hides the definition, accepts an explanation, offers an explicit definition reveal and records a self-rating.
 - [x] Keep Explore mode as the default with the definition visible.
 - [x] Pin the header and footer to the terminal edges and keep branch navigation in the middle viewport.
+- [x] Color graph word buttons from spelling-wide New/Seen profile records and show only the four recall labels in the bottom legend; see the [status records task order](TASK-ORDER_EXPLORE-STATUS-RECORDS.md).
 
 Eight [starter topic groups](../../vocabulary_machine/packs/en-topics.json) use stable IDs under `en.topic.`. Each member gives a spelling, a specific OEWN synset and a Lattice-authored example. The tree marks authored invitations with **· topic**. Details names the source. The separate [learning ways proposal](TASK-ORDER_AI-GUIDED-VOCABULARY-LEARNING.md#selectable-learning-ways) still covers future topic selection in Learn today.
 
@@ -47,10 +48,10 @@ Eight [starter topic groups](../../vocabulary_machine/packs/en-topics.json) use 
 
 ```powershell
 .\.venv\Scripts\python.exe preview_graph.py
-.\.venv\Scripts\python.exe preview_graph.py --capture build\explore-pinned-regions-final
+.\.venv\Scripts\python.exe preview_graph.py --capture build\explore-status-context
 ```
 
-The integrated capture records automatic group-by-group reveal at 104 by 34 and 60 by 16, the camping to shelter to architecture path, Back restoration, and the Forest sounds group. It also captures the immediate reveal-rest control and a recall check from hidden definition through explicit definition reveal and self-rating. The first three group states and recall flow were reviewed at 104 by 34, and the automatic reveal and test controls were reviewed at 60 by 16. Native terminal mouse behavior remains unverified.
+The integrated capture records automatic group-by-group reveal at 104 by 34 and 60 by 16, the camping to shelter to architecture path, Back restoration, and the Forest sounds group. It also captures the immediate reveal-rest control and a recall check from hidden definition through explicit definition reveal and self-rating. The four-label recall key was reviewed at both sizes; New/Seen word colors are driven by the profile's spelling-wide opening record. Native terminal mouse behavior remains unverified.
 
 ## Creator direction
 
@@ -246,14 +247,14 @@ The local dictionary, topic data and lookup indexes still load into memory when 
 
 ### Preview review
 
-**Reviewed in the terminal simulator.** The local `build/explore-pinned-regions-final/` captures show the first group, later automatic reveals, an immediate reveal-rest action, branch paging, and a full recall check. Captures and screenshot renders are local and ignored by Git.
+**Reviewed in the terminal simulator.** The local `build/explore-status-context/` captures show the first group, later automatic reveals, an immediate reveal-rest action, branch paging, and a full recall check with contextual status labels. Captures and screenshot renders are local and ignored by Git.
 
 - At 104 by 34, groups appeared one by one on the timer. Pressing or clicking **Show remaining now** displayed the rest immediately.
 - At 60 by 16, the view followed the newly revealed group so it stayed visible. The flow opened *chirp*, returned to Forest sounds, and reached search.
 - The header and footer stay pinned at 104 by 34 and 60 by 16. The middle viewport shows the relevant branch range and moves as the learner navigates; opening or revealing groups does not shift the header or footer.
-- Explore coverage counts distinct OEWN spellings. Recall summaries are keyed by spelling and synset; the latest self-rating sets the node color, while time spent remains a separate exposure measure.
+- Explore coverage counts distinct OEWN spellings. Spelling history determines word button colors. The total and recall summary appear as plain text beside the headword.
 - The integrated preview preserves revealed groups on Back through **forest -> camping -> shelter -> architecture**. Details and meaning changes remain in the walkthrough.
-- The recall preview hides the definition during entry, offers an explicit **Show definition** step, then reveals it before self-rating. It shows **forest** as **Partly** when opened from *chirp*. The 60 by 16 preview keeps **T Test**, search, random, Back and close controls visible.
+- The recall preview hides the definition during entry, offers an explicit **Show definition** step, then reveals it before self-rating. The **forest** button under *chirp* keeps the Seen color. Reopening **forest** shows **Partly** in the status line. The 60 by 16 preview keeps **T Test**, search, random, Back and close controls visible.
 
 **Open review.** Check whether the 0.8-second pace feels calm and gives the learner time to notice each group. Review unusual phrases, abstract nouns and long words across more entries. Check whether the latest self-rating colors and separate exposure totals feel clear without implying overall mastery. Native terminal clicks and dictionary relationship quality remain unverified.
 

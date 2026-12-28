@@ -1,6 +1,5 @@
 """Profile-backed exposure and self-rating records for Explore Graph."""
 
-from contextlib import nullcontext
 import sqlite3
 from time import monotonic
 
@@ -23,18 +22,14 @@ def path(root):
 class Store:
     """Keep profile progress in indexed rows so each word update stays small."""
 
-    def __init__(self, root=None):
+    def __init__(self, root):
         self.root = root
         self.current = None
         self.started = None
-        self.path = path(root) if root is not None else None
-        if self.path:
-            self.path.parent.mkdir(parents=True, exist_ok=True)
-            destination = str(self.path)
-        else:
-            destination = ":memory:"
+        self.path = path(root)
+        self.path.parent.mkdir(parents=True, exist_ok=True)
         try:
-            self.db = sqlite3.connect(destination, timeout=10)
+            self.db = sqlite3.connect(self.path, timeout=10)
         except sqlite3.Error as error:
             raise ValueError(f"Cannot open Explore Graph progress database: {error}") from error
         try:
@@ -44,12 +39,9 @@ class Store:
             self.db.close()
             raise
 
-    def _guard(self):
-        return profile.lock(self.root) if self.root is not None else nullcontext()
-
     def _initialize(self):
         try:
-            with self._guard(), self.db:
+            with profile.lock(self.root), self.db:
                 self.db.execute("PRAGMA foreign_keys=ON")
                 self.db.execute("CREATE TABLE IF NOT EXISTS metadata (key TEXT PRIMARY KEY, value TEXT NOT NULL)")
                 self.db.execute("""CREATE TABLE IF NOT EXISTS words (
@@ -84,7 +76,7 @@ class Store:
 
     def _write(self, action):
         try:
-            with self._guard(), self.db:
+            with profile.lock(self.root), self.db:
                 action()
         except sqlite3.Error as error:
             raise ValueError(f"Cannot save Explore Graph progress: {error}") from error
@@ -92,30 +84,33 @@ class Store:
     def elapsed(self):
         return monotonic() - self.started if self.started is not None else 0.0
 
-    def pause(self):
-        """Exclude time in the search, branch picker and recall screens."""
-        seconds = self.elapsed()
-        self.started = None
-        if seconds:
+    def checkpoint(self):
+        """Save only the interval since the last successful write."""
+        if self.started is None:
+            return
+        now = monotonic()
+        seconds = now - self.started
+        if seconds > 0:
             self._write(lambda: self.db.execute(
                 "UPDATE words SET seconds_viewed=seconds_viewed+? WHERE spelling=?",
-                (seconds, self.current[0])))
+                (seconds, self.current)))
+            self.started = now
+
+    def pause(self):
+        """Exclude time in the search, branch picker and recall screens."""
+        self.checkpoint()
+        self.started = None
 
     def show(self, position):
-        """Record each change of word or meaning, including within a live screen."""
-        identity = position.word, position.sense
-        if identity == self.current:
+        """All meanings share one visit and timer for this spelling."""
+        if position.word == self.current:
             if self.started is None:
                 self.started = monotonic()
             return
 
-        seconds = self.elapsed()
-        self.started = None
+        self.pause()
 
         def action():
-            if seconds:
-                self.db.execute("UPDATE words SET seconds_viewed=seconds_viewed+? WHERE spelling=?",
-                                (seconds, self.current[0]))
             stamp = profile.now()
             self.db.execute("""INSERT INTO words(spelling, first_opened, last_opened, open_count)
                 VALUES (?, ?, ?, 1)
@@ -124,7 +119,7 @@ class Store:
                 (position.word, stamp, stamp))
 
         self._write(action)
-        self.current = identity
+        self.current = position.word
         self.started = monotonic()
 
     def rate(self, spelling, sense, rating):
@@ -150,6 +145,16 @@ class Store:
             raise ValueError(f"Cannot read Explore Graph progress: {error}") from error
         return explored, explored * 100 / total if total else 0.0
 
+    def exposure_status(self, spelling):
+        """Return the spelling-wide New/Seen state from the profile's words table."""
+        try:
+            row = self.db.execute(
+                "SELECT open_count, seconds_viewed FROM words WHERE spelling=?", (spelling,)
+            ).fetchone()
+        except sqlite3.Error as error:
+            raise ValueError(f"Cannot read Explore Graph progress: {error}") from error
+        return ("seen", row) if row is not None else ("new", None)
+
     def status(self, spelling, sense):
         try:
             row = self.db.execute("""
@@ -165,7 +170,10 @@ class Store:
         return (rating if rating in RATING_COLUMNS else "explored"), row
 
     def close(self):
-        self.db.close()
+        try:
+            self.pause()
+        finally:
+            self.db.close()
 
 
 def duration(seconds):
@@ -173,7 +181,7 @@ def duration(seconds):
     hours, remainder = divmod(seconds, 3600)
     minutes, seconds = divmod(remainder, 60)
     if hours:
-        return f"{hours}h {minutes}m"
+        return f"{hours}h {minutes}m {seconds}s"
     if minutes:
         return f"{minutes}m {seconds}s"
     return f"{seconds}s"
