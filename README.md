@@ -53,13 +53,13 @@ Headings adapt to the word you’re exploring. From *forest*, **What might you h
 
 Opening a word shows its definition and first connection group. The remaining groups appear automatically, one every 0.8 seconds. Any key or click stops the sequence so the tree does not move while you act. On wider terminals, press **N** or click **Show remaining now**; on the compact layout, press **N** or click **N Show rest**. The compact text fallback does not animate; choose **Show remaining groups now** to display all groups immediately. Back restores the previous word and its reveal progress, then resumes the sequence if groups remain.
 
-The graph keeps its word and coverage header at the top and the controls at the bottom. Branch groups use the space between them. When the groups do not all fit, the middle viewport shows a range and moves as you navigate while the header and footer stay in place.
+The upper panel shows the open word and its definition. The controls sit directly below it. Related words appear in a separate panel below the controls. Only the branches scroll as you navigate.
 
 The top of the graph shows how many distinct dictionary spellings you have opened and the percentage explored. Word buttons use the spelling-wide profile record: the New color means you have never opened that spelling; the Seen color means you have. This color is shared across the spelling's meanings and does not change when you self-rate one meaning. **D** shows the full opening count, time and recall history for the current meaning.
 
 Press **T** or click **T Start test** beside History to keep exploring the same tree with definitions hidden. Follow links, search or change meanings freely. Press **T** again or click **T Exit test** to restore definitions.
 
-To check a word, click the answer field below the branches or press **E**. Type your explanation, then press **Enter** or click **Show definition**. The footer compares the two texts. Use Up and Down to read longer answers. Only now do the four rating buttons appear. Click one or press **1 Missed**, **2 Not sure**, **3 Partly** or **4 Got it**. **Esc** cancels without saving.
+To check a word, click the answer field above the branches or press **E**. Type your explanation, then press **Enter** or click **Show definition**. The control panel compares the two texts. Use Up and Down to read longer answers. Only now do the four rating buttons appear. Click one or press **1 Missed**, **2 Not sure**, **3 Partly** or **4 Got it**. **Esc** cancels without saving.
 
 Choosing a rating saves your explanation, self-rating, meaning and timestamp in your local profile. The graph hides the definition and shows **Saved rating**. Continue browsing in Test mode or choose **E Try again**. Press **H** in either mode to review this word's checks across all meanings, newest first. Older versions kept rating totals without answer text. History identifies these earlier checks separately.
 

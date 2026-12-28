@@ -24,6 +24,7 @@ from .word_tree import WordTree
 LABEL = "bold #b3c4e3"
 MUTED = "#a3abc0"
 LINE = "#64869e"
+PANEL = "#496579"
 TEXT = "#edf2fa"
 GROUP = "bold #60d9c7"
 FOCUS = "bold bg:#60d9c7 #102334"
@@ -40,7 +41,9 @@ STATUS_STYLES = {
 }
 STATUS_LABELS = {"new": "New", "explored": "Seen", **RATINGS}
 HEADER_ROWS = 9
-FOOTER_ROWS = 8
+BROWSE_ROWS = 3
+CONTROL_ROWS = 4
+COMPARISON_ROWS = 8
 
 STATUS_CONTEXT = {
     "missed": "I could not explain this meaning correctly",
@@ -110,7 +113,7 @@ _LETTERS = {
 
 def header_height(height):
     # Keep at least the branch heading and one row of clickable words.
-    return HEADER_ROWS if height >= 19 else min(7, height - FOOTER_ROWS - 2)
+    return HEADER_ROWS if height >= 19 else min(7, height - COMPARISON_ROWS - 2)
 
 
 def word_rows(word, info, status, style, width):
@@ -160,7 +163,7 @@ def header_rows(tree, width, progress, height=HEADER_ROWS):
 
 
 def body_rows(tree, width, height, progress):
-    """Build the scrollable branch rows between the fixed header and footer."""
+    """Build the scrollable branches below the fixed word and controls."""
     count = tree.visible_count
     total = len(tree.branches)
     if count == 0 or height <= 0:
@@ -217,8 +220,50 @@ def body_rows(tree, width, height, progress):
     return rows
 
 
-def footer_rows(tree, width, record=None):
-    """Keep the answer field above the pinned navigation controls."""
+def panel(rows, width, height, padding=1):
+    """Frame a fixed viewport, preserving the mouse actions on its contents."""
+    # The shortest terminals have room for just the branch and its choices.
+    borders = height >= 4
+    inside = height - 2 if borders else height
+    rule = "─" * (width + padding * 2)
+    result = [[(PANEL, "╭" + rule + "╮", None)]] if borders else []
+    for index in range(inside):
+        row = rows[index] if index < len(rows) else []
+        used = sum(get_cwidth(text) for _, text, _ in row)
+        result.append([(PANEL, "│" + " " * padding, None), *row,
+                       (PANEL, " " * (width - used + padding) + "│", None)])
+    if borders:
+        result.append([(PANEL, "╰" + rule + "╯", None)])
+    return result
+
+
+def word_panel_height(height):
+    return header_height(height) + (2 if height >= 36 else 0)
+
+
+def graph_rows(region, tree, progress, columns, height, controls_height):
+    """Keep the title and progress outside the word and branch panels."""
+    width = min(columns - 4, 76)
+    if region == "header":
+        top = header_height(height)
+        padding = 0 if columns < 62 else 1
+        width = min(columns - 2 - padding * 2, 76)
+        rows = header_rows(tree, width, progress, top)
+        start = 1 if top == 6 else 2
+        title = [[("", " " * (1 + padding), None), *row] for row in rows[:start]]
+        word = rows[start + 1:-1]
+        if height >= 36:
+            word = [[], *word, []]
+        return title + panel(word, width, len(word) + 2, padding)
+
+    available = height - word_panel_height(height) - controls_height
+    inside = available - 2 if available >= 4 else available
+    branches = body_rows(tree, width, inside, progress)
+    return panel(branches, width, available)
+
+
+def control_rows(tree, width, record=None):
+    """Pin the mode switch, history and navigation above the branches."""
     row_one = [(MUTED, "\u2191", "up"), (MUTED, "\u2193 Branch   ", "down"),
                (MUTED, "\u2190", "left"), (MUTED, "\u2192 Word   ", "right"),
                (LABEL, "Enter Open", "enter")]
@@ -226,12 +271,11 @@ def footer_rows(tree, width, record=None):
     gap = (MUTED, "  " if width < 70 else "   ", None)
     row_two = [(LABEL, "/ Search", "/"), gap, (LABEL, surprise, "r"), gap,
                (LABEL, "Esc Back", "escape"), gap, (LABEL, "Q Close", "q")]
-    reveal = []
     if tree.has_more:
         left = len(tree.branches) - tree.visible_count
         label = "N Show rest" if width < 70 else "N  Show remaining now"
-        reveal = [(LABEL, f"{label}  \u00b7  {left} left", "reveal")]
-    prompt, field = [], []
+        row_one.extend([gap, (LABEL, f"{label}  ·  {left} left", "reveal")])
+    field = []
     toggle = "T Exit test" if tree.testing else "T Start test"
     actions = [("bold " + TEXT, f"[{toggle.center(14)}]", "test")]
     if record and record["word_checks"]:
@@ -241,13 +285,15 @@ def footer_rows(tree, width, record=None):
             history += " for this word"
         actions.extend([("", "   ", None), (LABEL, history, "history")])
     if tree.testing and record and record["test_count"]:
-        prompt = [(GROUP, f"Saved rating  ·  {RATINGS[record['last_rating']]}", None)]
-        field = [(LABEL, "E Try again", "explain")]
+        field = [(GROUP, f"Saved rating  ·  {RATINGS[record['last_rating']]}", None),
+                 gap, (LABEL, "E Try again", "explain")]
     elif tree.testing:
-        prompt = [(GROUP, clip(f"Explain {tree.pos.word} in your own words", width), "explain")]
-        field = [(NODE, " > Click or press E to type".ljust(width), "explain")]
-    notice = [] if tree.visible_count else [(MUTED, "No links here. Search or try Surprise me.", None)]
-    return [reveal, prompt, field, [], actions, notice, row_one, row_two]
+        prompt = clip(f"Explain {tree.pos.word}", width - 30) + "  "
+        field = [(GROUP, prompt, "explain"),
+                 (NODE, " > Click or press E to type".ljust(width - get_cwidth(prompt)), "explain")]
+    if not tree.visible_count:
+        row_one = [(MUTED, "No links here. Search or try Surprise me.", None)]
+    return [actions, field, row_one, row_two] if tree.testing else [actions, row_one, row_two]
 
 
 def wrap_entries(entries, width):
@@ -292,11 +338,12 @@ def history_entries(tree, progress):
 
 def history_rows(entries, width, page):
     lines = wrap_entries(entries, width)
-    pages = max(1, (len(lines) + 5) // 6)
+    size = CONTROL_ROWS - 2
+    pages = max(1, (len(lines) + size - 1) // size)
     page = min(max(0, page), pages - 1)
     rows = [[(GROUP, "Answer history", None), (MUTED, f"   {page + 1}/{pages}", None)]]
-    rows.extend([(TEXT, line, None)] for line in lines[page * 6:page * 6 + 6])
-    rows.extend([[] for _ in range(7 - len(rows))])
+    rows.extend([(TEXT, line, None)] for line in lines[page * size:page * size + size])
+    rows.extend([[] for _ in range(CONTROL_ROWS - 1 - len(rows))])
     controls = [(LABEL, "Esc Back", "cancel")]
     if pages > 1:
         controls.extend([(LABEL, "    ↑ Previous", "up"), (LABEL, "   ↓ Next", "down")])
@@ -304,7 +351,7 @@ def history_rows(entries, width, page):
 
 
 def comparison_rows(answer, definition, width, page):
-    """Page long explanations inside the footer without displacing the tree."""
+    """Keep the comparison and four self-ratings together above the tree."""
     lines = wrap_entries([("You", answer), ("Definition", definition)], width)
     pages = (len(lines) + 2) // 3
     page = min(max(0, page), pages - 1)
@@ -483,20 +530,22 @@ def screen(tree, progress):
         bind(str(number), code, comparing)
     keys.add("c-c")(lambda event: choose("q"))
 
+    def controls_height():
+        if comparing():
+            return COMPARISON_ROWS
+        return CONTROL_ROWS if tree.testing or phase == "history" else BROWSE_ROWS
+
     def content(region):
         nonlocal page
         height, columns = app.output.get_size()
         if columns < 60 or height < 16:
             return [(MUTED, "Resize to 60 × 16 or larger. Ctrl+C closes.")] if region == "header" else []
         width = min(columns - 2, 76)
-        top = header_height(height)
-        body_height = height - top - FOOTER_ROWS
-        if region == "header":
-            rows = header_rows(tree, width, progress, top)
-        elif region == "body":
-            rows = body_rows(tree, width, body_height, progress)
+        if region in ("header", "body"):
+            width = min(columns, 80)
+            rows = graph_rows(region, tree, progress, columns, height, controls_height())
         elif region == "prompt":
-            rows = [[], [(GROUP, clip(f"Explain {tree.pos.word} in your own words", width), None)]]
+            rows = [[(GROUP, clip(f"Explain {tree.pos.word} in your own words", width), None)]]
         elif region == "actions":
             rows = [[(FOCUS, " Enter  Show definition ", "compare"),
                      (LABEL, "   F3 Clear", "clear"), (LABEL, "   Esc Cancel", "cancel")],
@@ -507,7 +556,7 @@ def screen(tree, progress):
             rows, page = history_rows(history, width, page)
         else:
             _, record = progress.status(tree.pos.word, tree.pos.sense)
-            rows = footer_rows(tree, width, record)
+            rows = control_rows(tree, width, record)
         margin = " " * ((columns - width) // 2)
         fragments = [("", margin)]
         for index, row in enumerate(rows):
@@ -526,15 +575,19 @@ def screen(tree, progress):
         columns = app.output.get_size().columns
         return max(1, (columns - 76) // 2)
 
+    def top_height():
+        height = max(16, app.output.get_size().rows)
+        return word_panel_height(height)
+
     header = Window(FormattedTextControl(lambda: content("header"), show_cursor=False),
-                    height=lambda: header_height(max(16, app.output.get_size().rows)), wrap_lines=False)
+                    height=top_height, wrap_lines=False)
     body = window("body", 0, weight=1)
-    form = HSplit([window("prompt", 2),
+    form = HSplit([window("prompt", 1),
                    VSplit([Window(width=margin), editor, Window(width=margin)], height=1),
-                   window("actions", FOOTER_ROWS - 3)], height=FOOTER_ROWS)
-    footer = HSplit([ConditionalContainer(window("footer", FOOTER_ROWS), ~editing),
-                     ConditionalContainer(form, editing)], height=FOOTER_ROWS)
-    app = Application(layout=Layout(HSplit([header, body, footer]), focused_element=body),
+                   window("actions", CONTROL_ROWS - 2)], height=CONTROL_ROWS)
+    controls = HSplit([ConditionalContainer(window("controls", COMPARISON_ROWS), ~editing),
+                       ConditionalContainer(form, editing)], height=controls_height)
+    app = Application(layout=Layout(HSplit([header, controls, body]), focused_element=body),
                       key_bindings=keys, mouse_support=True, full_screen=True)
     return app.run(pre_run=start)
 

@@ -6,7 +6,7 @@
 
 Show which spellings the learner has not opened and which they have opened, using the profile's global per-spelling record. Keep this exposure state separate from self-rating for one dictionary meaning.
 
-Use the two exposure colors on word buttons and the selected headword at the top. Do not list **New** or **Seen** in the bottom legend. The selected meaning's recall status remains visible in the top status line; the bottom legend explains **Missed**, **Not sure**, **Partly**, and **Got it**.
+Use the two exposure colors on word buttons and the selected headword at the top. Do not list **New** or **Seen** in the rating legend. The selected meaning's recall status remains visible in the top status line; the rating legend explains **Missed**, **Not sure**, **Partly**, and **Got it**.
 
 ## Profile records
 
@@ -29,7 +29,7 @@ The interactive graph launcher and the Vocabulary menu share the active profile.
 
 ## Recall label copy
 
-Remove New and Seen from the bottom legend. Keep these contextual labels beside their colors:
+Remove New and Seen from the rating legend. Keep these contextual labels beside their colors:
 
 | Status label | Context text | Word count |
 |---|---|---:|
@@ -46,7 +46,7 @@ There is no manual New/Seen toggle. The profile record determines the two exposu
 - Color the selected headword at the top from the same spelling-level record.
 - Use plain text with no background for the total, rating and opening count. On narrow screens omit trailing fields that do not fit. Details shows the full line.
 - Show the four recall ratings and their context only after revealing the definition. Do not show New or Seen there.
-- At 60 by 16, reserve four rows for rating context and keep the selected branch and its choices visible. At 104 by 34, preserve the larger scrollable branch view. Keep detail and controls at the bottom.
+- At 60 by 16, reserve four rows for rating context and keep the selected branch and its choices visible. At 104 by 34, preserve the larger scrollable branch view. Keep the controls between the word and branch panels.
 
 ## Review scenarios
 
@@ -56,14 +56,14 @@ There is no manual New/Seen toggle. The profile record determines the two exposu
 4. Saving a self-rating changes only the selected meaning's status line; every graph button for the spelling remains Seen-colored.
 5. The saved opening count and accumulated viewing time persist after leaving and reopening Explore Graph.
 6. Leaving a recall flow without saving a rating leaves the selected meaning unrated.
-7. Before reveal, the footer hides all four rating buttons. After reveal, it shows them with their context.
+7. Before reveal, the control panel hides all four rating buttons. After reveal, it shows them with their context.
 8. Reopen the direct graph in the same profile. Verify that 8 seconds on forest, 12 on tree, 2 back on forest and 5 more on forest after restart show 15 seconds for forest and 12 for tree. Check that a second profile starts fresh.
 
 ## Implementation review
 
 `Store.exposure_status()` reads the profile's `words` row by spelling. `Store.status()` continues to read sense-specific recall records. Graph buttons and the selected headword use the spelling-wide exposure state; the selected meaning line uses its saved recall state.
 
-The profile-backed status test covers an unopened spelling, opening and persistence, sense-specific ratings, and the fact that rating one meaning does not change the spelling-wide exposure state. The terminal simulator capture is in the ignored `build/inline-test/` folder for 60 by 16 and 104 by 34 layouts. The full existing suite still has one unrelated stale-data-version assertion in `tests/test_study.py`: it expects `en-oewn-predefined-2026-1`, while the current data returns `en-oewn-predefined-2026-3`.
+The profile-backed status test covers an unopened spelling, opening and persistence, sense-specific ratings, and the fact that rating one meaning does not change the spelling-wide exposure state. The terminal simulator capture is in the ignored `build/graph-panels/` folder for 60 by 16 and 104 by 34 layouts. The full existing suite still has one unrelated stale-data-version assertion in `tests/test_study.py`: it expects `en-oewn-predefined-2026-1`, while the current data returns `en-oewn-predefined-2026-3`.
 
 Native terminal mouse behavior remains unverified.
 

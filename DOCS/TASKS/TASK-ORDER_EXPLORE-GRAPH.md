@@ -16,7 +16,7 @@ The [word tree](../../vocabulary_machine/word_tree.py) indexes OEWN synset membe
 
 This is a short, timed sequence that lets the learner see each relationship group arrive separately. The 0.8-second interval is an initial design choice for learner review.
 
-Keep the word and coverage header pinned at the top and the controls pinned at the bottom. Put the branch groups in the middle viewport. When more groups exist than fit there, show a branch range and let the learner move through it while the top and bottom regions stay still. As groups appear, add them within the middle viewport. Do not vertically recenter the whole tree after a reveal, because that makes the word and earlier groups drift while the learner is reading. The terminal has no web-style z-index; use separate layout regions so the branch list cannot cover the header or footer.
+Keep coverage above the word panel. Place the current spelling, status and definition in the upper panel. Follow it immediately with three control rows for Test and History, navigation, and search and exit shortcuts. The lower panel contains only the branches. As groups appear, scroll the lower panel independently so the word and controls stay in place.
 
 ### Explore progress and recall checks
 
@@ -24,7 +24,7 @@ Leave a blank line above the open word and on both sides of the definition. At 1
 
 The bold, unfilled **[ T Start test ]** button sits immediately to the left of **H History**. The entire button is clickable. It stays in place when there is no history and changes to **[ T Exit test ]** in Test mode. The header identifies the active mode.
 
-In both modes the first navigation row shows only **Branch**, **Word** and **Enter Open**. Highlighting a word moves the selection without showing a preview. The footer omits **+ All**. Use **+N more** on a branch to see additional words. The **M** and **D** shortcuts remain available. Clicking the meaning counter cycles meanings, and clicking a visible definition opens Details.
+In both modes the first navigation row shows only **Branch**, **Word** and **Enter Open**. Highlighting a word moves the selection without showing a preview. The control panel omits **+ All**. Use **+N more** on a branch to see additional words. The **M** and **D** shortcuts remain available. Clicking the meaning counter cycles meanings, and clicking a visible definition opens Details.
 
 **Implemented for learner review.** The [progress store](../../vocabulary_machine/explore_progress.py) saves Explore Graph data in the active profile at `learning/explore-en-oewn-2026.sqlite3`. Use SQLite so updates touch indexed word and meaning rows instead of rewriting a growing progress file as the learner explores the 128,063 dictionary spellings. Keep dictionary opening history and self-rated recall as separate signals. Count a spelling as explored after it is opened. Track total time spent viewing that spelling and the number of openings. Key recall checks by spelling and OEWN synset so the learner's different meanings stay distinct.
 
@@ -48,7 +48,7 @@ Progress is private to the active profile and scoped to `oewn:2026`. Opening a w
 - [x] Keep exposure time separate from recall ratings.
 - [x] Add a Test action that hides the definition, accepts an explanation, offers an explicit definition reveal and records a self-rating.
 - [x] Keep Explore mode as the default with the definition visible.
-- [x] Pin the header and footer to the terminal edges and keep branch navigation in the middle viewport.
+- [x] Pin the word panel and controls above the scrollable branch panel.
 - [x] Color graph word buttons from spelling-wide New/Seen profile records and show the four rating buttons only during comparison. For details, see the [status records task order](TASK-ORDER_EXPLORE-STATUS-RECORDS.md).
 
 Eight [starter topic groups](../../vocabulary_machine/packs/en-topics.json) use stable IDs under `en.topic.`. Each member gives a spelling, a specific OEWN synset and a Lattice-authored example. The tree marks authored invitations with **· topic**. Details names the source. The separate [learning ways proposal](TASK-ORDER_AI-GUIDED-VOCABULARY-LEARNING.md#selectable-learning-ways) still covers future topic selection in Learn today.
@@ -57,7 +57,7 @@ Eight [starter topic groups](../../vocabulary_machine/packs/en-topics.json) use 
 
 ```powershell
 .\.venv\Scripts\python.exe preview_graph.py
-.\.venv\Scripts\python.exe preview_graph.py --capture build\inline-test
+.\.venv\Scripts\python.exe preview_graph.py --capture build\graph-panels
 ```
 
 The integrated capture records automatic group-by-group reveal at 104 by 34 and 60 by 16, the camping to shelter to architecture path, Back restoration, and the Forest sounds group. It also captures the immediate reveal-rest control and a recall check from hidden definition through explicit definition reveal and self-rating. The four rating buttons appear on reveal at both sizes. New/Seen word colors are driven by the profile's spelling-wide opening record. Native terminal mouse behavior remains unverified.
@@ -256,11 +256,11 @@ The local dictionary, topic data and lookup indexes still load into memory when 
 
 ### Preview review
 
-**Reviewed in the terminal simulator.** The local `build/inline-test/` captures show the first group, later automatic reveals, an immediate reveal-rest action, branch paging, and a full recall check with contextual status labels. Captures and screenshot renders are local and ignored by Git.
+**Reviewed in the terminal simulator.** The local `build/graph-panels/` captures show the first group, later automatic reveals, an immediate reveal-rest action, branch paging, and a full recall check with contextual status labels. Captures and screenshot renders are local and ignored by Git.
 
 - At 104 by 34, groups appeared one by one on the timer. Pressing or clicking **Show remaining now** displayed the rest immediately.
 - At 60 by 16, the view followed the newly revealed group so it stayed visible. The flow opened *chirp*, returned to Forest sounds, and reached search.
-- The header and footer stay pinned at 104 by 34 and 60 by 16. The middle viewport shows the relevant branch range and moves as the learner navigates; opening or revealing groups does not shift the header or footer.
+- The word panel and compact controls stay above the branches at 104 by 34 and 60 by 16. At the shortest heights, the branch panel uses side borders during comparison to keep the selected words accessible.
 - Explore coverage counts distinct OEWN spellings. Spelling history determines word button colors. The total and recall summary appear as plain text beside the headword.
 - The integrated preview preserves revealed groups on Back through **forest -> camping -> shelter -> architecture**. Details and meaning changes remain in the walkthrough.
 - The recall preview hides the definition during entry, offers an inline **Show definition** action, then reveals it before self-rating. The **forest** button under *chirp* keeps the Seen color. Reopening **forest** shows **Partly** in the status line. The 60 by 16 preview keeps the Test control, search, random, Back and close controls visible.

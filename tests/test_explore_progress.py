@@ -15,21 +15,43 @@ from vocabulary_machine.word_tree import Position
 
 
 class ExploreProgressStatusTests(unittest.TestCase):
+    def test_word_controls_and_branch_panels_fit_without_spacer_rows(self):
+        link = SimpleNamespace(word="vegetation")
+        branch = SimpleNamespace(is_topic=False, conversational_label="Category", links=[link])
+        tree = SimpleNamespace(pos=Position("forest", "a"), trail=[], senses={"forest": ["a"]},
+                               info="noun", definition="The trees in a wooded area",
+                               branches=[branch], visible_count=1, has_more=False)
+        with tempfile.TemporaryDirectory() as folder, closing(Store(Path(folder))) as store:
+            store.show(tree.pos)
+            for columns, height in ((60, 16), (104, 34), (100, 44)):
+                for tree.testing, size in ((False, 3), (True, 4)):
+                    top = explore.graph_rows("header", tree, store, columns, height, size)
+                    controls = explore.control_rows(tree, min(columns - 2, 76))
+                    body = explore.graph_rows("body", tree, store, columns, height, size)
+                    self.assertEqual(len(controls), size)
+                    self.assertTrue(all(controls))
+                    self.assertEqual(len(top + controls + body), height)
+                    self.assertTrue(top[-1][0][1].startswith("╰"))
+                    self.assertTrue(body[0][0][1].startswith("╭"))
+                    self.assertIn(("open", 0, 0), [a for row in body for _, _, a in row])
+                    for row in top + controls + body:
+                        self.assertLessEqual(sum(explore.get_cwidth(s) for _, s, _ in row), columns)
+
     def test_test_button_is_pinned_beside_optional_history(self):
         tree = SimpleNamespace(testing=False, visible_count=0, has_more=False)
         for width in (58, 76):
-            button = explore.footer_rows(tree, width)[-4][0]
+            button = explore.control_rows(tree, width)[0][0]
             self.assertEqual(button[1:], ("[ T Start test ]", "test"))
             self.assertNotIn("bg:", button[0])
             for count in (1, 123456):
-                rows = explore.footer_rows(tree, width, {"word_checks": count})
-                self.assertEqual(rows[-4][0], button)
-                self.assertEqual(rows[-4][-1][2], "history")
-                self.assertLessEqual(sum(explore.get_cwidth(text) for _, text, _ in rows[-4]), width)
+                rows = explore.control_rows(tree, width, {"word_checks": count})
+                self.assertEqual(rows[0][0], button)
+                self.assertEqual(rows[0][-1][2], "history")
+                self.assertLessEqual(sum(explore.get_cwidth(text) for _, text, _ in rows[0]), width)
                 self.assertNotIn("test", [action for _, _, action in rows[-1]])
             tree.testing = True
             tree.pos = Position("forest", "a")
-            exit_button = explore.footer_rows(tree, width)[-4][0]
+            exit_button = explore.control_rows(tree, width)[0][0]
             self.assertIn("T Exit test", exit_button[1])
             self.assertEqual(len(exit_button[1]), len(button[1]))
             tree.testing = False
@@ -51,10 +73,10 @@ class ExploreProgressStatusTests(unittest.TestCase):
             self.assertIsNotNone(store.started)
             attempts, _ = store.history("forest")
             self.assertEqual([a["explanation"] for a in attempts], ["A grove of trees"])
-            footer = str(explore.footer_rows(tree, 58, row))
-            self.assertIn("Saved rating", footer)
-            self.assertIn("Try again", footer)
-            self.assertNotIn("Click or press E", footer)
+            controls = str(explore.control_rows(tree, 58, row))
+            self.assertIn("Saved rating", controls)
+            self.assertIn("Try again", controls)
+            self.assertNotIn("Click or press E", controls)
 
     def test_repeated_answers_and_ratings_survive_restart_across_meanings(self):
         tree = SimpleNamespace(pos=Position("forest", "a"), senses={"forest": ["a", "b"]})
@@ -93,7 +115,7 @@ class ExploreProgressStatusTests(unittest.TestCase):
                 self.assertIn("A stand of trees", history)
                 self.assertEqual(store.status("forest", "a")[1]["test_count"], 3)
 
-    def test_graph_footer_omits_link_previews_and_all_in_both_modes(self):
+    def test_graph_controls_omits_link_previews_and_all_in_both_modes(self):
         link = SimpleNamespace(word="wood", sense="a", example="")
         tree = SimpleNamespace(pos=Position("forest", "a"), testing=True, trail=[],
                                senses={"forest": ["a"]}, info="noun", definition="A wooded area",
@@ -103,7 +125,7 @@ class ExploreProgressStatusTests(unittest.TestCase):
             store.show(tree.pos)
             for width in (58, 76):
                 def render():
-                    rows = explore.header_rows(tree, width, store) + explore.footer_rows(tree, width)
+                    rows = explore.header_rows(tree, width, store) + explore.control_rows(tree, width)
                     self.assertEqual([action for _, _, action in rows[-2]],
                                      ["up", "down", "left", "right", "enter"])
                     self.assertNotIn("all", [action for _, _, action in rows[-1]])
@@ -139,7 +161,7 @@ class ExploreProgressStatusTests(unittest.TestCase):
                     top = explore.header_height(height)
                     rows = explore.header_rows(tree, 58, store, top)
                     self.assertEqual(len(rows), top)
-                    self.assertGreaterEqual(height - top - explore.FOOTER_ROWS, 2)
+                    self.assertGreaterEqual(height - top - explore.CONTROL_ROWS, 2)
                     self.assertEqual(rows[1 if height == 16 else 2], [])
                     for row in rows:
                         self.assertLessEqual(sum(explore.get_cwidth(text) for _, text, _ in row), 58)
@@ -150,7 +172,7 @@ class ExploreProgressStatusTests(unittest.TestCase):
         answer = "木" * 170
         rows, page = explore.comparison_rows(answer, "A wooded area", 58, 999)
         self.assertGreater(page, 0)
-        self.assertEqual(len(rows), explore.FOOTER_ROWS)
+        self.assertEqual(len(rows), explore.COMPARISON_ROWS)
         self.assertIn("A wooded area", str(rows))
         for row in rows:
             self.assertLessEqual(sum(explore.get_cwidth(cell[1]) for cell in row), 58)
