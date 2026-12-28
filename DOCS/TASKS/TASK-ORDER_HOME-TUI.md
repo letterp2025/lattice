@@ -61,3 +61,15 @@ Run the preview from the repository root in PowerShell.
 Inspect the HTML previews for color and text grids for alignment. The tour uses a temporary profile and registry. It captures Home, English and Vocabulary at 60 by 16, 80 by 24 and 160 by 44. The larger two sizes also cover settings, method selection, both answer formats, self-rating, results, review, session history and profile navigation.
 
 Reviewed the rendered grids. English now occupies a centered 36-column panel. The compact Vocabulary plan fits all seven actions at 60 by 16. Long history labels originally wrapped to the left edge. Continuation lines now align with the label. A simulated mouse click opened Vocabulary from English and keyboard input completed both sample sessions. Native terminal clicks and arbitrary window sizes remain unverified.
+
+## Current word focus
+
+**Implemented and previewed.** On active vocabulary questions, the target word in the heading and exact occurrences in its example sentence use a warm amber highlight. Other prompt text keeps the existing teal. The same highlight remains on the word and example during self-rating. Plain text prompts keep their existing format.
+
+Capture the real multiple-choice screen without submitting an answer:
+
+```powershell
+.\.venv\Scripts\python.exe preview_home.py "$env:TEMP\lattice-word-focus-preview" --question-preview
+```
+
+Open `160x44-multiple-choice.html` in the output folder to inspect color and `160x44-multiple-choice.txt` to inspect spacing. The preview drives the real Vocabulary flow with temporary profile data and stops on the question screen.

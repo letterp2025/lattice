@@ -1,5 +1,6 @@
 """Keyboard, mouse and plain text views of the same questions."""
 
+import re
 import shutil
 
 from .session import RATINGS
@@ -24,6 +25,23 @@ def _option_text(prefix, label, width):
         return prefix + label
     return fill(label, width, initial_indent=prefix, subsequent_indent=" " * len(prefix),
                 break_on_hyphens=False)
+
+
+def _highlight_target(text, target, base_style):
+    """Highlight exact occurrences of the current vocabulary target."""
+    if not target:
+        return [(base_style, text)]
+    pattern = re.compile(r"(?<!\w)" + re.escape(target) + r"(?!\w)", re.IGNORECASE)
+    fragments = []
+    start = 0
+    for match in pattern.finditer(text):
+        if match.start() > start:
+            fragments.append((base_style, text[start:match.start()]))
+        fragments.append(("bold bg:#ffcc87 #102334", match.group()))
+        start = match.end()
+    if start < len(text) or not fragments:
+        fragments.append((base_style, text[start:]))
+    return fragments
 
 
 def fits(title, prompt, options, hint=None, *, menu=False):
@@ -149,7 +167,7 @@ def profile_prompt(message, default, use_plain):
     return create, value or (default if create else None)
 
 
-def plain(title, prompt, options, hint, *, guided=False):
+def plain(title, prompt, options, hint, *, guided=False, focus_word=None):
     print(f"\n{title}\n{prompt}")
     for index, label in enumerate(options.values(), 1):
         print(f"  {index}. {label}")
@@ -176,7 +194,7 @@ def plain(title, prompt, options, hint, *, guided=False):
 
 
 def screen(title, prompt, options, hint=None, *, menu=False, shortcuts="", path_action=None,
-           default="", guided=False, plan=False):
+           default="", guided=False, plan=False, focus_word=None):
     from prompt_toolkit import Application
     from prompt_toolkit.key_binding import KeyBindings
     from prompt_toolkit.layout import Layout, Window
@@ -319,7 +337,7 @@ def screen(title, prompt, options, hint=None, *, menu=False, shortcuts="", path_
             return [(idle, label, click(back))]
         return [("#a3abc0", "Esc to go back" if "back" in options else "Ctrl+C to quit")]
 
-    rows = [line([(accent, prompt)])]
+    rows = [line(lambda: _highlight_target(prompt, focus_word, accent))]
     if not home:
         rows.append(_gap())
     for number, (key, label) in enumerate(options.items(), first):
@@ -347,10 +365,10 @@ def screen(title, prompt, options, hint=None, *, menu=False, shortcuts="", path_
 def collect(session, use_plain):
     from .reports import source_label
 
-    def ask(title, prompt, options, hint):
+    def ask(title, prompt, options, hint, focus_word=None):
         title = f"{source_label(session)}  |  {title}"
         view = plain if use_plain or not fits(title, prompt, options, hint) else screen
-        return view(title, prompt, options, hint, guided=True)
+        return view(title, prompt, options, hint, guided=True, focus_word=focus_word)
 
     answers, ratings, hints = {}, {}, set()
     questions = session["questions"]
@@ -361,7 +379,8 @@ def collect(session, use_plain):
         prompt = (f"{q['word']}  ({q['pos']}){context}\n\n"
                   f"Your explanation  {answers[q['id']]}\nReference  {q['meaning']}\n"
                   "How close was your explanation?")
-        ratings[q["id"]], _ = ask(f"Self-rating  {counter}", prompt, RATINGS, None)
+        ratings[q["id"]], _ = ask(f"Self-rating  {counter}", prompt, RATINGS, None,
+                                  focus_word=q["word"])
 
     for i, q in enumerate(questions, 1):
         counter = f"{i} / {len(questions)}"
@@ -374,7 +393,8 @@ def collect(session, use_plain):
                        q.get("prompt", "Explain the meaning in your own words."))
         context = f"\n{q['context']}" if q.get("context") else ""
         prompt = f"{q['word']}  ({q['pos']}){context}\n\n{instruction}"
-        answer, used = ask(f"{title}  {counter}", prompt, q.get("choices", {}), q["hint"])
+        answer, used = ask(f"{title}  {counter}", prompt, q.get("choices", {}), q["hint"],
+                           focus_word=q["word"])
         answers[q["id"]] = answer
         if used:
             hints.add(q["id"])

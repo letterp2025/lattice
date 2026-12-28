@@ -14,6 +14,8 @@ The [word tree](../../vocabulary_machine/word_tree.py) indexes OEWN synset membe
 
 This is a short, timed sequence that lets the learner see each relationship group arrive separately. The 0.8-second interval is an initial design choice for learner review.
 
+Keep the Explore Graph content aligned to a fixed top position for the current terminal size. As each group appears, add it below the existing content. Do not vertically recenter the whole tree after a reveal, because that makes the word and earlier groups drift upward while the learner is reading.
+
 Eight [starter topic groups](../../vocabulary_machine/packs/en-topics.json) use stable IDs under `en.topic.`. Each member gives a spelling, a specific OEWN synset and a Lattice-authored example. The tree marks authored invitations with **· topic**. Details names the source. The separate [learning ways proposal](TASK-ORDER_AI-GUIDED-VOCABULARY-LEARNING.md#selectable-learning-ways) still covers future topic selection in Learn today.
 
 **Previewed.** From the repository root, run the commands below separately to open Tree directly or capture the automatic reveal walkthrough with an isolated profile.
@@ -223,6 +225,7 @@ The local dictionary, topic data and lookup indexes still load into memory when 
 
 - At 104 by 34, groups appeared one by one on the timer. Pressing or clicking **Show remaining now** displayed the rest immediately.
 - At 60 by 16, the view followed the newly revealed group so it stayed visible. The flow opened *chirp*, returned to Forest sounds, and reached search.
+- The content now uses a fixed top inset per terminal size. Captures at 104 by 34 keep the title at row 2 from the first group through all groups; captures at 60 by 16 keep it at row 0. New rows extend below the existing content instead of vertically recentering it.
 - The integrated preview preserves revealed groups on Back through **forest -> camping -> shelter -> architecture**. Details and meaning changes remain in the walkthrough.
 
 **Open review.** Check whether the 0.8-second pace feels calm and gives the learner time to notice each group. Review unusual phrases, abstract nouns and long words across more entries. Native terminal clicks and dictionary relationship quality remain unverified.

@@ -196,7 +196,10 @@ def screen(tree):
         width = min(columns - 2, 76)
         rows = tree_rows(tree, width, height)
         margin = " " * ((columns - width) // 2)
-        fragments = [("", "\n" * ((height - len(rows)) // 2) + margin)]
+        # Keep a stable top anchor while groups arrive; vertical centering makes
+        # the entire tree shift upward on every reveal.
+        top_padding = min(2, (height - 16) // 6)
+        fragments = [("", "\n" * top_padding + margin)]
         for index, row in enumerate(rows):
             if index:
                 fragments.append(("", "\n" + margin))

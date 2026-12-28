@@ -17,6 +17,10 @@ from vocabulary_machine import profile
 from vocabulary_machine.app import App, Subject
 
 
+class PreviewComplete(Exception):
+    """Stop after rendering the requested screen without answering it."""
+
+
 def tour():
     """Keys for a one-word session, including a return through history."""
     return iter([
@@ -30,6 +34,18 @@ def tour():
         ("profile-menu", "3"),
         ("profile", "1"), ("finish", "4"),
     ])
+
+
+def question_preview():
+    """Navigate to one real multiple-choice prompt and stop before answering."""
+    yield from [
+        ("home", "1"),
+        ("english", "click:Vocabulary"),
+        ("vocabulary", "2"),
+        ("answer-format", "1"),
+        ("plan", "1"),
+        ("multiple-choice", "finish"),
+    ]
 
 
 def capture(folder, sizes, extended=False, steps=None):
@@ -82,7 +98,7 @@ def capture(folder, sizes, extended=False, steps=None):
         phase += 1
         if steps:
             if keys == "finish":
-                app.exit(result=("exit", False))
+                app.exit(exception=PreviewComplete())
                 return
             if keys == "wait":
                 return
@@ -103,18 +119,21 @@ def capture(folder, sizes, extended=False, steps=None):
         app.after_render += render
         return original(app, *args, **kwargs)
 
-    with create_pipe_input() as pipe, create_app_session(input=pipe, output=output), \
-            patch.object(Application, "run", run), patch("vocabulary_machine.terminal.shutil.get_terminal_size",
-                                                        return_value=(sizes[0].columns, sizes[0].rows)):
-        if steps:
-            with TemporaryDirectory() as temp, patch.object(profile, "registry", return_value=Path(temp) / "registry.json"):
-                home.root = profile.activate(Path(temp) / "preview", create=True)
-                data = profile.manifest(home.root)
-                data["settings"].update(daily_new=1, test_count=1)
-                profile.write(home.root / "profile.json", data)
+    try:
+        with create_pipe_input() as pipe, create_app_session(input=pipe, output=output), \
+                patch.object(Application, "run", run), patch("vocabulary_machine.terminal.shutil.get_terminal_size",
+                                                            return_value=(sizes[0].columns, sizes[0].rows)):
+            if steps:
+                with TemporaryDirectory() as temp, patch.object(profile, "registry", return_value=Path(temp) / "registry.json"):
+                    home.root = profile.activate(Path(temp) / "preview", create=True)
+                    data = profile.manifest(home.root)
+                    data["settings"].update(daily_new=1, test_count=1)
+                    profile.write(home.root / "profile.json", data)
+                    home.run()
+            else:
                 home.run()
-        else:
-            home.run()
+    except PreviewComplete:
+        pass
 
 
 if __name__ == "__main__":
@@ -123,9 +142,14 @@ if __name__ == "__main__":
     parser.add_argument("--tour", action="store_true", help="Include a sample learning session")
     parser.add_argument("--vocabulary-only", action="store_true",
                         help="Preview the Vocabulary plan, then exit")
+    parser.add_argument("--question-preview", action="store_true",
+                        help="Preview a multiple-choice question, then exit")
     args = parser.parse_args()
     folder = args.folder
     folder.mkdir(parents=True, exist_ok=True)
+    if args.question_preview:
+        capture(folder, [Size(44, 160)], steps=question_preview())
+        raise SystemExit(0)
     if args.vocabulary_only:
         capture(folder, [Size(44, 160)], steps=iter([
             ("home", "1"), ("english", "click:Vocabulary"),
