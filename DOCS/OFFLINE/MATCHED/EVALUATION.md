@@ -1,6 +1,6 @@
 # Can the sentence give away the answer?
 
-**2026-12-28 · Available for saved practice.** **Learn today** with **Generated** selected runs the matched questions through the main app and saves item-level results in the profile. Mechanical checks passed. Independent human judgments and learner responses are pending before any of these questions are added to the scored assessment pack.
+**2026-12-28 · Available in Learn today.** Selecting **Matched meaning builder** runs matched questions through the main app and saves item-level results in the profile. The learner can choose Multiple choice or Explain. Mechanical checks passed. Independent human judgments and learner responses are pending before any of these questions are added to the saved question bank.
 
 [Run practice or start a question review](../STUDY.md) · [Frozen questions with keys](drafts.json) · [Initial review record](REVIEW.md) · [Previous question method](../CONTRASTS/EVALUATION.md) · [Task order 04](../../TASKS/TASK-ORDER_OFFLINE_QUESTION_GENERATION.md)
 
@@ -40,7 +40,7 @@ The parts of a day remain on hold because afternoon and evening can overlap. The
 
 ## What is usable now
 
-The **Generated** source uses one question per group, records the response and shows the three meanings in the answer review. Its result is saved under the active profile and reports the performance from that run. It does not turn the result into a vocabulary-level grade. Each reviewer can work through a private worksheet in short sessions, with no need to edit JSON. For seed 42 each worksheet includes 60 drafts, five sampled rejects, eight authored comparisons and three deliberately flawed controls. Both blind worksheets must be complete and locked before either check sheet is issued.
+The **Matched meaning builder** uses one question per group and supports both Multiple choice and Explain. Its result is saved under the active profile and reports responses from that run. It does not turn the result into a vocabulary-level grade. Each reviewer can work through a private worksheet in short sessions, with no need to edit JSON. For seed 42 each worksheet includes 60 drafts, five sampled rejects, eight authored comparisons and three deliberately flawed controls. Both blind worksheets must be complete and locked before either check sheet is issued.
 
 The [pilot](../STUDY.md#ungraded-learner-pilot) prioritizes unseen items with fewer first attempts. A concern about a second defensible choice or a giveaway pauses the entire group for future visits. A missed ambiguous control blocks the pilot. Selection counts and inspection flags cannot establish the quality of a participant's explanation.
 

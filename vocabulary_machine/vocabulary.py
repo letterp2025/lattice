@@ -22,11 +22,12 @@ class Settings:
 
     @property
     def mode(self):
-        return {"generated": "choose", "dictionary": "explain"}.get(self.source, self.answer)
+        return "explain" if self.source == "dictionary" else self.answer
 
     @property
     def scheduled(self):
-        return self.source == "dictionary" or (self.mode == "explain" and self.schedule)
+        return self.source == "dictionary" or (
+            self.source == "predefined" and self.mode == "explain" and self.schedule)
 
     @property
     def size_key(self):
@@ -87,12 +88,19 @@ def review(app, record, *, history=False):
 
 
 def about_sources(app, built_in):
-    explanation = "Predefined questions and their meanings are saved in the selected pack."
+    explanation = ("Saved question bank\n"
+                   "The selected language pack contains finished question items and answer choices. "
+                   "The app samples those saved items.")
     if built_in:
-        explanation += ("\nGenerated questions combine prepared sentences with related meanings."
-                        "\nDictionary cards pair an Open English Wordnet meaning with an example."
-                        "\nAI helped prepare material in advance.")
-    app.notice("How questions are made", explanation + "\nEverything runs offline without a live AI service.")
+        explanation += ("\n\nMatched meaning builder\n"
+                        "The app takes a prepared group of related meanings, puts them into a shared "
+                        "sentence pattern, then selects one target per topic. The word groups and "
+                        "sentence patterns were authored ahead of time. The app assembles each round "
+                        "offline.\n\nDictionary example cards\n"
+                        "The app pairs an Open English Wordnet definition with one of its examples. "
+                        "These cards add words to scheduled learning. They do not create reviewed "
+                        "multiple-choice distractors.")
+    app.notice("Question methods", explanation + "\n\nNo AI service runs during a session.")
 
 
 def edit(app, settings, pack, previous):
@@ -101,17 +109,20 @@ def edit(app, settings, pack, previous):
     while True:
         generated = settings.source == "generated"
         size_label = "New words per day" if settings.scheduled else "Questions this round"
-        options = {"source": f"Source   {reports.SOURCES[settings.source]}"}
+        options = {"source": f"Question method   {reports.SOURCES[settings.source]}"}
         notes = []
-        if settings.source == "predefined":
+        if settings.source in ("predefined", "generated"):
             options["answer"] = f"Answer   {reports.FORMATS[settings.mode]}"
-            notes.append(f"{len(pack['items'])} questions written in advance.")
-        elif generated:
-            notes.append("Related meanings form the choices. One word per topic, up to 20.")
-            notes.append("Choose only. No scheduled reviews. Words may repeat between rounds.")
+            if settings.source == "predefined":
+                notes.append(f"{len(pack['items'])} saved items. The app samples this fixed question bank.")
+            else:
+                notes.append("The app assembles questions from prepared meaning groups and sentence patterns.")
+                notes.append("One word per topic, up to 20. It can repeat words in a later round.")
+                notes.append("This method does not update review dates.")
+            notes.append("Multiple choice or Explain. Review dates stay unchanged. Words may repeat.")
         else:
-            notes.append("Add local dictionary examples to the new word pool.")
-            notes.append("Dictionary cards require Explain with scheduled reviews.")
+            notes.append("Add Open English Wordnet definition and example cards to daily learning.")
+            notes.append("Explain with scheduled reviews. The cards do not use multiple-choice distractors.")
         if settings.mode == "explain":
             if settings.source == "predefined":
                 options["schedule"] = "Scheduled reviews   " + ("On" if settings.schedule else "Off")
@@ -134,12 +145,12 @@ def edit(app, settings, pack, previous):
             if action == "save":
                 return settings
             if action == "source":
-                options = {"predefined": "Predefined  /  Questions written in advance"}
+                options = {"predefined": "Saved question bank  /  Finished items sampled by Lattice",
+                           "generated": "Matched meaning builder  /  Prepared groups and sentence patterns"}
                 if built_in:
-                    options.update(generated="Generated  /  Related meanings, assembled offline",
-                                   dictionary="Predefined + dictionary  /  More examples")
-                options.update(info="How questions are made", back="Back")
-                selected = app.menu(title, "Where should new questions come from?", options)
+                    options.update(dictionary="Dictionary example cards  /  OEWN definitions and examples")
+                options.update(info="Explain these methods", back="Back")
+                selected = app.menu(title, "Choose a method for today's vocabulary session.", options)
                 if selected == "info":
                     about_sources(app, built_in)
                 elif selected != "back":
@@ -191,7 +202,8 @@ def prepare(pack, settings, state, extra, previous, fresh, prepared):
         from . import contrasts
         seed = settings.seed if settings.seed is not None else secrets.randbelow(2**32)
         generated, questions = contrasts.practice(seed, settings.size, prepared=prepared)
-        run = session.create(generated, questions, "choose", "human", None)
+        run = session.create(generated, questions, settings.mode, "human",
+                             settings.response_language if settings.mode == "explain" else None)
         run.update(kind="practice", practice_seed=seed)
         amount = f"{len(questions)} questions  /  One per topic"
         if settings.seed is not None:

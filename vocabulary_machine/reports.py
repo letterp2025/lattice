@@ -6,11 +6,12 @@ from .session import RATINGS
 
 
 SOURCES = {
-    "predefined": "Predefined questions",
-    "generated": "Generated from related meanings",
-    "dictionary": "Predefined + dictionary",
+    # Stable IDs remain in saved settings and results. Labels describe the method.
+    "predefined": "Saved question bank",
+    "generated": "Matched meaning builder",
+    "dictionary": "Dictionary example cards",
 }
-FORMATS = {"choose": "Choose a meaning", "explain": "Explain in your own words"}
+FORMATS = {"choose": "Multiple choice", "explain": "Explain in your own words"}
 
 
 def source_label(record):

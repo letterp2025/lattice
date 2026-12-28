@@ -26,15 +26,15 @@ On first use, click **Create a new profile** or **Open an existing profile**. Ty
 
 ## Vocabulary
 
-The initial plan uses **Predefined questions**, **Explain in your own words** and **scheduled reviews**. The proposed daily target starts at three new words. Existing profiles supply their own target. Settings are saved per language in your profile. **Back** discards edits. **Save settings** returns to the plan.
+The initial plan uses the **Saved question bank**, **Explain in your own words** and **scheduled reviews**. The proposed daily target starts at three new words. Existing profiles supply their own target. Settings are saved per language in your profile. **Back** discards edits. **Save settings** returns to the plan.
 
-| Settings → Source | What you see | Answer and reviews |
+| Settings → Question method | What Lattice does | Answer format and reviews |
 |---|---|---|
-| Predefined | 40 English questions written in advance, eight per frequency band | Explain with reviews on or off, or Choose with reviews off |
-| Generated | Lattice combines prepared sentences and related meanings offline. Five questions by default, up to 20, one per topic. | Choose with reviews off |
-| Predefined + dictionary | Adds local Open English Wordnet definitions and example sentences to the pool | Explain with reviews on |
+| Saved question bank | Samples 40 English items written in advance, eight per frequency band | Choose multiple choice or Explain. Explain can use scheduled reviews. |
+| Matched meaning builder | Assembles questions offline from prepared meaning groups and shared sentence patterns. Five questions by default, up to 20, one per topic. | Choose multiple choice or Explain. This method leaves review dates unchanged. |
+| Dictionary example cards | Adds local Open English Wordnet definitions and examples to daily word learning | Explain with scheduled reviews. The current cards have no reviewed distractors for multiple choice. |
 
-All three work offline. AI helped prepare the English material in advance. Learner evaluation is pending. Open **Settings → Source → How questions are made** for details. Generated questions may repeat across rounds. Leave the seed blank for a random selection or use a seed from History to repeat a set. The answer order can still change.
+The method and answer format are separate choices in Settings. Multiple choice means selecting among three meanings or **Not sure**. Explain means writing the meaning in your own words. The matched builder supports either format. Dictionary example cards currently support Explain. All methods work offline. Some matched study material was authored with AI in advance, while the app assembles each round locally. Open **Settings → Question method → Explain these methods** for details. Matched questions may repeat across rounds. Leave the seed blank for a random selection or use a seed from History to repeat a set. The answer order can still change.
 
 **Explain** lets you write a meaning and compare it with a reference. Rate your own explanation after each word when reviews are on, or after all responses when reviews are off. The explanation language tag records your choice without translating your answer.
 
@@ -71,11 +71,11 @@ Today's session starts with due reviews across bands, then draws new words up to
 
 **Got it** schedules a review in 3, 7, 14 and then 30 days on successive occasions. **Partly**, **Missed** or **Not sure** schedules tomorrow and resets the streak. Rounds with reviews off leave all due dates in place.
 
-Select **Predefined + dictionary** to expand the daily pool. This reads the local OEWN archive and can take a few seconds. It uses ranked headwords with a dictionary example containing the word. Dictionary examples and meanings are unedited and may include specialist or adult vocabulary. These cards return for scheduled reviews even after switching back to Predefined. If you finish early, the plan shows the next review date when available. You can raise the daily target in Settings.
+Select **Dictionary example cards** to expand the daily pool. This reads the local OEWN archive and can take a few seconds. It uses ranked headwords with a dictionary example containing the word. Dictionary examples and meanings are unedited and may include specialist or adult vocabulary. These cards return for scheduled reviews even after switching back to the Saved question bank. If you finish early, the plan shows the next review date when available. You can raise the daily target in Settings.
 
 ## Command transition
 
-The former interactive `test` and `practice` commands now point to **Settings**. Select **Predefined** for the original question bank or **Generated** for matched questions. The existing `learn today` shortcut opens the same guided flow. `vocab` remains a launcher alias. Lattice uses the original Vocabulary Machine registry to find existing profiles.
+The former interactive `test` and `practice` commands now point to **Settings**. Choose **Saved question bank** for the fixed items or **Matched meaning builder** for locally assembled questions. Then select **Multiple choice** or **Explain in your own words** where the method supports both. The existing `learn today` shortcut opens the same guided flow. `vocab` remains a launcher alias. Lattice uses the original Vocabulary Machine registry to find existing profiles.
 
 For automation see the [JSON protocol](DOCS/CLI_PROTOCOL.md). Contributors can use the [question study guide](DOCS/OFFLINE/STUDY.md) and [matched question report](DOCS/OFFLINE/MATCHED/EVALUATION.md).
 
@@ -109,6 +109,7 @@ An interrupted interactive session discards unsubmitted work. During a save or d
 
 - [JSON sessions and additional language packs](DOCS/CLI_PROTOCOL.md)
 - [Assessment plan and limitations](DOCS/VOCABULARY_LEVEL_TEST_PLAN.md)
+- [Question methods and code map](DOCS/QUESTION_METHODS.md)
 - [Learn today task order](DOCS/TASKS/TASK-ORDER_GUIDED_VOCABULARY_SESSION.md)
 - [Open English Wordnet 2026 and Princeton WordNet attribution](DATA/dictionaries/oewn/2026/DATASET.md) and [licence notice](DATA/dictionaries/oewn/2026/WNDB_License.txt)
 - [Google Books frequency data and transformations](DOCS/FREQUENCY_DATA.md)

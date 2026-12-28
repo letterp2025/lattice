@@ -50,7 +50,7 @@ What would you like to work on?
 LATTICE  ›  English  ›  Vocabulary
 
 Today                2 due for review · 3 new words
-New words            Predefined questions
+Question method      Saved question bank
 Answer               Explain in your own words
 Feedback             Compare and rate after each word
 Next review          Your ratings set the dates
@@ -68,19 +68,19 @@ Show English and Vocabulary as explicit choices even while they are the only one
 
 Put the method in plain view before the first question and repeat it in the results. A learner who likes the displayed plan can begin immediately. **Settings** edits that plan in place. It has no separate Start button.
 
-| Question source | Explanation shown in Settings | Answer format |
+| Question method or word source | Explanation shown in Settings | Answer format |
 |---|---|---|
-| Predefined | Use questions written in advance. The English pack currently has 40. | Choose or Explain |
-| Generated | Build questions offline from prepared groups of related meanings. Use one target per topic, up to 20 per round. | Choose |
-| Predefined + dictionary | Expand the pool of new words using local dictionary definitions and example sentences. | Explain |
+| Saved question bank | Sample finished questions saved in the selected language pack. The English pack currently has 40. | Multiple choice or Explain |
+| Matched meaning builder | Assemble questions offline from prepared groups of related meanings and shared sentence patterns. Use one target per topic, up to 20 per round. | Multiple choice or Explain |
+| Dictionary example cards | Expand the daily word pool using local dictionary definitions and examples. This is a card source with no reviewed distractors. | Explain |
 
-**How questions are made** can give more detail inside Settings. AI helped prepare the material in advance. Lattice assembles generated questions from saved meanings and sentence templates. It can also extract dictionary cards for explanations. All three sources work offline without a running AI model.
+**Explain these methods** can give more detail inside Settings. Some matched study material was authored with AI in advance. Lattice assembles those questions from saved meaning groups and sentence patterns. It can also extract dictionary cards for explanations. All methods work offline without a running AI model. See the [question methods document](../QUESTION_METHODS.md) for the current method definitions and code map.
 
-**Proposed starting settings** Use Predefined, Explain and scheduled reviews, with the profile's daily target of three new words by default. This follows the existing daily routine. The preferred answer format remains open.
+**Proposed starting settings** Use the Saved question bank, Explain and scheduled reviews, with the profile's daily target of three new words by default. The learner can change both the question method and answer format in Settings before starting each round.
 
 | Setting | Effect |
 |---|---|
-| Choose | Pick one of three meanings or **Not sure**. Show accuracy and answer review at the end. Record hints without a point penalty. |
+| Multiple choice | Pick one of three meanings or **Not sure**. Show accuracy and answer review at the end. Record hints without a point penalty. |
 | Explain | Write an explanation, compare with the reference and rate it. With scheduling on, do this after each word. With scheduling off, collect all explanations first. |
 | Scheduled reviews on | Present due words first. **New words per day** sets the daily target. Subtract words already introduced today. Self-ratings schedule the next review. |
 | Scheduled reviews off | **Questions this round** sets the length. Save answers and results. Keep existing due dates. |
@@ -88,18 +88,18 @@ Put the method in plain view before the first question and repeat it in the resu
 
 **Proposed first release** Reuse the supported combinations below. Changing a source updates the visible plan before the learner starts. Show the reason for a fixed setting in place. Keep the learner's previous compatible settings when switching back.
 
-- Predefined with Explain allows scheduling on or off. Predefined with Choose uses scheduling off. For unscheduled rounds use the profile's round size, initially ten.
-- Generated uses Choose with scheduling off. Start with five questions. A learner can repeat a selection using an optional seed in Settings.
-- Predefined + dictionary uses Explain with scheduling on. Previously introduced dictionary cards still appear when due, even if the new word source changes to Predefined.
+- Saved question bank with Explain allows scheduling on or off. With Multiple choice, scheduling is off. For unscheduled rounds use the profile's round size, initially ten.
+- Matched meaning builder allows Multiple choice or Explain and leaves review dates unchanged. Start with five questions. A learner can repeat a selection using an optional seed in Settings.
+- Dictionary example cards use Explain with scheduling on. Previously introduced dictionary cards still appear when due, even if the new word source changes to Saved question bank.
 
-Example after selecting Generated in Settings, with two scheduled reviews still pending.
+Example after selecting Matched meaning builder and Multiple choice in Settings, with two scheduled reviews still pending.
 
 ```text
 LATTICE  ›  English  ›  Vocabulary
 
 Today                5 questions
-Source               Generated from related meanings
-Answer               Choose a meaning
+Question method      Matched meaning builder
+Answer               Multiple choice
 Feedback             Score and answers at the end
 Scheduled reviews    Off · 2 words still due today
 
@@ -130,7 +130,7 @@ Scheduled reviews    Off · 2 words still due today
 - [ ] A new learner who knows only `lattice` can select English, open Vocabulary, see the method, complete **Learn today** and reopen the result.
 - [ ] Each submodule has exactly one study action. No learner screen asks a user to choose between Test, Practice and Learn today. Changing settings never starts a round.
 - [ ] A second subject with a sample submodule can use the same navigation without loading English vocabulary content or sharing vocabulary progress.
-- [ ] Changing from Predefined to Generated changes the displayed source, answer format, count and scheduling effect. The learner starts with the same **Learn today** action. Pending due dates survive.
+- [ ] Changing the question method and answer format updates the displayed plan and keeps the same **Learn today** action. Pending due dates survive.
 - [ ] Two due words plus a daily target of three with one already introduced produce four prompts. A second visit after completion adds no duplicate daily words.
 - [ ] History shows the source and answer format. Older profiles, series continuation, dictionary reviews, external JSON sessions and offline operation still work.
 - [ ] Mouse, keyboard and plain prompts cover the same journey. Back, interrupted sessions, missing data and exhausted pools have clear outcomes.
