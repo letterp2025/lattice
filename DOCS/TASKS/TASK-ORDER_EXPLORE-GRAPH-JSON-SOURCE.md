@@ -2,7 +2,7 @@
 
 **Status, 2026-12-29:** Implemented; runtime review pending. The main Explore Graph and `preview_neighbors.py` use the same relationship-JSON-backed neighbor source. The full local pack was generated with 107,535 source senses and a complete 107,535-sense candidate set for every record. Git retains three full-candidate examples; the remaining generated records are ignored. The generated records are the source of truth for their candidate senses. Show candidates as emitted; do not hand-edit, quality-filter, rerank, or replace them with authored topic links.
 
-Only three source-sense records are tracked in the repository. The full pack is present in the current working copy but is not distributed through Git. The 10,008-sense candidate set remains in the separate study and ordinary `--word` / `--sense-id` builder paths; the local full-pack records identify their 107,535-sense candidate universe as complete. Independent file validation and connectivity reporting remain pending.
+Only three source-sense records are tracked in the repository. The full pack is present in the current working copy but is not distributed through Git. The 10,008-sense candidate set remains in the separate study and ordinary `--word` / `--sense-id` builder paths; the local full-pack records identify their 107,535-sense candidate universe as complete. The [full local pack passed structural validation](TASK-ORDER_EXPLORE-GRAPH-RELATIONSHIP-DATA.md#local-pack-check-results). Native runtime review remains open.
 
 ## Creator direction
 

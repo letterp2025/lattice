@@ -114,7 +114,7 @@ The builder defaults to the repository data folder. A custom `--relationship-dir
 
 ## Full neighbor pack for continuous exploration
 
-The continuous-navigation order depends on being able to follow one model-suggested sense into that sense's own relationship record. Records connect by OEWN sense ID; page layout and map route remain a separate layer. Generating a file for every source sense is not enough if each file still ranks against only a partial candidate universe.
+The continuous-navigation order uses relationship records as page content sources while keeping page movement separate from opening a word. Records connect by OEWN sense ID. Page layout and map route remain a separate layer. Generating a file for every source sense is not enough if each file still ranks against only a partial candidate universe.
 
 The ordinary `--word` and `--sense-id` paths still use `select(records)` and its fixed 10,008-sense candidate pool. `--all` is the full-pack path: it uses every OEWN 2026 sense as both a source and candidate, reuses a cached vector matrix, and resumes by skipping records already written with the matching complete candidate-set ID.
 
@@ -137,6 +137,18 @@ The scan prints progress, valid, missing and invalid counts, throughput, elapsed
 - The default final report is `build/canvas/relationship-check.json`. Exit code 0 means every expected record passed and no unexpected JSON files were found. A clean checkout with three records will report missing files and exit 1.
 - Check the archive hash, exact filenames, source metadata, learning scope, builder revision, full candidate-set ID and size, and 32 unique, resolved, non-self IDs per method. The builder and checker share the [record format](../../vocabulary_machine/relationship_pack.py). The checker recomputes the expected candidate-set identity from the archive. It does not recompute similarity scores or verify ranking quality.
 - For each input, include the entire sense inventory as nodes. Use outgoing edges only from valid files. Report isolated senses, missing incoming or outgoing links, and the number and largest size of weak components (ignore direction) and strong components (mutual reachability). Count distinct senses reachable along stored links from forest n1/3, including itself. Use `--start SENSE_ID` to choose another origin. The count considers all 32 links at each step. A four-arrow route may reach fewer.
+
+### Local pack check results, 2026-12-29
+
+**Structural validation passed.** The checker read all 107,535 expected files. All 107,535 declare candidate set `oewn-2026-ff929b69627ea097`; there were no missing, invalid, unexpected or unresolved files or IDs. Every input has 3,441,120 directed edges, 32 per source sense. The report is local at `build/canvas/relationship-check.json` and is ignored by Git.
+
+| Input method | No incoming links | Weak components | Strong components | Largest strong component | Reachable from forest n1/3 |
+|---|---:|---:|---:|---:|---:|
+| Definition | 216 | 1 | 237 | 107,166 | 107,286 / 107,535 |
+| Example | 423 | 1 | 477 | 106,916 | 107,035 / 107,535 |
+| Headword | 220 | 1 | 237 | 107,290 | 107,290 / 107,535 |
+
+All three are weakly connected and have no isolated senses. These measures use every saved candidate link. They do not mean every four-arrow canvas route reaches every sense. They establish structural connectivity only. The independent learner-facing review of neighbor usefulness remains open.
 
 ### Pack build and report requirements
 
