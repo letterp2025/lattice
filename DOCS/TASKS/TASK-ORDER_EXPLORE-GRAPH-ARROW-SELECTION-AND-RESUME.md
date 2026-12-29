@@ -2,7 +2,7 @@
 
 **Implemented · Runtime review open**
 
-The [navigation guide](../FEATURE_NAVIGATION.md#what-the-learner-profile-already-remembers) describes the profile database and replay rules. Main Explore uses the active profile. The dashboard uses a temporary profile for each launch. The checks below remain unverified.
+The creator confirmed that resume works in main Explore. The [main app](../../vocabulary_machine/vocabulary.py) passes the active profile to Explore. The [dashboard](../../navigation_dashboard.py) creates a temporary profile and deletes it on exit, so a new launch starts fresh. Both call the same Explore screen. The [navigation guide](../FEATURE_NAVIGATION.md#what-the-learner-profile-already-remembers) describes the saved state. The detailed checks below remain open.
 
 ## Select words before changing pages
 
