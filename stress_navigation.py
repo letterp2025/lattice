@@ -8,14 +8,15 @@ from random import Random
 from statistics import mean
 
 from check_relationships import component_sizes, scan
-from vocabulary_machine.navigation_map import DIRECTIONS, MapSettings, NavigationMap
+from vocabulary_machine.navigation_index import Incoming
+from vocabulary_machine.navigation_map import DIRECTIONS, IncomingReader, MapSettings, NavigationMap
 from vocabulary_machine.relationship_neighbors import RelationshipNeighbors
 from vocabulary_machine.relationship_pack import DEFAULT_RELATIONSHIP_DIR, dictionary_records
-from vocabulary_machine.word_tree import Link
+from vocabulary_machine.word_tree import Link, representative_link
 
 STARTS = """08455525-n 09236472-n 02790795-n 04857348-n 05777468-n 07755101-n
 00590283-v 02187108-v 00815538-s 01760804-s 00086161-r 00162829-r""".split()
-OUTPUT = Path("build/canvas/navigation-study.json")
+OUTPUT = Path("build/canvas/navigation-v2.json")
 
 
 def spiral():
@@ -44,24 +45,25 @@ class PackedSource(RelationshipNeighbors):
         return {"methods": {self.method: [self.keys[i] for i in self.index[sense_id]]}}
 
 
-def walk(start, neighbors, settings, path):
-    route = NavigationMap(start, neighbors, (), settings)
+def walk(start, neighbors, settings, path, *, incoming=None, target=0):
+    route = NavigationMap(start, neighbors, (), settings, incoming=incoming)
     senses = {link.sense for link in route.page.nodes.values()}
     words = {link.word for link in route.page.nodes.values()}
     union = set(senses)
     layouts = {tuple(route.page.nodes[i].sense for i in range(9))}
     empty = broken = same = streak = longest = 0
+    resumed = reverse = deep = 0
     samples = []
     milestones = {}
     for step, direction in enumerate(path, 1):
         old = senses
         size = len(route.pages)
         page = route.move(direction)
-        if page.notice or len(page.nodes) != 9:
+        if (page.notice and not page.notice.startswith("Revisiting")) or len(page.nodes) != 9:
             raise ValueError((start, step, page.notice))
         layout = tuple(page.nodes[i].sense for i in range(9))
         senses = set(layout)
-        if len(senses) != 9 or any(rank > 8 for _, rank in page.sources.values()):
+        if len(senses) != 9 or any(rank > 32 for _, rank in page.sources.values()):
             raise ValueError((start, step, page))
         broken += old.isdisjoint(senses)
         same += old == senses
@@ -70,6 +72,11 @@ def walk(start, neighbors, settings, path):
             samples.append(labels)
         if len(route.pages) > size:
             empty += not set(labels).difference(words)
+            resumed += page.resumed is not None
+            reverse += len(page.incoming)
+            deep += sum(rank > 8 for _, rank in page.sources.values())
+            if target and not senses.difference(union):
+                raise ValueError(f"Discovery stalled on step {step} at {len(union)}")
         streak = 0 if set(labels).difference(words) else streak + 1
         longest = max(longest, streak)
         words.update(labels)
@@ -77,7 +84,12 @@ def walk(start, neighbors, settings, path):
         layouts.add(layout)
         if step in (10, 100, 1000, 10000):
             milestones[step] = len(words)
-    return dict(start=start.sense, steps=len(path), created=len(route.pages)-1,
+        if target and len(union) == target:
+            break
+    if target and len(union) != target:
+        raise ValueError("Did not visit the entire sense inventory")
+    return dict(start=start.sense, steps=step, created=len(route.pages)-1,
+                resumed=resumed, incoming=reverse, ranks_above_eight=deep,
                 senses=len(union), words=len(words), layouts=len(layouts),
                 fresh_pages_without_new_spelling=empty, longest_dry_run=longest,
                 no_shared_sense=broken, same_senses=same, word_counts=milestones,
@@ -95,6 +107,12 @@ def summarize(runs):
 
 def study(records, keys, graph, method):
     source = PackedSource(keys, graph, method)
+    index = Incoming(keys, method)
+    for target_id, key in enumerate(keys):
+        for parent, rank in index.references(key):
+            if source.index[parent][rank-1] != target_id:
+                raise ValueError("Rebuild the reverse index for this pack")
+    incoming = IncomingReader(source, index, lambda sense: representative_link(records, sense))
 
     @lru_cache(maxsize=8192)
     def neighbors(link):
@@ -108,16 +126,19 @@ def study(records, keys, graph, method):
     runs = []
     for label, path in paths(1000):
         for start in starts:
-            runs.append(dict(path=label, **walk(start, neighbors, MapSettings(), path)))
+            runs.append(dict(path=label, **walk(start, neighbors, MapSettings(), path, incoming=incoming)))
         print(method, label, summarize(runs[-len(starts):]), flush=True)
     result = dict(reachable=reachable, runs=runs, summary=summarize(runs))
+    result["full"] = walk(starts[0], neighbors, MapSettings(), ["right"] * len(keys),
+                          incoming=incoming, target=len(keys))
+    print(method, "all senses reached in", result["full"]["steps"], "moves", flush=True)
     if method == "headword":
-        result["long"] = walk(starts[0], neighbors, MapSettings(), ["right"] * 10000)
+        result["long"] = walk(starts[0], neighbors, MapSettings(), ["right"] * 10000, incoming=incoming)
         result["settings"] = {}
         for overlap in range(1, 4):
             for batch in range(1, 9):
                 settings = MapSettings(overlap, batch)
-                trials = [walk(start, neighbors, settings, path)
+                trials = [walk(start, neighbors, settings, path, incoming=incoming)
                           for _, path in paths(100) for start in starts]
                 result["settings"][f"{overlap}/{batch}"] = summarize(trials)
             print("Compared all batches for overlap", overlap, flush=True)

@@ -2,6 +2,7 @@
 
 import hashlib
 import json
+from collections import OrderedDict
 from functools import cached_property
 from pathlib import Path
 from random import Random
@@ -35,7 +36,7 @@ class RelationshipNeighbors:
 
     def __init__(self, root=None):
         self.directory = relationship_directory(root)
-        self.data = {}
+        self.data = OrderedDict()
         source = packs.dictionary_dir() / "english-wordnet-2026-json.zip"
         with source.open("rb") as stream:
             self.dictionary_sha256 = hashlib.file_digest(stream, "sha256").hexdigest()
@@ -76,6 +77,10 @@ class RelationshipNeighbors:
                         f"Relationship file does not match this English/Vocabulary OEWN pack: {path}"
                     )
                 self.data[sense_id] = data
+            if len(self.data) > 2048:
+                self.data.popitem(last=False)
+        else:
+            self.data.move_to_end(sense_id)
         return self.data[sense_id]
 
     def toolbar(self, tree):
@@ -132,7 +137,7 @@ class RelationshipNeighbors:
 
         links = []
         for sense_id in candidates:
-            record = records.get(sense_id)
+            record = records.get(sense_id) if isinstance(sense_id, str) else None
             if record is None:
                 raise ValueError(
                     f"Relationship record for {origin.sense} contains unknown OEWN sense {sense_id!r}."

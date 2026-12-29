@@ -8,17 +8,11 @@
 
 With *forest* open, Right changes the lower canvas from (0, 0) to (1, 0). Forest and its definition stay in the upper panel. The next page shows a group of words. Left restores the first page and its selection. Opening a node explicitly starts a map for that meaning.
 
-The prototype tries the following page construction rule. Its defaults are experimental.
-
-1. Place the opened sense and the first eight saved neighbors on the starting page.
-2. On a new coordinate, carry up to two words from the outgoing edge to the opposite edge of the next page. For Right, these are the middle and top cells on the right. They appear on the left of the new page.
-3. Read those words' own JSON lists. Take one candidate per list in turn, keeping each list's order. Skip a sense already on this page and stop when the nine slots are full. Selecting a node shows its source word and original rank. A map page samples the lists. The shared JSON reader still exposes every saved candidate.
-4. If the sources supply no additional senses, show **New area** and fill from the dictionary inventory. Inventory entries carry no suggestion rank. A missing or invalid source is reported on the dashboard.
-5. Reuse an existing coordinate when paths meet. The first path to a coordinate determines its contents. A later approach from a different direction may have no shared word. This needs review before rollout.
+The [current algorithm](FEATURE_NAVIGATION_ALGORITHM.md) remembers which meanings have already appeared. It carries words across page edges, uses deeper ranks from their saved lists, follows verified incoming references and resumes an earlier branch if local choices run out. When a new page meets an existing one, both pages share at least one meaning.
 
 ## Try and adjust the builder
 
-Run from the checkout in a terminal at least 60 columns wide and 16 rows tall.
+Run from the checkout in a terminal at least 60 columns wide and 16 rows tall. For a complete local pack, run `.\.venv\Scripts\python.exe build_navigation_index.py` once after generation or a pack change. The dashboard displays **Both directions** when a compatible index loads. Otherwise it uses **Outgoing only**. Missing records can lead to a labeled inventory continuation.
 
 ```powershell
 .\.venv\Scripts\python.exe navigation_dashboard.py --word forest --method headword --overlap 2 --batch 1
@@ -50,7 +44,7 @@ canvas = CanvasPanel(RelationshipNeighbors(), map_factory=factory)
 ```
 
 - [MapSettings and NavigationMap](../vocabulary_machine/navigation_map.py) own the experimental layout, generated pages and movement history. Change the algorithm here. The builder receives a starting link, an ordered neighbor reader and an inventory iterator.
-- [RelationshipNeighbors.links_for](../vocabulary_machine/relationship_neighbors.py#L122) resolves a source meaning without opening it. It uses the same JSON reader as Explore and the preview.
+- [RelationshipNeighbors.links_for](../vocabulary_machine/relationship_neighbors.py#L127) resolves a source meaning without opening it. It uses the same JSON reader as Explore and the preview.
 - [CanvasPanel](../vocabulary_machine/canvas_panel.py#L80) accepts a map factory. The dashboard supplies settings and handles comparison controls. Page generation stays outside the dashboard.
 
 ## What the learner profile already remembers
@@ -72,4 +66,4 @@ With **Word** selected, following every possible sequence of saved links from fo
 
 For example, *wooded* (`02583261-a`) lists *boughed* (`01417325-s`) sixth. Boughed's own 32 suggestions omit wooded. A reverse lookup could tell us that wooded points to boughed, letting us travel back along that same link. This example shows a one-way link. It does not imply that boughed is among the 245.
 
-The [full graph check](FEATURE_EMBEDDING-EXPLORATION.md#can-we-reach-every-meaning) found that allowing every link to be traversed in either direction connects all 107,535 meanings. Reverse lookup is planned. The [dashboard stress test](FEATURE_NAVIGATION_ALGORITHM.md#baseline-stress-test) found a tighter limit. Every page starts reading at rank one and fills before rank nine. From forest in Word mode, this leaves at least 4,748 meanings unreachable. Moving Right 10,000 times yielded only 43 distinct spellings.
+The [dashboard study](FEATURE_NAVIGATION_ALGORITHM.md#dashboard-study) reached all 107,535 meanings by continuing Right from forest in each input method with the local reverse index. Word mode took 18,606 moves and displayed 77,936 different spellings. Sense coverage does not guarantee exposure to all alternate spellings. Changing the input or opening a word starts a different map.

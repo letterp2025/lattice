@@ -1,74 +1,69 @@
 # How Explore builds a page
 
-**Prototype under evaluation.** The [dashboard](FEATURE_NAVIGATION.md) builds one page at a time. It uses the [same saved sense lists](../vocabulary_machine/relationship_neighbors.py) as Explore. The [task order](TASKS/TASK-ORDER_EXPLORE-GRAPH-CONTINUOUS-NAVIGATION.md) owns the test plan and rollout.
+**Current dashboard algorithm.** Generate one page when a learner enters a new coordinate. Preserve the active meaning in the upper panel. The [dashboard guide](FEATURE_NAVIGATION.md) covers controls and the [task order](TASKS/TASK-ORDER_EXPLORE-GRAPH-CONTINUOUS-NAVIGATION.md) tracks learner review and integration.
 
-## Starting page
+## Why we replaced the previous algorithm
 
-Each page has nine slots. The center holds the opened sense on the first page only. The eight numbers below are ranks in its saved list. This is the logical grid before the renderer adjusts label positions.
+The [retired builder](RETIRED/FEATURE_NAVIGATION_ALGORITHM.md) repeatedly filled nine slots from the beginning of the same lists. It never reached rank nine. From forest, 10,000 moves to the right produced 43 distinct spellings. The last 9,990 moves introduced none.
 
-| Left | Middle | Right |
-|---|---|---|
-| 5 | 1 | 6 |
-| 2 | Open word | 3 |
-| 7 | 4 | 8 |
+Three experiments isolated the problem. Each used the same forest sense, ranked Word lists and default settings. The first two were development trials. The final version is reproducible with the study below.
 
-For forest n1/3 in Word mode, rank 3 is *wooded* and rank 6 is *tropical rain forest*. These two meanings supply the first page to the right under the default settings.
+| Rule used for a fresh page | Distinct spellings after 10,000 Right moves | What happened |
+|---|---:|---|
+| Prefer senses the map has yet to display | 3,930 | Ran out of local options at move 644 |
+| Also resume an earlier branch when stuck | 49,923 | Continued discovery, but outgoing links alone cannot reach every meaning |
+| Also follow verified incoming references | 50,794 | Reached all 107,535 meanings by move 18,606 |
 
-## Moving one page
+## Walk one page from forest
 
-1. [NavigationMap.move](../vocabulary_machine/navigation_map.py) changes the coordinate by one. An existing coordinate immediately returns its saved page and selection. The first route to a coordinate determines its contents.
-2. For a new coordinate, copy **G** edge meanings to the opposite edge. Take the middle first, then the top and bottom for horizontal moves or the left and right for vertical moves. With G = 2, Right copies the middle-right and top-right nodes to middle-left and top-left.
-3. [NavigationMap._fill](../vocabulary_machine/navigation_map.py) reads each copied meaning's outgoing list for the chosen input. It takes **B** entries per list in turn, starting with the middle source. A duplicate sense on the page consumes a turn but occupies no extra slot. Different meanings with the same spelling can appear together.
-4. Fill the empty slots in reading order. Record the source and original rank for each new meaning. Stop when full or when all lists run out. With G = 2 and B = 1 the first two sources alternate for seven available slots.
-5. If the copied sources supply no additional meanings, show **New area** and use dictionary inventory. A partial result can leave empty slots. The validated local pack supplies 32 distinct neighbors per list, so the normal nine-slot layout always has enough entries.
-6. Store the page in memory. Esc reverses the last move. Opening a meaning starts another map. Changing settings replays the current direction history. Coordinates alone cannot reconstruct a map when different paths have met.
+The first page shows the opened meaning in the center with ranks 1 through 8 around it. In Word mode the middle-right slot is *wooded* and the upper-right slot is *tropical rain forest*. Press Right. Those two meanings cross to the left edge of the next page. Forest stays open in the upper panel.
 
-The arrow moves the canvas. The opened word stays in the upper panel. The algorithm checks duplicates only within one page. It does not consult profile visits or avoid previously displayed pages with identical contents.
+The next page includes *timbered*, *rain forest*, *grass-covered*, *rainy season* and *forested*. Pressing Right again reaches words including *rain* and *monsoon*. The learner can go back to exactly the same forest page. Selecting a node shows the source of the suggestion, its rank and the selected definition.
 
-## Why the current algorithm cannot show everything
+## Rules for a fresh coordinate
 
-Take any source on a full page. Its own sense already occupies one slot. Its first eight recommendations are distinct and exclude itself. After considering those eight IDs, each is either present already or has been added. That accounts for all nine slots at minimum. Other sources can only fill the page sooner. **Ranks 9–32 can never add a word** under the current ranked rules, even if G or B changes.
+1. **Keep the edges connected.** [NavigationMap.move](../vocabulary_machine/navigation_map.py) transfers G meanings from the departing edge, middle first. For each other existing adjacent page, include one facing meaning if the pages would otherwise have none in common. This handles a square approached from two directions. Previously built pages keep their contents and selection.
+2. **Read each source in order.** The original crossing words supply candidates. Take B available entries per source in turn. Each source uses its own saved rank order. Skip senses already displayed during this pass. Keep separate meanings of one spelling distinct. The map never rewrites the relationship files.
+3. **Allow the opposite direction.** Once a source has no unused outgoing suggestion, try incoming links. If *wooded* lists *boughed* sixth, a page expanding from *boughed* can include *wooded* with the original direction and rank. Incoming links are ordered by their rank in their respective source files, then by source ID. The dashboard marks them as incoming.
+4. **Resume an earlier branch.** If the edge supplies no fresh sense, go back through previously displayed sources, newest first, until one has an unused link. Place that source on the page and show where the branch resumed. Keep the shared page edge. When 128 or fewer meanings remain, periodically check the remaining meanings' links to skip exhausted sources faster.
+5. **Fill spare slots.** If the page has some new meanings but too few to fill the grid, reuse earlier outgoing suggestions without duplicating a sense on that page. If usable links run out, start another pass marked as a revisit. With missing data and no usable suggestions, label an inventory continuation as **New area**. It has no suggestion rank.
+6. **Remember the result.** The first route to a coordinate determines its contents. Back and reverse movement reuse that page. A map pass records displayed sense IDs in memory. Learner progress records actual visits by spelling. The dashboard leaves that profile database untouched.
 
-This provides a way to check a claim about every possible route without generating an infinite grid. Start at forest and follow every possible path using just the first eight outgoing IDs of every reached sense. Every word the arrows could show must lie in that set. Opening any displayed sense starts a new map containing all eight, so repeated explicit opens can reach that entire set under a fixed method. Arrow movement alone may reach fewer.
+## Why new pages keep discovering meanings
 
-This bound assumes a complete pack, a fixed input method, and ranked order. It excludes search, Random, manual sense changes, inventory jumps and a future reverse lookup. Read the [full JSON graph comparison](FEATURE_EMBEDDING-EXPLORATION.md#can-we-reach-every-meaning) separately from the page results.
+For a complete, unchanged pack and matching reverse index, think of the meanings already displayed as a set. As long as something remains outside it, at least one link crosses the boundary because the [pack is connected in both directions](FEATURE_EMBEDDING-EXPLORATION.md#can-we-reach-every-meaning). The builder remembers every displayed source until it has exhausted both directions. If the current edge has no new meaning, the list of unfinished sources still contains a way across.
 
-## Baseline stress test
+This reasoning applies to fresh coordinates on one continuing map. Walking around the same square, changing inputs or opening a different word can revisit pages or restart the map. The number of meanings is different from the number of spellings. One sense can have several names and one spelling can represent several senses.
 
-**Measured on the local OEWN 2026 pack** `oewn-2026-ff929b69627ea097` with the builder from `c26f63a`. Run `.\.venv\Scripts\python.exe stress_navigation.py` from the checkout. The [study script](../stress_navigation.py) validates all 107,535 files and feeds their lists through the shared label resolver and the actual page builder. It saves per-route details under ignored `build/canvas/navigation-study.json`. In-memory reads isolate page behavior from disk latency.
+## Reproduce the comparison
 
-### How many meanings could we reach from forest?
+Run these commands from the checkout with the complete local JSON pack.
 
-| Input | All 32 links | First eight links | Outside the first-eight network |
-|---|---:|---:|---:|
-| Gloss | 107,286 | 102,471 | 5,064 |
-| Example | 107,035 | 100,369 | 7,166 |
-| Word | 107,290 | 102,787 | 4,748 |
+```powershell
+.\.venv\Scripts\python.exe build_navigation_index.py
+.\.venv\Scripts\python.exe stress_navigation.py
+```
 
-These are exhaustive graph traversals from forest n1/3, including forest. In Word mode, 245 senses are outside the outgoing JSON network. The page limit excludes a further 4,503. We have a definite answer to whether all senses are reachable under these rules. They are not. The precise number available through arrows alone remains unknown.
+[build_navigation_index.py](../build_navigation_index.py) validates all files before writing a local 42,584,452-byte index under ignored `build/canvas/navigation-incoming.zip`. It stores source IDs and ranks for three methods. It contains no pages. The dashboard loads one method at a time. It checks the pack identity, directory modification time and the original JSON rank before using an incoming edge. Rebuild after editing or regenerating the pack because in-place edits can leave the directory timestamp unchanged. Custom directories and missing or incompatible indexes run in **Outgoing only** mode.
 
-### What a learner would see
+[stress_navigation.py](../stress_navigation.py) validates the local pack again, checks reverse references against the original lists and runs the actual builder with those lists in memory. It writes `build/canvas/navigation-v2.json`. The checkout contains only three example records. A full study requires the [local build](TASKS/TASK-ORDER_EXPLORE-GRAPH-RELATIONSHIP-DATA.md#local-full-pack-generation-2026-12-29).
 
-The default G = 2 and B = 1 study covered 12 starting meanings, all three inputs and six paths per start. Each run took 1,000 steps. Four paths went straight, one spiraled outward, and one used the same seeded sequence of arrow presses. The table shows mean distinct displayed spellings per Word run, including the starting page.
+## Dashboard study
 
-| Path | After 10 moves | After 100 | After 1,000 |
-|---|---:|---:|---:|
-| Up | 16.9 | 16.9 | 16.9 |
-| Right | 29.6 | 32.8 | 32.8 |
-| Down | 33.2 | 40.2 | 40.2 |
-| Left | 31.5 | 39.9 | 39.9 |
-| Spiral | 37.9 | 161.2 | 277.2 |
-| Seeded turns | 25.0 | 125.8 | 343.2 |
+The fixed comparison uses the [same 398,800 moves](RETIRED/FEATURE_NAVIGATION_ALGORITHM.md#baseline-stress-test) as before. It includes 12 starts, three inputs, four straight routes, a spiral and a seeded random walk. The 24 G/B combinations were compared in Word mode. Three additional walks from forest ran until every sense appeared. Inventory was empty for all study runs. A new coordinate that stalled before full coverage would fail the extended walk.
 
-- **Discovery stalled.** In 38 of 48 straight Word runs, discovery stopped by move 10. Across all six Word paths, 61,816 of 65,244 newly created pages (94.75%) introduced no new spelling for that run. Cached returns were excluded. Long straight paths dominate that percentage.
-- **Coordinates can hide cycles.** Moving Right 10,000 times from forest produced 10,001 coordinates but only 11 distinct ordered grids of sense IDs. All 43 spellings appeared by move 10. Each repeated edge starts reading the same lists at rank one, so it can reproduce the same next page forever.
-- **Continuity can break on returns.** In the 12 seeded Word runs, 362 of 12,000 moves crossed between pages with no shared sense. A page constructed from a different direction can already occupy the destination.
-- **Settings alone did not solve it.** Comparing all 24 G/B combinations on the same 72 Word routes of 100 steps each, G = 2 and B = 8 yielded the most distinct spellings on average (94 versus 69.49 at the default). G = 3 and B = 4 had the lowest proportion of new pages with no new spelling (70.54%). Neither is a recommended default.
+| Method | Right moves to display all 107,535 senses | Different spellings displayed | Incoming placements | Resumed branches |
+|---|---:|---:|---:|---:|
+| Gloss | 18,485 | 78,114 | 10,696 | 1,732 |
+| Example | 18,570 | 78,080 | 11,675 | 1,823 |
+| Word | 18,606 | 77,936 | 11,039 | 1,827 |
 
-The 216,000 default moves, 172,800 comparison moves and 10,000 extended moves totaled **398,800**. Every page in these runs had nine distinct senses. No missing-data fallback occurred. The starts were forest, river bank, bank building, justice, reverie, apple, understand, rustle, reluctant, ephemeral, quickly and slowly. The test used a single random seed (716) and deliberately repetitive paths. It does not estimate typical usage.
+In the default Word comparison, 35 of 65,244 fresh pages added no new spelling (0.05%), down from 61,816 (94.75%). Intentional returns are excluded. The 1,000-move routes averaged 5,162 distinct spellings, up from 125. No measured crossing in the default runs lost every shared meaning. The previous Word version lost continuity on 362 crossings.
 
-### Learner review
+A separate Word walk used the real local JSON reader with a bounded 2,048-record cache. It reached the same 107,535 senses after 18,606 moves. Most moves were fast on this machine (95th percentile 2.6 ms), but the slowest took about 0.53 seconds. The first move after coverage took 40 ms. These timings exclude terminal drawing. An earlier trial took over ten seconds on that transition before the remaining-source optimization.
 
-**Reviewer observation.** Forest's first Right page includes *rain forest*, *monsoon forest* and *forested*. The next includes *rain* and *rainy season*. That sequence offers an understandable shift from trees to weather. Two *timbered* senses on the first page show why nine distinct IDs can feel like fewer choices. On the second page, *hard rush* needs its definition to explain what the learner has encountered.
+## Learner assessment
 
-**Recommendation.** Keep this version in the dashboard. Repeated pages provide little discovery and the algorithm has no recall schedule that would make those repeats deliberate practice. Try continuing each source's saved list from its next unused rank on fresh pages and compare against this baseline. Preserve the original JSON. Human comprehension, preference and delayed recall remain unmeasured. The [learner test plan](TASKS/TASK-ORDER_EXPLORE-GRAPH-CONTINUOUS-NAVIGATION.md#test-plan) covers those questions.
+The dashboard is suitable for a learner walkthrough. The first few forest pages show a recognizable shift from woodland to rainfall. They can also show multiple *timbered*, *tropical* or *rain* meanings on one page. Near the end of the extended Word walk, some runs of up to six pages introduced no new spelling despite showing new meanings. Returning to an old branch can change topic abruptly.
+
+Keep two shared words and one suggestion per turn for the first review. One shared word gave more variety on short runs, but offered only one point of continuity. Ask learners to explain the transition, find unfamiliar words and return to a prior page. Check delayed recall separately. The tests establish discovery and continuity on the measured routes. Learner preference, comprehension and retention remain open.

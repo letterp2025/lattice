@@ -77,11 +77,22 @@ def dashboard(tree, source, settings):
         node = page.nodes[panel.selected]
         if panel.selected in page.sources:
             parent, rank = page.sources[panel.selected]
-            detail = f"{parent.word} #{rank} → {node.word}"
+            if panel.selected in page.incoming:
+                detail = f"Incoming · {node.word} #{rank} → {parent.word}"
+            else:
+                detail = f"{parent.word} #{rank} → {node.word}"
+        elif panel.selected == page.resumed:
+            detail = f"Resumed · {node.word}"
         elif panel.selected in page.shared:
             detail = f"Shared · {node.word}"
         else:
-            detail = f"{'Start' if not route.trail else 'Inventory'} · {node.word}"
+            detail = f"{'Start' if route.point == (0, 0) else 'Inventory'} · {node.word}"
+        mode = "Both directions" if route.incoming else "Outgoing only"
+        status = f"{mode} · {len(route.shown):,} senses on map"
+        if page.resumed is not None:
+            status = f"Resumed from {page.nodes[page.resumed].word} · {mode}"
+        elif page.notice:
+            status = page.notice
         lines = [
             [(GROUP, "LATTICE  /  Navigation dashboard", None),
              (MUTED, f"   {len(route.pages)} pages · {len(route.trail)} steps", None)],
@@ -95,7 +106,7 @@ def dashboard(tree, source, settings):
         lines.extend([
             [(GROUP, clip(f"{node.sense}  {detail}", width), None)],
             [(TEXT, clip(" ".join(tree.records[node.sense]["definition"]), width), None)],
-            [(MUTED, clip(page.notice or "Changing settings replays the current path. No visits saved.", width), None)],
+            [(MUTED, clip(status, width), None)],
         ])
         result = []
         for i, line in enumerate(lines):

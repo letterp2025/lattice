@@ -122,13 +122,11 @@ The [pack check](TASKS/TASK-ORDER_EXPLORE-GRAPH-RELATIONSHIP-DATA.md#local-pack-
 | Example (definition plus example) | 107,035 | 500 | 107,535 |
 | Word (headword plus definition) | 107,290 | 245 | 107,535 |
 
-If we also let a learner follow a link backwards, the link above would allow travel from boughed back to wooded. Applying that rule to every link connects **all 107,535 meanings from any starting meaning**. The [checker](../check_relationships.py) confirmed this for each method. The [dashboard stress test](FEATURE_NAVIGATION_ALGORITHM.md#baseline-stress-test) found that the current page algorithm can expose at most 102,787 meanings from forest in ranked Word mode.
+If we also let a learner follow a link backwards, the link above would allow travel from boughed back to wooded. Applying that rule to every link connects **all 107,535 meanings from any starting meaning**. The [checker](../check_relationships.py) confirmed this for each method. The [dashboard study](FEATURE_NAVIGATION_ALGORITHM.md#dashboard-study) also reached all 107,535 senses through actual page movements in each method.
 
-### Proposed reverse lookup for continuous pages
+### Reverse lookup in the dashboard
 
-For each input method, build an index of the senses that point to each destination. When A lists B, looking up B in the index would also reveal A as an incoming link. The original JSON remains the source of truth. Its 32 ranked neighbors keep their exact IDs and order, and incoming links stay identifiable separately.
-
-The [navigation proposal](TASKS/TASK-ORDER_EXPLORE-GRAPH-CONTINUOUS-NAVIGATION.md#proposed-reverse-lookup) would let the app use those connections to populate adjacent pages. Pressing an arrow would show a different page of words while the upper panel keeps the current meaning open. The reverse index and page construction rules are still under discussion.
+The [offline index](../build_navigation_index.py) records which senses list each destination and at what rank. A reverse step retains the original direction and rank. The dashboard checks that reference against the source record before showing it. The [navigation task order](TASKS/TASK-ORDER_EXPLORE-GRAPH-CONTINUOUS-NAVIGATION.md) tracks learner review and integration.
 
 ## Potential problems
 

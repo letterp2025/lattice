@@ -16,6 +16,11 @@ class Link:
     example: str = ""
 
 
+def representative_link(records, sense):
+    names = (n for n in records[sense]["members"] if isinstance(n, str))
+    return Link(min(names, key=lambda n: n.count(" ")), sense)
+
+
 @dataclass(frozen=True)
 class Branch:
     branch_id: str
@@ -137,8 +142,7 @@ class WordTree:
                 self.topics[member.sense].append((topic, index))
 
     def representative(self, sense):
-        names = (n for n in self.records[sense]["members"] if isinstance(n, str))
-        return Link(min(names, key=lambda n: n.count(" ")), sense)
+        return representative_link(self.records, sense)
 
     def dictionary_branch(self, relation, links):
         entry = self.relations[relation]
