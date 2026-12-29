@@ -72,4 +72,4 @@ The journey may work better as a sequence of different kinds of moves than as on
 
 ## Current boundary
 
-The main app remains usable without an embedding model or service. OEWN definitions and explicit dictionary relations remain identifiable. Embedding output is a local, experimental source of candidate paths. The [Explore Graph Canvas task order](TASKS/TASK-ORDER_EXPLORE-GRAPH-CANVAS.md) tracks the UI and integration; the [relationship-data task order](TASKS/TASK-ORDER_EXPLORE-GRAPH-RELATIONSHIP-DATA.md) records the model study and quality gate.
+The main app remains usable without an embedding model or service. OEWN definitions and explicit dictionary relations remain identifiable. Embedding output is a local, experimental source of candidate paths. The [Explore Graph Canvas task order](TASKS/TASK-ORDER_EXPLORE-GRAPH-CANVAS.md) tracks the UI and integration; the [relationship-data task order](TASKS/TASK-ORDER_EXPLORE-GRAPH-RELATIONSHIP-DATA.md) records the model study and quality gate; the [continuous-navigation task order](TASKS/TASK-ORDER_EXPLORE-GRAPH-CONTINUOUS-NAVIGATION.md) records the no-dead-end journey direction.

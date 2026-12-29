@@ -4,6 +4,8 @@
 
 See [Embeddings for Exploratory Learning](../FEATURE_EMBEDDING-EXPLORATION.md) for a plain-language explanation of the method, its current limits and the creator's direction for cross-sector exploration.
 
+The proposed no-dead-end page behavior and its source/fallback requirements are in [Continuous Explore Graph navigation](TASK-ORDER_EXPLORE-GRAPH-CONTINUOUS-NAVIGATION.md).
+
 > It would be challenging to map the entire words relationships.
 
 ## What the current graph contains

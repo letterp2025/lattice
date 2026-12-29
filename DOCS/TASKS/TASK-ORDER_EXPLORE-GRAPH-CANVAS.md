@@ -4,6 +4,8 @@
 
 For an explanation of embeddings and the proposed journey direction, see [Embeddings for Exploratory Learning](../FEATURE_EMBEDDING-EXPLORATION.md).
 
+The finite-page boundary and no-dead-end goal are recorded in [Continuous Explore Graph navigation](TASK-ORDER_EXPLORE-GRAPH-CONTINUOUS-NAVIGATION.md).
+
 ## Try the similarity preview
 
 Run study_canvas.py in the embedding-builder environment to create `build/canvas/study.json`, then run `preview_neighbors.py` in the app environment. The preview reads saved ranks and uses the profile-backed Explore Graph screen. Click a word or use Tab and Enter to rebuild the local map around that meaning. Esc retraces your steps. Arrows change pages. T hides the definition.
