@@ -6,6 +6,7 @@
 | [Explore Graph Canvas](TASK-ORDER_EXPLORE-GRAPH-CANVAS.md) | Closed for implementation | Use the official Explore Graph panels with precomputed relationship JSON and retain distinct OEWN controls. |
 | [Explore Graph JSON source](TASK-ORDER_EXPLORE-GRAPH-JSON-SOURCE.md) | Closed for implementation | Use relationship JSON for main-app and preview neighbors through one shared implementation. |
 | [Continuous Explore Graph navigation](TASK-ORDER_EXPLORE-GRAPH-CONTINUOUS-NAVIGATION.md) | Dashboard stress tested · Shared builder integrated, runtime checks and map persistence open | Improve and verify the shared on-demand page builder. Learner experience review has its own task order. |
+| [Code duplication review](TASK-ORDER_CODE-DUPLICATION-REVIEW.md) | Open | Fix inconsistent behavior and consolidate repeated implementations. |
 | [Explore Graph learner navigation experience](TASK-ORDER_EXPLORE-GRAPH-LEARNER-EXPERIENCE.md) | Open · Deferred until algorithm candidate is ready | Review whether learners can use generated pages, understand transitions and find useful words. |
 | [Explore Graph relationship data](TASK-ORDER_EXPLORE-GRAPH-RELATIONSHIP-DATA.md) | Full local pack passed structural validation · Learner review pending | Check 107,535 records and measure reachability separately for each input method. |
 | [Explore Graph in Test mode](TASK-ORDER_EXPLORE-GRAPH-TEST-MODE.md) | Implemented | Browse the same tree with definitions hidden. Explain, reveal and self-rate inline. |
