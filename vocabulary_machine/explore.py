@@ -123,6 +123,8 @@ def screen(tree, progress, canvas=None):
         if action == "q":
             app.exit(result="q")
             return
+        if isinstance(action, tuple) and action[0] == "record" and (not records or phase != "browse"):
+            return
         leave_records = records and action == "escape" and not definitions.expanded
         if canvas and phase == "browse" and (action == "u" or leave_records):
             if records:
@@ -198,7 +200,8 @@ def screen(tree, progress, canvas=None):
             app.layout.focus(editor)
             return
         if records:
-            records.move(action)
+            if records.act(action, tree, canvas):
+                records = None
             return
         previous = (tree.pos.word, tree.pos.sense)
         stop_auto_reveal()
@@ -243,7 +246,8 @@ def screen(tree, progress, canvas=None):
         def handle(event):
             if (definitions.expanded or records and phase == "browse") and event.event_type in (
                     MouseEventType.SCROLL_UP, MouseEventType.SCROLL_DOWN):
-                choose("up" if event.event_type == MouseEventType.SCROLL_UP else "down")
+                direction = "up" if event.event_type == MouseEventType.SCROLL_UP else "down"
+                choose(direction if definitions.expanded else "wheel-" + direction)
             elif action and event.event_type == MouseEventType.MOUSE_UP:
                 choose(action)
         return handle
@@ -472,9 +476,7 @@ def text_canvas_menu(tree, progress, canvas):
             prompt += "\n" + hint
         action = terminal.menu("Explore Graph", prompt, options, True)
         if action == "records":
-            records = UserRecordPanel(progress)
-            records.plain(canvas.panel_name)
-            records.close(tree)
+            UserRecordPanel(progress).plain(tree, canvas)
             continue
         if action.startswith("neighbor-"):
             return "neighbor", links[int(action.removeprefix("neighbor-"))]

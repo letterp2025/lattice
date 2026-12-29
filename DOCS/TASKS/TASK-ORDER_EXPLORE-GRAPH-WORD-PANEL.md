@@ -8,7 +8,10 @@ The [word panel](../../vocabulary_machine/word_panel.py) now starts the word dir
 
 The [User Record panel](../../vocabulary_machine/user_record_panel.py) uses the canvas dimensions. It reads [profile progress](../../vocabulary_machine/explore_progress.py) in most recently opened order, one row per spelling. Only opened words appear. Checks include all meanings of that spelling. Reviewing records pauses the word timer. Plain mode uses the same rows.
 
+Click a word or select it with Up/Down and press Enter to return to Word with the selected spelling centered. Plain mode offers numbered records. The profile tracks visits by spelling, so opening another word uses the same first meaning as exact search. Selecting the current spelling keeps its active meaning.
+
 ## Open checks
 
 - [ ] Check the toggle, mouse wheel, arrows, Page Up, Page Down, Home and End in compact and tall terminals. Review expanded definitions and Test mode.
 - [ ] Confirm profile isolation, totals, plain mode and return to the exact canvas position without adding visits.
+- [ ] Reopen a clipped word and an ambiguous spelling by mouse, keyboard and plain menu. Confirm only a change of spelling adds a visit.

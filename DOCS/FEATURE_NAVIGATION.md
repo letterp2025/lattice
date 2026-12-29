@@ -49,7 +49,9 @@ canvas = CanvasPanel(RelationshipNeighbors(settings=MapSettings(overlap=2, batch
 
 ## What the learner profile already remembers
 
-**User Record** lists opened spellings by most recent visit. The [record panel](../vocabulary_machine/user_record_panel.py) shows opens, viewing time, total checks and the last visit date. Wider screens also show the first visit date. Scroll with the wheel or arrow keys, page with PgUp and PgDn, or jump with Home and End. Press U or Esc to return to the map. Looking through the list pauses the word timer.
+**User Record** lists opened spellings by most recent visit. The [record panel](../vocabulary_machine/user_record_panel.py) shows opens, viewing time, total checks and the last visit date. Wider screens also show the first visit date. Looking through the list pauses the word timer.
+
+Click a spelling or use ↑/↓ and Enter to open it on the Word canvas. Another spelling opens at its first dictionary meaning. The current spelling keeps its active meaning. Scroll with the wheel, page with PgUp and PgDn, or jump with Home and End. Press U or Esc to return without changing the map.
 
 Explore stores progress in `<profile>/learning/explore-en-oewn-2026.sqlite3`. [Explore opens the store](../vocabulary_machine/explore.py#L494) for that profile. The [database path](../vocabulary_machine/explore_progress.py#L18) and [table definitions](../vocabulary_machine/explore_progress.py#L42) are in `explore_progress.py`.
 

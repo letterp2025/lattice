@@ -114,7 +114,7 @@ class WordTree:
         self.trail = []
         if start not in self.senses:
             raise ValueError(f"No exact dictionary entry for {start!r}.")
-        self.restore(Position(start, self.senses[start][0]))
+        self.restore(Position(start, self.default_link(start).sense))
 
     def load_topics(self, data):
         """Keep one member list per topic and one index entry per membership."""
@@ -247,10 +247,14 @@ class WordTree:
             self.open(random.choice(self.branch.links))
         else:
             word = random.choice(list(self.senses))
-            self.open(Link(word, self.senses[word][0]))
+            self.open(self.default_link(word))
+
+    def default_link(self, word):
+        """Resolve an exact spelling when no individual meaning was specified."""
+        return Link(word, self.senses[word][0])
 
     def matches(self, query):
         prefix = query.casefold()
         words = [word for word in self.senses if word.casefold().startswith(prefix)]
         words.sort(key=lambda word: (word != query, len(word), word.casefold()))
-        return [Link(word, self.senses[word][0]) for word in words]
+        return [self.default_link(word) for word in words]
