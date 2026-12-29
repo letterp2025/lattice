@@ -132,6 +132,8 @@ The [current daily defaults](../README.md#learn-every-day) remain open for evalu
 
 ## Later feature: read a PDF or text document
 
+The [course manifest proposal](FEATURE_COURSE_MANIFESTS.md) defines a separate activity for analyzing the learner's own writing. Its word counts provide partial evidence of vocabulary used in the submitted sample. The [writing usage task order](TASKS/TASK-ORDER_COURSE-MANIFESTS-AND-WRITING-USAGE.md) covers folder scanning and descriptive results. Overall grading remains halted.
+
 Treat document analysis as a separate feature from the baseline test. Reading a document can identify vocabulary that appears there; by itself, it cannot determine whether the person knows those words.
 
 Proposed flow:

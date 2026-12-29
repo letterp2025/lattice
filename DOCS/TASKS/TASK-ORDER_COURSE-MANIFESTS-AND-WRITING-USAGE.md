@@ -1,0 +1,39 @@
+# Task order — Course manifests and vocabulary in personal writing
+
+**Open · Proposed design · No runtime implementation or evaluation yet**
+
+Adopt the [course and submodule manifest standard](../FEATURE_COURSE_MANIFESTS.md). Deliver English → Vocabulary → Vocabulary in my writing as the first activity that analyzes a learner-selected folder. The learner should be able to see every counted word and how often it occurs. The manifest must explain how this contributes partial evidence of English vocabulary level.
+
+## Proposed learner journey
+
+1. Choose the activity from English → Vocabulary or run `lattice english vocabulary writing`.
+2. Select a folder of personal English writing. Review which files will be included, what is saved, and the option to change the folder. Remember the folder for this profile.
+3. Start the local scan. Show progress and allow cancellation.
+4. Show the sample size, distinct forms, skipped files and a searchable word table. Explain what the writing sample supports and what it misses. Allow the learner to review or delete this snapshot later.
+
+## Execution order
+
+1. **Define and validate the manifests.** Package the two JSON examples and their schema under `vocabulary_machine`. Build the loader and callable registry. Validate identity, versions, capabilities and grading contracts before any script runs. Map `english` to the existing `en` profile scope. Exercise a second, non-language course fixture with no writing capability.
+2. **Connect the existing entry points.** Start at [app.catalog](../../vocabulary_machine/app.py), the [CLI parser](../../vocabulary_machine/cli.py) and [Vocabulary menu](../../vocabulary_machine/vocabulary.py). Derive labels, available activities and shortcuts from the same catalog. Bind the existing Explore and Learn today owners. Preserve custom packs, profile selection, direct graph resume and JSON automation.
+3. **Define evidence and grading.** Bind existing [session scoring](../../vocabulary_machine/session.py) and [reports](../../vocabulary_machine/reports.py) to the declared response methods. Give writing its own descriptive evaluator. Require the partial-evidence statement and limitations in the manifest, saved result and review. Keep [overall grading halted](../VOCABULARY_LEVEL_TEST_PLAN.md#halted-grading-proposal).
+4. **Implement the writing input and counter.** Share [profile path handling](../../vocabulary_machine/profile.py) across the menu and CLI. Build one folder reader and one counting handler. Inject versioned tokenization through the language capability. Follow the [counting contract and worked example](../FEATURE_COURSE_MANIFESTS.md#writing-analysis-v1). Keep [English drafting](../../vocabulary_machine/english.py) and [contrast generation](../../vocabulary_machine/contrasts.py) compatible.
+5. **Save and review analyses.** Extend result dispatch before calling the existing question-specific formatters. Audit `profile.recover`, `profile.series_items`, `App.history`, `cli.results`, `vocabulary.describe`, `vocabulary.review` and the fresh-question filters. Support summary, review, export and deletion without synthesizing questions or responses. Keep writing data separate from [Explore progress](../../vocabulary_machine/explore_progress.py).
+6. **Review with temporary profiles.** Use synthetic journals for the checks below. Record measured results and unresolved issues here before marking the activity implemented. Review wording with a learner separately from mechanical checks.
+
+## Acceptance checks
+
+| Area | Required evidence |
+|---|---|
+| Manifest routing | The installed package and checkout expose the same course routes. Unknown handlers, duplicate IDs, executable paths, invalid method combinations and unsupported versions fail before reading any journal. |
+| Profile isolation | Two profiles remember different roots. An explicit one-run root leaves both saved settings intact. Missing paths prompt interactively and fail promptly without a terminal. |
+| Folder scope | Nested files, uppercase extensions, BOM, empty files, malformed UTF-8, denied access, symlinks, junctions and an unrelated script yield the documented counts and skips. No source file changes. |
+| Word boundaries | The worked example returns 9 tokens and 6 forms. `Don’t don't café CAFÉ re-read 42` yields `don't × 2`, `café × 2`, `re × 1`, `read × 1`. Counts reconcile with totals. |
+| Progress and cancellation | A large folder emits status during discovery and counting. Canceling leaves no completed run. A partially unreadable file contributes zero tokens. |
+| Repeat runs | Two scans of unchanged files return identical tables in separate runs. Editing or deleting a file affects only the next snapshot. Old reports remain readable with their original interpretation. |
+| History and privacy | Review, export, recovery and deletion work beside older Choose and Explain runs. No raw passages, file names or root paths appear in result data or logs. Word tables stay out of the central index. |
+| Interpretation | Show the limits for short, repetitive, mixed-author and topic-specific samples. No score is inferred for absent words. No overall grade, CEFR claim, automatic self-rating or combined human/AI result appears. |
+| Regression | Existing Learn today scoring, daily progress, follow-up rounds, Explore cursor and exposure totals stay independent. Menu and CLI produce the same analysis for the same files and rules. |
+
+## Decisions to review
+
+The proposed first release uses manual scans, recursive plain text input, word forms and independent snapshots. Markdown handling, lemma grouping, duplicate-content detection, comparison over time and any calibrated grading scale need separate decisions. The first deliverable is the validated manifest and route mapping, followed by the writing activity.
