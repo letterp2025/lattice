@@ -29,7 +29,8 @@ def main():
         if args.capture:
             from preview_canvas import capture
             capture(args.capture, source, [
-                ("start", "\x1b[C"), ("east", "g"), ("shared", "b"), ("batch", "z"),
+                ("start", "\x1b[C"), ("selected-east", "\x1b[C"), ("east", "g"),
+                ("shared", "b"), ("batch", "z"),
                 ("reset", "v"), ("shuffled", "v"), ("ranked", "x"), ("input", "x"),
                 ("next-input", "t"), ("hidden", "e"), ("answer", "My explanation.\r"),
                 ("compare", "3"), ("rated", "h"), ("history", "finish"),

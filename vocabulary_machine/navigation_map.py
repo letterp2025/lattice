@@ -67,6 +67,7 @@ class NavigationMap:
         self.inventory = cycle(inventory)
         self.point = CENTER
         self.trail = []
+        self.moves = []
         self.shown = {start.sense}
         self.pages = {CENTER: self._fill({4: start}, [start], FIRST_SLOTS)}
 
@@ -200,6 +201,7 @@ class NavigationMap:
         dx, dy = DIRECTIONS[direction]
         x, y = self.point
         previous = self.page
+        self.moves.append((direction, previous.selected))
         self.trail.append(direction)
         self.point = x + dx, y + dy
         if self.point not in self.pages:
@@ -221,10 +223,22 @@ class NavigationMap:
 
     def back(self):
         if self.trail:
+            self.moves.append(("back", self.page.selected))
             dx, dy = DIRECTIONS[self.trail.pop()]
             x, y = self.point
             self.point = x - dx, y - dy
         return self.page
+
+    def replay_moves(self, moves):
+        """Recreate even branches left via Back, which still affect later pages."""
+        for direction, slot in moves:
+            if slot not in self.page.nodes:
+                raise ValueError("Saved selection is unavailable")
+            self.page.selected = slot
+            if direction == "back":
+                self.back()
+            else:
+                self.move(direction)
 
 
 class IncomingReader:

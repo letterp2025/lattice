@@ -1,6 +1,8 @@
 # Explore Graph — Arrow selection and resume
 
-**Open · Planned**
+**Implemented · Runtime review open**
+
+The [navigation guide](../FEATURE_NAVIGATION.md#what-the-learner-profile-already-remembers) describes the profile database and replay rules. Main Explore uses the active profile. The dashboard uses a temporary profile for each launch. The checks below remain unverified.
 
 ## Select words before changing pages
 

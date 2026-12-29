@@ -16,9 +16,9 @@ Three experiments isolated the problem. Each used the same forest sense, ranked 
 
 ## Walk one page from forest
 
-The first page shows the opened meaning in the center with ranks 1 through 8 around it. In Word mode the middle-right slot is *wooded* and the upper-right slot is *tropical rain forest*. Press Right. Those two meanings cross to the left edge of the next page. Forest stays open in the upper panel.
+The first page shows the opened meaning in the center with ranks 1 through 8 around it. In Word mode the middle-right slot is *wooded* and the upper-right slot is *tropical rain forest*. Press Right to select *wooded*, then Right again to change pages. Those two meanings cross to the left edge of the next page. Forest stays open in the upper panel.
 
-The next page includes *timbered*, *rain forest*, *grass-covered*, *rainy season* and *forested*. Pressing Right again reaches words including *rain* and *monsoon*. The learner can go back to exactly the same forest page. Selecting a node shows the source of the suggestion, its rank and the selected definition.
+The next page includes *timbered*, *rain forest*, *grass-covered*, *rainy season* and *forested*. Crossing another page to the right reaches words including *rain* and *monsoon*. The learner can go back to exactly the same forest page. Selecting a node shows the source of the suggestion, its rank and the selected definition.
 
 ## Rules for a fresh coordinate
 

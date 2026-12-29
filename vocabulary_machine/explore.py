@@ -110,6 +110,8 @@ def screen(tree, progress, canvas=None):
     def choose(action):
         try:
             dispatch(action)
+            if canvas:
+                canvas.remember(tree)
         except (OSError, ValueError) as error:
             app.exit(exception=error)
         app.invalidate()
@@ -137,6 +139,7 @@ def screen(tree, progress, canvas=None):
             if phase == "browse" and not tree.testing:
                 stop_auto_reveal()
                 definitions.select(tree, action[1])
+                progress.show(tree.pos)
                 start_auto_reveal()
             return
         if phase != "browse":
@@ -186,10 +189,8 @@ def screen(tree, progress, canvas=None):
         stop_auto_reveal()
         if canvas and action in ("+", "all", "n"):
             return
-        if canvas and canvas.is_page_action(action):
-            progress.pause()
         opening = canvas and canvas.opens_node(action)
-        if canvas and canvas.act(action, tree):
+        if canvas and canvas.act(action, tree, on_page=progress.pause):
             if opening or previous != (tree.pos.word, tree.pos.sense):
                 progress.show(tree.pos)
             return
@@ -455,14 +456,16 @@ def text_canvas_menu(tree, progress, canvas):
             return "neighbor", links[int(action.removeprefix("neighbor-"))]
         controls = {"input": "x", "shuffle": "v", "probe": "p", "list": "l", "random": "r"}
         key = "escape" if action == "back" else action
+        if action in DIRECTIONS:
+            key = ("page", action)
         if route and canvas.is_page_action(key):
-            progress.pause()
-            canvas.act(key, tree)
+            canvas.act(key, tree, on_page=progress.pause)
         elif route and action in ("i", "g", "b", "z"):
             canvas.act(action, tree)
         elif action in controls:
             canvas.act(controls[action], tree)
             if action in ("probe", "random"):
+                canvas.remember(tree)
                 progress.show(tree.pos)
         elif action == "test":
             tree.testing = not tree.testing
@@ -510,9 +513,13 @@ def explore(plain=False, start="forest", root=None, *, canvas=None):
         root = profile.select(None, partial(terminal.profile_prompt, use_plain=plain))
     tree = WordTree(start)
     with closing(explore_progress.Store(root)) as progress:
+        if canvas:
+            canvas.resume(tree, progress)
         while True:
             w, h = shutil.get_terminal_size()
             use_text = plain or w < 60 or h < 16
+            if canvas:
+                canvas.remember(tree)
             progress.show(tree.pos)
             try:
                 if use_text and canvas is not None and hasattr(canvas.source, "links"):

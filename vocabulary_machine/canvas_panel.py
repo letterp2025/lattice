@@ -6,7 +6,7 @@ from prompt_toolkit.utils import get_cwidth
 
 from .graph_ui import GROUP, LABEL, MUTED, PANEL, STATUS_STYLES, clip
 from .navigation_map import CENTER, DIRECTIONS, FIRST_SLOTS
-from .word_tree import Link
+from .word_tree import Link, Position
 
 ARROW = "bold bg:#203448 #60d9c7"
 OPEN = "bold bg:#ffcc87 #102334"
@@ -75,10 +75,12 @@ class CanvasPanel:
         self.selected = 4
         self.saved = {}
         self.replay = ()
+        self.progress = None
+        self.remembered = None
 
     def navigation(self):
         return [(MUTED, "↑", "up"), (MUTED, "↓", "down"), (MUTED, "←", "left"),
-                (MUTED, "→ Page  ", "right"), (LABEL, "Tab Select  ", "tab"),
+                (MUTED, "→ Select/Page  ", "right"), (LABEL, "Tab Cycle  ", "tab"),
                 (LABEL, "Enter Open", "enter")]
 
     def sync(self, tree, *, reset=False):
@@ -90,6 +92,7 @@ class CanvasPanel:
         if self.current != key:
             self.replay = ()
         self.current = key
+        self.map_start = key
         if self.map_factory and self.source.method != "dictionary" and not self.source.list_view:
             self.route = self.map_factory(tree)
             for direction in self.replay:
@@ -107,6 +110,60 @@ class CanvasPanel:
         if reset or self.selected not in self.pages.get(self.page, {}):
             self.page, self.selected = self.origin, self.origin_slot
 
+    def _contents(self, point):
+        return [[i, node.word, node.sense] for i, (node, _) in sorted(self.pages[point].items())]
+
+    def _save_opening(self, word, sense, point, slot):
+        location = dict(version=1, start=self.map_start, config=self.source.map_config(),
+                        point=point, slot=slot, contents=self._contents(point),
+                        moves=self.route.moves if self.route else [])
+        self.progress.save_opening(word, sense, location)
+        self.remembered = word, sense
+
+    def remember(self, tree):
+        """Search, Random, Back and the meaning picker open a new map at its origin."""
+        key = tree.pos.word, tree.pos.sense
+        if self.progress and key != self.remembered:
+            self.sync(tree)
+            self._save_opening(*key, self.origin, self.origin_slot)
+
+    def resume(self, tree, progress):
+        if not hasattr(self.source, "map_config"):
+            return
+        self.progress = progress
+        saved = progress.last_opening()
+        if not saved:
+            return
+        word, sense, location = saved
+        if sense not in tree.senses.get(word, ()):
+            return
+        defaults = self.source.map_config()
+        try:
+            start, start_sense = location["start"]
+            if location["version"] != 1 or start_sense not in tree.senses.get(start, ()):
+                raise ValueError("Unavailable map origin")
+            self.source.restore_config(location["config"])
+            tree.restore(Position(start, start_sense))
+            self.sync(tree, reset=True)
+            if self.route:
+                self.route.replay_moves(location["moves"])
+                self._show_page()
+            point, slot = tuple(location["point"]), location["slot"]
+            if (any(type(value) is not int for value in point)
+                    or (self.route and point != self.page) or type(slot) is not int
+                    or self._contents(point) != location["contents"]
+                    or self.pages[point][slot][0] != Link(word, sense)):
+                raise ValueError("Saved page changed")
+            self.page, self.selected = point, slot
+            if self.route:
+                self.route.page.selected = slot
+            self.current = self.remembered = word, sense
+        except (KeyError, TypeError, ValueError, OSError):
+            # A missing or changed pack must not lose a valid dictionary meaning.
+            self.source.restore_config(defaults)
+            self.current = self.route = None
+        tree.restore(Position(word, sense))
+
     def adjacent(self, direction):
         x, y = self.page
         dx, dy = DIRECTIONS[direction]
@@ -119,8 +176,21 @@ class CanvasPanel:
         self.title = (page.notice.split(" - ")[0] if page.notice else
                       "Resumed" if page.resumed is not None else self.source.map_title)
 
+    def directional_slot(self, direction):
+        """Prefer a straight line, then the nearest occupied slot on that side."""
+        dx, dy = DIRECTIONS[direction]
+        row, column = divmod(self.selected, 3)
+        choices = []
+        for slot in self.pages[self.page]:
+            y, x = divmod(slot, 3)
+            x, y = x - column, y - row
+            if x * dx + y * dy > 0:
+                choices.append((x * dy != y * dx, x * x + y * y, slot))
+        return min(choices)[2] if choices else None
+
     def is_page_action(self, action):
-        return action in DIRECTIONS or bool(action == "escape" and self.route and self.route.trail)
+        return ((isinstance(action, tuple) and action[0] == "page")
+                or bool(action == "escape" and self.route and self.route.trail))
 
     def opens_node(self, action):
         return action == "enter" or (isinstance(action, tuple) and action[0] == "node"
@@ -142,6 +212,13 @@ class CanvasPanel:
     def open_link(self, tree, link):
         """Open a canvas sense once, without adding the current sense to Back history."""
         self.sync(tree)
+        if self.progress:
+            # Plain mode can open any stored candidate, even on another fixed page.
+            for point, slots in self.pages.items():
+                slot = next((i for i, (node, _) in slots.items() if node == link), None)
+                if slot is not None:
+                    self._save_opening(link.word, link.sense, point, slot)
+                    break
         if (link.word, link.sense) == self.current:
             return False
         tree.open(link)
@@ -184,27 +261,35 @@ class CanvasPanel:
             rows.append([(MUTED, " ".join(tree.records[node.sense]["definition"]), None)])
         return rows
 
-    def act(self, action, tree):
+    def act(self, action, tree, *, on_page=None):
         self.sync(tree)
+        if action in DIRECTIONS:
+            slot = self.directional_slot(action)
+            if slot is not None:
+                self.selected = slot
+                return True
+            if not self.can_move(action):
+                return True
+            action = ("page", action)
         if self.map_factory and action in ("g", "b", "z", "i"):
             if not self.route:
                 return True
             if action == "i":
                 self.source.inspect_map = not self.source.inspect_map
                 return True
-        if self.route and self.is_page_action(action):
-            self.route.page.selected = self.selected
-            if action == "escape":
-                self.route.back()
+        if self.is_page_action(action):
+            if on_page:
+                on_page()
+            if self.route:
+                self.route.page.selected = self.selected
+                if action == "escape":
+                    self.route.back()
+                else:
+                    self.route.move(action[1])
+                self._show_page()
             else:
-                self.route.move(action)
-            self._show_page()
-            return True
-        if action in DIRECTIONS:
-            target = self.adjacent(action)
-            if target in self.pages:
-                self.page = target
-                slots = self.pages[target]
+                self.page = self.adjacent(action[1])
+                slots = self.pages[self.page]
                 self.selected = 4 if 4 in slots else min(slots)
         elif action in ("tab", "s-tab"):
             slots = sorted(self.pages[self.page])
@@ -254,7 +339,7 @@ class CanvasPanel:
             if self.can_move(direction):
                 start = (width - 3) // 2
                 put(y, 0, left + "─" * (start - 1), PANEL)
-                put(y, start, arrow, ARROW, direction)
+                put(y, start, arrow, ARROW, ("page", direction))
                 put(y, start + 3, "─" * (width - start - 4) + right, PANEL)
             else:
                 put(y, 0, left + "─" * (width - 2) + right, PANEL)
@@ -265,7 +350,7 @@ class CanvasPanel:
         for y in range(1, height - 1):
             for x, direction, arrow in ((0, "left", " ← "), (width - 3, "right", " → ")):
                 if y == middle and self.can_move(direction):
-                    put(y, x, arrow, ARROW, direction)
+                    put(y, x, arrow, ARROW, ("page", direction))
                 else:
                     put(y, width - 1 if x else 0, "│", PANEL)
         if self.route:
@@ -292,7 +377,7 @@ class CanvasPanel:
             first += 1
             last -= 1
         span = last - first
-        rng = Random(f"{tree.pos.sense}/{self.page}")
+        rng = Random(f"{self.map_start[1]}/{self.page}")
         offsets = [rng.sample([-1, 0, 1], 3) for _ in range(3)]
         if self.page == CENTER:
             offsets[1] = [-1, 0, 1]

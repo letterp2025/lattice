@@ -36,7 +36,7 @@ The former Page 2/4 view is available through L. The default JSON map now shares
 
 ## Navigation contract
 
-- The current controls pan immediately. The [arrow selection and resume task](TASK-ORDER_EXPLORE-GRAPH-ARROW-SELECTION-AND-RESUME.md) changes keyboard arrows to select words first and pan at the edge. Clicking a page arrow still pans directly. Panning keeps the active meaning in the upper panel.
+- The [arrow selection and resume task](TASK-ORDER_EXPLORE-GRAPH-ARROW-SELECTION-AND-RESUME.md) changes keyboard arrows to select words first and pan at the edge. Clicking a page arrow still pans directly. Panning keeps the active meaning in the upper panel.
 - Each new page must visibly connect to the previous page through one or more shared gateway words or a clear transition marker. Page contents may include new words from relationship JSON. Opening a word is a separate action.
 - Tab or clicking a word selects it. Enter or clicking the selected word opens its exact OEWN sense and changes the active meaning. Search and Random remain explicit ways to change it.
 - Back returns to the prior canvas page and restores its contents and selection. Returning to a page does not alter relationship JSON.
@@ -69,7 +69,7 @@ The dashboard tracks displayed senses for the current pass. It reads no learner 
 
 ### 6. Preserve map state
 
-Save enough profile state to reproduce the first path to a coordinate, page contents, selection, input and Back history. Decide whether to store exact pages or a replayable generation log. Include layout and pack versions. Verify reopening, switching profiles and invalidation after a pack change. A coordinate alone cannot reproduce the current path-dependent layout.
+**Implemented for the last opening, runtime review pending.** See [profile resume](../FEATURE_NAVIGATION.md#what-the-learner-profile-already-remembers) for the versioned replay log and fallback. Verify reopening, switching profiles and restoration after a pack change.
 
 ### 7. Measure algorithm behavior
 
@@ -77,7 +77,7 @@ Save enough profile state to reproduce the first path to a coordinate, page cont
 
 ### 8. Integrate into Explore Graph
 
-**Integrated, runtime verification pending.** Retired the separate neighbor launcher and dashboard screen. The dashboard now supplies initial settings and temporary progress to Explore. Both use the [same controls](../FEATURE_NAVIGATION.md#try-and-adjust-the-builder). Verify G/B replay, X across OEWN, Z reset, I details and hidden definitions in Test mode. The shared canvas uses the relationship source's map factory by default. Plain mode uses the same route. Verify page movement, Back, mouse selection, the timer, stored lists and profile isolation in both entry points. Saved maps remain open.
+**Integrated, runtime verification pending.** Retired the separate neighbor launcher and dashboard screen. The dashboard now supplies initial settings and temporary progress to Explore. Both use the [same controls](../FEATURE_NAVIGATION.md#try-and-adjust-the-builder). Verify G/B replay, X across OEWN, Z reset, I details and hidden definitions in Test mode. The shared canvas uses the relationship source's map factory by default. Plain mode uses the same route. Verify page movement, Back, mouse selection, the timer, stored lists and profile isolation in both entry points. Map restoration needs runtime review.
 
 ## Acceptance checklist
 
@@ -92,8 +92,8 @@ Save enough profile state to reproduce the first path to a coordinate, page cont
 ## Decisions still open
 
 - Should map generation use learner exposure to prefer unseen meanings, and how should it keep JSON source order and ranks visible?
-- What profile data is required to reproduce pages, selection and Back history after a restart?
-- What should the app do when relationship files or the reverse index change while a saved map exists?
+- How long does replay take after a long walk?
+- Should changes to earlier pages invalidate a saved location if the final page still matches?
 - What are acceptable page-generation latency and memory limits for the full pack?
 
 ## Related records

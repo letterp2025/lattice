@@ -6,7 +6,7 @@
 
 ## What happens when you press Right?
 
-With *forest* open, Right changes the lower canvas from (0, 0) to (1, 0). Forest and its definition stay in the upper panel. The next page shows a group of words. Left restores the first page and its selection. Opening a node explicitly starts a map for that meaning.
+From the center of the *forest* Word map, Right selects *wooded*. Right again crosses to (1, 0). Forest stays open above the map. Esc restores the previous page and selection. Opening a new word starts its own map and saves the position where you found it.
 
 The [current algorithm](FEATURE_NAVIGATION_ALGORITHM.md) remembers which meanings have already appeared. It carries words across page edges, uses deeper ranks from their saved lists, follows verified incoming references and resumes an earlier branch if local choices run out. When a new page meets an existing one, both pages share at least one meaning.
 
@@ -20,7 +20,8 @@ Run from the checkout in a terminal at least 60 columns wide and 16 rows tall. F
 
 | Control | Effect |
 |---|---|
-| Arrow or edge click | Move one page |
+| Arrow key | Select a word in that direction, crossing one page at the edge |
+| Click an edge arrow | Move one page immediately |
 | Tab / Shift+Tab | Inspect the next or previous word and its source |
 | Enter or click the selected word | Open its exact meaning |
 | Esc | Retrace a page step, then go back through opened words |
@@ -29,7 +30,7 @@ Run from the checkout in a terminal at least 60 columns wide and 16 rows tall. F
 | X | Cycle Word, OEWN, Gloss and Example |
 | Z / R / Q | Reset the map / open a random meaning / quit |
 
-Changing G, B or X replays the current path from the opened sense. Try Right twice and Down once, then change G. Compare how many words repeat and whether you can see how the pages connect. Reset discards cached pages. Use `--plain` for text controls or `--capture build/neighbors` for simulated captures. Compact screens show as many detail rows as fit.
+Changing G, B or X replays the current path from the opened sense. Click the right edge twice and the bottom edge once, then change G. Compare how many words repeat and whether you can see how the pages connect. Reset discards cached pages. Use `--plain` for text controls or `--capture build/neighbors` for simulated captures. Compact screens show as many detail rows as fit.
 
 ### Plug the builder into a canvas
 
@@ -56,7 +57,9 @@ Explore stores progress in `<profile>/learning/explore-en-oewn-2026.sqlite3`. [E
 | Which specific meaning did they check? | [Store.rate](../vocabulary_machine/explore_progress.py#L137) updates `meanings` by spelling and sense ID and saves each explanation and rating in `attempts`. [Store.history](../vocabulary_machine/explore_progress.py#L157) reads them back. |
 | How many words have they opened? | [Store.coverage](../vocabulary_machine/explore_progress.py#L170) counts distinct spellings in `words`. It cannot tell which of the three forest meanings were viewed individually. |
 
-The profile has no history of pages passed or every node displayed. A word appearing on screen must not count as an opening. [Explore dispatch](../vocabulary_machine/explore.py#L189) calls `show` when the opened position changes. Page movement now pauses the timer. Verification of profile counts and elapsed time remains open. Keep any future map persistence separate from spelling visits and recall history.
+The `graph_resume` row stores the last opened spelling and sense separately from visits and ratings. [CanvasPanel](../vocabulary_machine/canvas_panel.py) saves the starting sense, source settings, page coordinates, contents and slot. [NavigationMap](../vocabulary_machine/navigation_map.py) replays moves and Back steps with their departure selections, including side trips. Explore checks the reconstructed page before restoring the highlight. If it changed, Explore starts a fresh map for the saved meaning. If the meaning is gone, Explore uses its normal start. Browsing alone leaves the saved opening intact.
+
+A word appearing on screen must not count as an opening. [Explore dispatch](../vocabulary_machine/explore.py#L189) calls `show` when the opened position changes. Page movement now pauses the timer. Verification of profile counts and elapsed time remains open.
 
 ## Can the learner get everywhere from forest?
 

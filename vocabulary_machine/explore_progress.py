@@ -1,5 +1,6 @@
 """Profile-backed exposure and self-rating records for Explore Graph."""
 
+import json
 import sqlite3
 from time import monotonic
 
@@ -83,6 +84,10 @@ class Store:
                         ON DELETE CASCADE
                 )""")
                 self.db.execute("CREATE INDEX IF NOT EXISTS attempts_by_word ON attempts(spelling, id)")
+                self.db.execute("""CREATE TABLE IF NOT EXISTS graph_resume (
+                    id INTEGER PRIMARY KEY CHECK (id = 1),
+                    spelling TEXT NOT NULL, sense_id TEXT NOT NULL, location TEXT NOT NULL
+                )""")
         except sqlite3.Error as error:
             raise ValueError(f"Cannot open Explore Graph progress database: {error}") from error
 
@@ -92,6 +97,24 @@ class Store:
                 action()
         except sqlite3.Error as error:
             raise ValueError(f"Cannot save Explore Graph progress: {error}") from error
+
+    def save_opening(self, word, sense, location):
+        payload = json.dumps(location, separators=(",", ":"))
+        self._write(lambda: self.db.execute(
+            "INSERT OR REPLACE INTO graph_resume VALUES (1, ?, ?, ?)", (word, sense, payload)))
+
+    def last_opening(self):
+        try:
+            row = self.db.execute(
+                "SELECT spelling, sense_id, location FROM graph_resume WHERE id=1").fetchone()
+        except sqlite3.Error as error:
+            raise ValueError(f"Cannot read Explore Graph position: {error}") from error
+        if row:
+            try:
+                location = json.loads(row["location"])
+            except (ValueError, RecursionError):
+                location = None
+            return row["spelling"], row["sense_id"], location
 
     def elapsed(self):
         return monotonic() - self.started if self.started is not None else 0.0

@@ -37,6 +37,24 @@ class RelationshipNeighbors:
     def map_factory(self, tree):
         return build_map(tree, self, self.settings)
 
+    def map_config(self):
+        return dict(dictionary=self.dictionary_sha256, directory=str(self.directory),
+                    method=self.method, shuffle=self.shuffle, list_view=self.list_view,
+                    overlap=self.settings.overlap, batch=self.settings.batch)
+
+    def restore_config(self, config):
+        if (config["dictionary"] != self.dictionary_sha256
+                or config["directory"] != str(self.directory)
+                or config["method"] not in METHODS
+                or not isinstance(config["shuffle"], bool)
+                or not isinstance(config["list_view"], bool)
+                or type(config["overlap"]) is not int or type(config["batch"]) is not int):
+            raise ValueError("Incompatible map settings")
+        self.settings = MapSettings(config["overlap"], config["batch"])
+        self.method = config["method"]
+        self.shuffle = config["shuffle"]
+        self.list_view = config["list_view"]
+
     extra_keys = ("v", "p", "x", "l", "g", "b", "z", "i")
 
     def __init__(self, root=None, *, method="headword", settings=MapSettings(), inspect_map=False):
