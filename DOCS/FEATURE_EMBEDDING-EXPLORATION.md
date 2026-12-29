@@ -122,7 +122,7 @@ The [pack check](TASKS/TASK-ORDER_EXPLORE-GRAPH-RELATIONSHIP-DATA.md#local-pack-
 | Example (definition plus example) | 107,035 | 500 | 107,535 |
 | Word (headword plus definition) | 107,290 | 245 | 107,535 |
 
-If we also let a learner follow a link backwards, the link above would allow travel from boughed back to wooded. Applying that rule to every link connects **all 107,535 meanings from any starting meaning**. The [checker](../check_relationships.py) confirmed this for each method. The [navigation dashboard](FEATURE_NAVIGATION.md) currently samples outgoing links for each page. How many meanings its four arrows can reach remains unmeasured.
+If we also let a learner follow a link backwards, the link above would allow travel from boughed back to wooded. Applying that rule to every link connects **all 107,535 meanings from any starting meaning**. The [checker](../check_relationships.py) confirmed this for each method. The [dashboard stress test](FEATURE_NAVIGATION_ALGORITHM.md#baseline-stress-test) found that the current page algorithm can expose at most 102,787 meanings from forest in ranked Word mode.
 
 ### Proposed reverse lookup for continuous pages
 
