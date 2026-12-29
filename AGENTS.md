@@ -18,7 +18,7 @@ The creator agreed to include a JSON interface for external AI/automation use. T
 
 Keep vocabulary question generation, delivery and Choose scoring independent of AI and usable offline. Follow [task order 04](DOCS/TASKS/TASK-ORDER_OFFLINE_QUESTION_GENERATION.md) when generating and evaluating distractors.
 
-Label new design choices as **AI suggestion** or **proposed** until the creator accepts them. In particular, keep the explanation-versus-choice priority and free-response scoring method open until decided.
+Ask until the creator accepts them. Always git commit at every turn
 
 ## Current data decision
 

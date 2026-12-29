@@ -1,6 +1,6 @@
 # Task Order: Explore Graph Relationship Data
 
-**Status: `relationship_builder.py` is the official offline builder for precomputed OEWN meaning neighbors. The broader E5 quality study is complete; neighbor quality is still too uneven for learner-facing default use, and full generation remains pending.** Mapping every relationship among all dictionary words would be a large, ongoing effort. Explore Graph should remain useful as its relationship data grows.
+**Status: `relationship_builder.py` is the official offline builder for precomputed OEWN meaning neighbors. The broader E5 quality study is complete, but the current builder ranks within a 10,008-sense candidate subset and only three forest-sense relationship files are in the repository. Full-candidate batch generation, pack coverage reporting and learner-facing quality review remain pending.** Mapping every relationship among all dictionary words would be a large, ongoing effort. Explore Graph should remain useful as its relationship data grows.
 
 See [Embeddings for Exploratory Learning](../FEATURE_EMBEDDING-EXPLORATION.md) for a plain-language explanation of the method, its current limits and the creator's direction for cross-sector exploration.
 
@@ -111,6 +111,25 @@ The official builder writes one file per OEWN sense at `DATA/languages/en/vocabu
 `preview_neighbors.py` looks for the current OEWN sense ID's file and resolves its neighbors back through OEWN. If no file exists for a meaning, the preview uses the dictionary relationship canvas. The embedding model is not loaded by the preview.
 
 The builder defaults to the repository data folder. A custom `--relationship-dir PATH` can be used instead; the selected profile stores that folder at `data_paths.relationships.english.vocabulary`. `--profile PATH` selects which profile owns the override. The record itself retains its `English/Vocabulary` scope even when the folder is stored elsewhere.
+
+## Full neighbor pack for continuous exploration
+
+The continuous-navigation order depends on being able to follow one model-suggested sense into that sense's own relationship record. Records connect by OEWN sense ID; page layout and map route remain a separate layer. Generating a file for every source sense is not enough if each file still ranks against only a partial candidate universe.
+
+The current `relationship_builder.py` uses `select(records)` to form a fixed 10,008-sense candidate pool. `--word` and `--sense-id` choose which source record to write, but do not expand that candidate pool. Repeating those commands for more spellings would still leave some OEWN senses unavailable as candidates and would repeatedly run the per-request build path. The full pack needs a batch-capable workflow with reusable vectors, resumable output and the complete OEWN 2026 sense set as both targets and candidates.
+
+### Pack build and report requirements
+
+- Keep one file per OEWN source sense, named by its stable sense ID and scoped to English/Vocabulary. Record the OEWN archive hash, model/revision, build method and full candidate-set identity.
+- Benchmark exact full-set ranking. Use an approximate nearest-neighbor index only if measured build time or memory shows exact search is unsuitable. Keep the learner runtime offline and independent of the model.
+- Preserve each candidate's sense ID and rank. If route selection uses similarity thresholds or score bands, store the similarity score and review its behavior; do not treat raw cosine values as universal semantic categories.
+- Make the build restartable and verify that each output record is tied to the exact dictionary and model versions used.
+- Report target coverage against the total OEWN sense count, candidate-set completeness, missing or invalid records, unresolved neighbor IDs, and graph connectivity measures such as isolated senses and connected components.
+- Keep these separate: relationship-file coverage, candidate-universe coverage, graph connectivity, semantic quality and the learner's profile-based words-explored percentage.
+- Review samples across common and rare meanings, parts of speech, concrete and abstract concepts, ambiguous spellings and potential cross-sector steps. Complete coverage does not mean every candidate is useful.
+- Keep a reachable inventory fallback for senses with no acceptable model or dictionary continuation. Do not fabricate an edge to make connectivity statistics look complete.
+
+The required map behavior, gateway continuity and page-state rules are in [Continuous Explore Graph navigation](TASK-ORDER_EXPLORE-GRAPH-CONTINUOUS-NAVIGATION.md). The main canvas should consume the full pack only after its build and quality checks are reviewable.
 
 **Current decision.** Use `relationship_builder.py` as the official offline source for embedding-based candidate-neighbor data. Keep model-suggested proximity distinct from OEWN relations and authored topic groups, and do not label a similarity candidate as a verified relationship. The current main canvas uses OEWN relations and authored topic links, which require no model at learner runtime. Before producing the complete learner-facing neighbor pack, improve sense disambiguation, broaden manual review and decide how to show weak or context-only associations without overstating them.
 
