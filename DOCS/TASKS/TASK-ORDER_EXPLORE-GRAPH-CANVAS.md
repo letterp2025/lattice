@@ -1,0 +1,106 @@
+# Task Order: Explore Graph Canvas
+
+**Status** The creator accepted the canvas direction. The standalone preview now varies the layout by page. Similarity placement and app integration are pending. The tree remains available in Lattice and in [preview_graph.py](../../preview_graph.py).
+
+## Try the canvas
+
+Run [preview_canvas.py](../../preview_canvas.py) from the repository root.
+
+```powershell
+.\.venv\Scripts\python.exe preview_canvas.py
+```
+
+The preview starts at *forest* on the middle page of a three-by-three map. Press an arrow key or click an edge arrow to change pages. Try going right to Camping and clicking *campfire*. The upper panel follows the open word while the map stays still. Tab and Shift+Tab select words, Enter opens the selection, Esc retraces your steps, R opens a random sample word and Q quits. T hides or reveals the definition. Full recall checks and saved history remain in the tree.
+
+**Preview choices** The nine pages use 81 hand-picked noun meanings from OEWN 2026. Each page name seeds a different arrangement. Returning at the same terminal size restores the same positions. Compact terminals vary horizontal placement within three rows. Distance has no similarity score. The amber word is open and the small marks indicate keyboard focus. The preview uses a temporary progress store that disappears on exit. It loads no embedding model.
+
+**Reviewed** The following command captures the terminal cells as HTML and text under the ignored `build/canvas/` folder.
+
+```powershell
+.\.venv\Scripts\python.exe preview_canvas.py --capture build\canvas
+```
+
+At 104×34 the words are staggered. At 60×16 the preview uses three compact rows. The walkthrough used clicks and arrow keys to move in all four directions and opened *campfire*. The definition stayed in place while paging. All 81 spelling and meaning pairs were checked against the local dictionary. The preview limits the definition to two lines, so long entries may be shortened.
+
+## Goal
+
+Let a learner explore words visually, open a word to learn its meaning, and keep moving through nearby meanings or to another area of the dictionary. The current tree is the working implementation and the reference for profile progress and Test mode. This task order replaces the tree as the target layout for Explore Graph.
+
+## Accepted direction
+
+- Show words as nodes on a two-dimensional terminal canvas.
+- Place semantically close dictionary meanings near one another using precomputed embedding similarity. Do not assign semantic meaning to arbitrary random positions. A stable, small layout adjustment may separate labels that collide.
+- Use a dictionary meaning as the node identity, with the word spelling and part of speech as the visible label. OEWN currently supplies 107,535 synsets and 128,063 distinct spellings; report these as different counts where relevant.
+- Let the learner move the visible canvas page with up, down, left and right controls. Provide matching keyboard and clickable controls. Opening a word focuses it and shows its definition and details.
+- Keep direct Search so a learner can jump to any spelling. Provide a way to reach unopened dictionary words without requiring a semantic edge.
+- Keep similarity-based neighbors as suggestions. Retain OEWN's explicit relations and Lattice-authored topic groups as separately identified data. Topic groups remain optional named records with associated properties and members; they are not the full-coverage mechanism.
+- Use concise, fixed prompt text where a prompt is needed, such as **Related meanings**. Embeddings do not write conversational copy. No generative model or network service is needed while learners use the app.
+- Reuse the existing profile records for New/Seen color, time viewed and recall checks. Preserve Test mode and its definition-hiding behavior when transitioning to the canvas.
+
+## Relationship data
+
+The graph has three distinguishable sources:
+
+1. **OEWN dictionary relations**, such as same-meaning members, broader and narrower categories, and part or member links.
+2. **Precomputed similarity neighbors**, produced from sense-level text and shown as model-suggested proximity.
+3. **Authored topic-group membership**, where a named group has properties and links to particular meanings.
+
+Do not present a similarity neighbor as a verified synonym, cause, part, category or topic. Preserve the source and model/version for generated neighbor data. Use the model to prepare the data offline; the packaged app reads the prepared data without loading the model.
+
+The [relationship-data task order](TASK-ORDER_EXPLORE-GRAPH-RELATIONSHIP-DATA.md) records the embedding candidates, quality risks and coverage questions. Use it for the data-generation and quality-report work.
+
+## Canvas behavior to prototype
+
+- Start with the current word centered in the visible area. Show a manageable local set of nearby nodes; do not try to print all 107,535 meaning nodes at once.
+- In a later comparison, place similar meanings closer to the current meaning and compare that arrangement with random placement. The first visual preview skips embeddings.
+- Keep a clear current-word focus, selected-node indicator, readable labels, and a way to reveal a node's definition without crowding the whole canvas.
+- Directional buttons and arrow keys move to the adjacent canvas page. Show which direction has more canvas and preserve the selected word while panning where practical.
+- Enter or click a word node to center/open that word. Search jumps to a matching word. Random selects a word independently of the canvas coordinates.
+- Avoid unexplained crossing lines and label collisions. A visible edge or proximity should have an understandable source; spatial closeness alone is a similarity suggestion.
+- Keep canvas navigation distinct from word selection so arrows do not unexpectedly change both the page and selected word.
+
+## Execution order
+
+1. **Done for layout review.** Build a separate TUI canvas preview using a sample of dictionary meanings. Review label density, word focus and page navigation. Vary positions across pages and keep them stable on return.
+2. Generate sense embeddings offline with a recorded model. The initial candidate is `intfloat/multilingual-e5-small`; compare its output against a simpler word-vector option if the sample quality warrants it. Do not bundle the model into the app.
+3. Review nearest-meaning examples across common and rare words, parts of speech, concrete and abstract concepts, and ambiguous spellings. Record useful, weak and misleading results. Do not build the full neighbor pack until the sample is useful.
+4. Compare random placement with embedding-based placement using the same meanings. Choose a two-dimensional layout and page strategy from the comparison.
+5. Generate and version the full neighbor data for the chosen dictionary release. Measure the output size, generation time, runtime lookup and coverage.
+6. Integrate the canvas with Explore Graph search, profile progress, Test mode, history, Back and word-details behavior.
+7. Capture and review the TUI at compact and wide terminal sizes. Check keyboard and mouse page navigation, node selection, open, search, Back and Test mode.
+8. Check offline installation, coverage and the fallback for missing neighbors. Record the review results, pack licence, rebuild instructions and limitations. Preserve the tree preview for comparison when switching the app to the canvas.
+
+## Model storage for the proposed offline build
+
+Use a configurable shared model directory outside the checkout. The proposed builder will accept a model root and look for `intfloat/multilingual-e5-small/onnx/model.onnx` and `intfloat/multilingual-e5-small/tokenizer.json` under it. Keep machine-specific paths local. The existing ONNX and tokenizer files were copied to shared storage and verified against the download metadata for revision `614241f622f53c4eeff9890bdc4f31cfecc418b3`. Running the encoder and reviewing its output are still pending.
+
+## Acceptance criteria
+
+- A learner can open any dictionary spelling, whether or not it has authored topic-group membership or a dictionary relation.
+- The canvas uses prepared similarity data to place nearby meanings, and clearly distinguishes model-suggested proximity from explicit dictionary or authored relations.
+- Users can page in four directions using both visible buttons and matching keyboard controls.
+- The current meaning remains identifiable and can be opened; definitions and details remain available without making the canvas unreadable.
+- The installed application needs no model download, outside service or network connection for canvas exploration.
+- Profile-backed New/Seen status, viewing time, recall history and Test mode continue to work.
+- The preview includes reviewed evidence that similarity-based placement is more useful than arbitrary random placement. Misleading neighbor results are visible in the evaluation record.
+- Coverage reports distinguish dictionary inventory, learner exploration and relationship data; they do not claim that every possible semantic relationship has been mapped.
+
+## Not decided
+
+- Exact canvas projection, layout algorithm, and collision strategy.
+- Number of visible nodes and what information appears on a node before it is opened.
+- Whether the canvas opens at a single-word neighborhood or a larger global map.
+- Whether one or several similarity-distance bands should be shown.
+- Final embedding model and neighbor count.
+- Model/data redistribution details for each language pack.
+- Future ordering or recommendations for topic groups and other learning ways.
+
+## Related implementation
+
+- [Current Explore Graph tree](TASK-ORDER_EXPLORE-GRAPH.md)
+- [Relationship data and embeddings](TASK-ORDER_EXPLORE-GRAPH-RELATIONSHIP-DATA.md)
+- [`word_tree.py`](../../vocabulary_machine/word_tree.py)
+- [`explore.py`](../../vocabulary_machine/explore.py)
+- [`en-topics.json`](../../vocabulary_machine/packs/en-topics.json)
+- [`en-branch-prompts.json`](../../vocabulary_machine/packs/en-branch-prompts.json)
+- [`explore_progress.py`](../../vocabulary_machine/explore_progress.py)

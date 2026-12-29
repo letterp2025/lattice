@@ -1,0 +1,101 @@
+# Task Order: Explore Graph Relationship Data
+
+**Status: Offline, precomputed meaning-neighbor approach accepted for prototyping; quality review and full implementation pending.** Mapping every relationship among all dictionary words would be a large, ongoing effort. Explore Graph should remain useful as its relationship data grows.
+
+> It would be challenging to map the entire words relationships.
+
+## What the current graph contains
+
+Explore Graph displays connections from two data sources:
+
+1. **Dictionary relationships** read from OEWN, such as same-meaning members, broader or narrower categories, and part or member relationships. These are relationships present in the dictionary release and supported by the tree implementation.
+2. **Lattice-authored topic groups** stored as named groups with associated properties and word meanings. The current English pack has eight starter groups. A member points to an OEWN meaning and can include an example or a prompt override.
+
+The current graph is therefore a combination of dictionary-provided relationships and a smaller authored association layer. It is not a complete map of every possible relationship among the dictionary's words. The existing **Words explored** percentage records learner exposure; it does not measure relationship-data completeness.
+
+## Direction
+
+- Do not make a complete relationship map a prerequisite for using Explore Graph.
+- Provide a dictionary-wide way to browse unopened spellings, independent of graph links. Prefix search can jump to a known spelling; a browsable unopened inventory should help the learner find words they do not already know.
+- Keep dictionary relationships and Lattice-authored topic-group associations identifiable by source.
+- Keep a topic group as a named record with its associated properties and members. Its ID should remain stable if its display wording changes.
+- Point group membership at a specific dictionary meaning when the source distinguishes meanings.
+- Keep every dictionary word findable through dictionary lookup and search, whether or not it has an authored topic-group association.
+- Add and review relationship data incrementally. Do not imply that an absent association means two words have no meaningful relationship.
+- Keep learner exploration progress separate from relationship-data coverage.
+
+## Work to plan
+
+- Add a paged **Unopened words** route in Explore Graph, backed by the dictionary inventory and the profile's existing New/Seen records. Let the learner navigate the list and open any item without first finding a relationship path. Keep the current explored/total count visible and do not dump the whole inventory at once.
+- Inventory the OEWN relationship types currently loaded by the tree, including which direction each relationship is followed and how choices are selected for display.
+- Define what relationship-data coverage means before reporting a percentage. Possible units include dictionary meanings with at least one supported dictionary edge, meanings with at least one authored topic-group membership, and total authored memberships. These counts must remain separate and must state their denominators.
+- Decide how to identify dictionary releases, languages, relationship types and topic-group records so data can grow without confusing IDs or provenance.
+- Define validation and review for authored group members: valid word and meaning, duplicate membership handling, useful examples, and prompt properties.
+- Connect this data model to the existing plans for stable authoring-method IDs, author attribution and community contributions in [AI-GUIDED-VOCABULARY-LEARNING](TASK-ORDER_AI-GUIDED-VOCABULARY-LEARNING.md).
+- Add a compact coverage report that gives totals and percentages without printing the full word inventory. It should distinguish unmapped meanings from words that are simply unexplored by a learner.
+- Review the report and graph behavior on the existing English pack before deciding how to extend the model to other languages.
+
+## Accepted approach: use embeddings to propose meaning neighbors
+
+**Accepted for a quality prototype.** Precompute a vector for each dictionary meaning from its headword, part of speech, definition and, when available, example. For each meaning, retrieve a small number of nearby meaning vectors and expose them on the canvas under a general label such as **Related meanings**. Keep the OEWN's named relations and authored topic groups as separately identified connections.
+
+Use a meaning or synset as the node, rather than one vector for a spelling. A single spelling can have unrelated meanings, and a spelling-level vector can blend them. A 2018 WordNet study describes using sense embeddings with dictionary glosses and context, which supports evaluating sense-level representations rather than treating each word spelling as one concept.[^sense-embeddings]
+
+The proposed application would read a precomputed neighbor pack offline. Rebuilding that pack would use a recorded model, model version, dictionary release and generation method. The [first canvas preview](TASK-ORDER_EXPLORE-GRAPH-CANVAS.md#try-the-canvas) uses fixed positions and skips this step.
+
+Prototype this on a reviewed sample before generating the full OEWN pack. Show the creator the source meaning and proposed neighbors, including weak or misleading examples. Build the full pack only after the sample demonstrates that the branch is useful.
+
+The model produces one vector per meaning. Comparing those vectors produces a ranked list of meaning IDs and similarity scores. Keep prompt text separate and use a localized static phrase such as **Related meanings** or **What else is close to this idea?** Place similar nodes nearer on the canvas and let the learner move to other pages. Do not split the list into score tiers until sample review shows that the cutoffs are understandable. Custom **If you like…** wording could be authored or generated as a separate feature, but it is not needed for this approach and must not imply a more specific relationship than the data supports.
+
+### Candidates to compare
+
+- **Multilingual E5 small** is a candidate text encoder for definitions. Its model card lists 384-dimensional embeddings, a permissive MIT license and broad multilingual training, while warning that low-resource language performance may degrade. The card also specifies input prefixes for similarity/retrieval tasks.[^e5-card][^e5-usage]
+- **fastText crawl vectors** are a simpler word-vector baseline: 300-dimensional vectors for 157 languages, with character n-grams. They represent a spelling rather than a dictionary meaning, so they may mix senses. The published downloads use CC BY-SA 3.0 and need a licence and attribution review before redistribution.[^fasttext]
+- For neighbor retrieval, first benchmark an exact cosine-similarity scan on the actual dictionary. If it is too slow, compare an index such as FAISS or SQLite's vector extension. FAISS is designed for dense-vector similarity search; `sqlite-vec` runs on Windows but describes itself as pre-v1, so it has an API-stability risk.[^faiss][^sqlite-vec]
+
+### Quality gate
+
+Similarity is not a guaranteed semantic relation. Neighbors may be associated by context, share a topic, or even be opposites that appear in similar contexts. Before using the branch in the learner-facing graph:
+
+- sample meanings across common and rare vocabulary, parts of speech, concrete and abstract concepts, and ambiguous spellings;
+- review the nearest results for each selected meaning and record useful, weak and misleading associations;
+- compare models and input text, including whether definition alone or definition plus example is clearer;
+- choose a result count and any filters only after reviewing the output;
+- show the source as model-suggested similarity and keep a learner report path for poor suggestions.
+
+This approach could make broad exploration available before every connection is individually authored. It does not replace authored topic groups where a deliberate subject-based collection is useful. The number of generated neighbors must not be reported as verified relationship coverage.
+
+[^sense-embeddings]: Oele and van Noord, [Simple Embedding-Based Word Sense Disambiguation](https://aclanthology.org/2018.gwc-1.30/), Global Wordnet Conference, 2018.
+[^e5-card]: Hugging Face, [multilingual-e5-small model card](https://huggingface.co/intfloat/multilingual-e5-small).
+[^e5-usage]: Sentence Transformers, [Computing Embeddings](https://www.sbert.net/examples/sentence_transformer/applications/computing-embeddings/README.html).
+[^fasttext]: fastText, [Word vectors for 157 languages](https://fasttext.cc/docs/en/crawl-vectors.html).
+[^faiss]: Meta, [FAISS documentation](https://faiss.ai/).
+[^sqlite-vec]: [sqlite-vec project](https://github.com/asg017/sqlite-vec).
+
+## Not decided by this task order
+
+- A target percentage for authored topic-group coverage.
+- Whether any one relationship type should be present for every dictionary meaning.
+- A process or tool for proposing relationships, including any use of AI during authoring.
+- Whether precomputed sense-level similarity neighbors provide useful, acceptably accurate graph exploration.
+- Which embedding model and exact or approximate vector search method to use, if any.
+- How relationship data should be translated or maintained across dictionary releases.
+- The order in which learners should encounter topic groups or other learning ways.
+
+## Acceptance criteria for the next implementation order
+
+- Every dictionary spelling can be reached from the unopened-word inventory even when it has no dictionary edge or topic-group membership.
+- The unopened-word inventory is paged or searchable and uses the existing profile exposure records; it does not print all words in one screen.
+- The coverage unit and denominator are explicit for each reported relationship-data measure.
+- Dictionary-derived and authored topic-group data remain distinguishable in the data and in Explore Graph details.
+- Words remain searchable and openable when no authored topic association exists.
+- The report is compact and does not claim complete semantic coverage from partial relationship data.
+- Changes include validation for the data that is added and a visual review of the affected Explore Graph branches.
+
+## Current source files
+
+- [Explore Graph task order](TASK-ORDER_EXPLORE-GRAPH.md) describes the current tree behavior and branch records.
+- [`word_tree.py`](../../vocabulary_machine/word_tree.py) builds branches from OEWN relations and topic-group data.
+- [`en-topics.json`](../../vocabulary_machine/packs/en-topics.json) contains the current English topic-group records.
+- [`en-branch-prompts.json`](../../vocabulary_machine/packs/en-branch-prompts.json) contains branch prompt properties and wording.
+- [`explore.py`](../../vocabulary_machine/explore.py) renders and navigates the branches.
