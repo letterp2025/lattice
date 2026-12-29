@@ -4,7 +4,7 @@ from collections.abc import Callable
 from dataclasses import dataclass
 from functools import partial
 
-from . import profile, terminal
+from . import course_catalog, profile, terminal
 
 
 @dataclass(frozen=True)
@@ -13,6 +13,7 @@ class Module:
     open: Callable
     describe: Callable
     review: Callable
+    definition: course_catalog.Submodule
 
 
 @dataclass(frozen=True)
@@ -24,10 +25,24 @@ class Subject:
 def catalog(args):
     from . import vocabulary
 
-    language = profile.read(args.pack)["language"] if args.pack else "en"
-    name = "English" if language == "en" else language
-    module = Module("Vocabulary", vocabulary.open_module, vocabulary.describe, vocabulary.review)
-    return {language: Subject(name, {"vocabulary": module})}
+    owners = {"vocabulary": (vocabulary.open_module, vocabulary.describe, vocabulary.review)}
+    courses = course_catalog.installed()
+    if args.pack:
+        language = profile.read(args.pack)["language"]
+        course = courses["english"]
+        spec = course.modules["vocabulary"].spec
+        module = Module(spec["title"], *owners["vocabulary"], course_catalog.Submodule(spec, {}))
+        name = course.spec["title"] if language == course.spec["language"] else language
+        return {language: Subject(name, {"vocabulary": module})}
+    subjects = {}
+    for course in courses.values():
+        available = {}
+        for key, module in course.modules.items():
+            if key not in owners:
+                raise ValueError(f"Unsupported submodule: {key}")
+            available[key] = Module(module.spec["title"], *owners[key], module)
+        subjects[course.spec["profile_subject"]] = Subject(course.spec["title"], available)
+    return subjects
 
 
 class App:
@@ -79,7 +94,8 @@ class App:
                 if module:
                     # Older manifests may only have source evidence in the full record.
                     try:
-                        record = row if "question_source" in row else profile.load_result(root, data, row["id"])
+                        indexed = "question_source" in row or row["kind"] == "analysis"
+                        record = row if indexed else profile.load_result(root, data, row["id"])
                         label += " / " + module.describe(record)
                     except (OSError, ValueError, KeyError):
                         label += " / Record unavailable"
@@ -129,7 +145,7 @@ class App:
         shortcut = getattr(self.args, "shortcut", None)
         if shortcut:
             try:
-                return shortcut(self)
+                return shortcut.launch(self)
             except (terminal.Back, terminal.Home):
                 return
         while True:

@@ -3,6 +3,7 @@
 import hashlib
 import random
 import re
+import unicodedata
 from collections import Counter, defaultdict
 from itertools import combinations
 
@@ -23,8 +24,19 @@ ALIASES = {"quick": "fast", "journey": "trip", "keen": "wanting", "desire": "wan
            "framework": "frame", "ringing": "struck", "obstructing": "preventing"}
 
 
-def tokens(text):
-    return re.findall(r"[a-z]+(?:'[a-z]+)?", text.casefold())
+_DRAFT = re.compile(r"[a-z]+(?:'[a-z]+)?")
+_WRITING = re.compile(r"[^\W\d_]+(?:'[^\W\d_]+)*")
+
+
+def normalize_writing(text):
+    return unicodedata.normalize("NFC", text).replace("’", "'").replace("‘", "'").casefold()
+
+
+def tokens(text, *, writing=False):
+    """Draft checks keep their ASCII rules. Writing preserves accents and repetition."""
+    if writing:
+        return _WRITING.findall(normalize_writing(text))
+    return _DRAFT.findall(text.casefold())
 
 
 def content(text):

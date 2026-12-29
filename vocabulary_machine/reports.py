@@ -74,8 +74,34 @@ def correct_fraction(counts):
     return f"{counts['correct']}/{total}" if total else "-"
 
 
+def analysis_label(record):
+    stats = record["summary"]
+    partial = "Partial scan · " if stats["skipped_by_reason"] else ""
+    return (f"{partial}Writing · Files {stats['read']:,} · Words {stats['tokens']:,} · "
+            f"Distinct forms {stats['distinct_forms']:,}")
+
+
+def writing_table(forms):
+    lines = [f"{'Uses':>8}  {'Files':>7}  Word"]
+    lines.extend(f"{row['occurrences']:>8,}  {row['files_using_form']:>7,}  {row['form']}"
+                 for row in forms)
+    return "\n".join(lines)
+
+
 def summary(record):
     stats = record["summary"]
+    if record["kind"] == "analysis":
+        grading = record["grading"]
+        lines = [f"{record['title']}  |  {record['completed'][:10]}", analysis_label(record),
+                 f"Files matched {stats['matched']:,} · Files skipped {stats['skipped_files']:,}"]
+        reasons = {"invalid_utf8": "Invalid UTF-8", "unreadable_file": "Unreadable files",
+                   "link": "Links or junctions", "profile": "Profile folders",
+                   "inaccessible_entry": "Inaccessible entries", "inaccessible_folder": "Inaccessible folders"}
+        lines.extend(f"{reasons.get(reason, reason)}  {count:,}"
+                     for reason, count in stats["skipped_by_reason"].items())
+        lines.extend(["", grading["interpretation"], *grading["limitations"],
+                      "Each file counts separately, including copies."])
+        return "\n".join(lines)
     count = stats["total"]
     choose = record["mode"] == "choose"
     learning = record["kind"] == "learn"
@@ -121,6 +147,9 @@ def summary(record):
 
 
 def print_details(record):
+    if record["kind"] == "analysis":
+        print(writing_table(record["forms"]))
+        return
     for question, response in review_order(record):
         print("\n" + detail(question, response))
 

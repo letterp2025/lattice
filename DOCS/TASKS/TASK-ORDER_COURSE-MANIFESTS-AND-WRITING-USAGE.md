@@ -1,15 +1,31 @@
 # Task order — Course manifests and vocabulary in personal writing
 
-**Open · Proposed design · No runtime implementation or evaluation yet**
+**Implemented · Temporary-profile review partly complete · Learner review open**
 
 Adopt the [course and submodule manifest standard](../FEATURE_COURSE_MANIFESTS.md). Deliver English → Vocabulary → Vocabulary in my writing as the first activity that analyzes a learner-selected folder. The learner should be able to see every counted word and how often it occurs. The manifest must explain how this contributes partial evidence of English vocabulary level.
 
-## Proposed learner journey
+## Learner journey
 
 1. Choose the activity from English → Vocabulary or run `lattice english vocabulary writing`.
-2. Select a folder of personal English writing. Review which files will be included, what is saved, and the option to change the folder. Remember the folder for this profile.
+2. Select a folder of personal English writing. Include `.txt` and `.md` files recursively. Review what is saved and remember the folder for this profile.
 3. Start the local scan. Show progress and allow cancellation.
 4. Show the sample size, distinct forms, skipped files and a searchable word table. Explain what the writing sample supports and what it misses. Allow the learner to review or delete this snapshot later.
+
+## Implementation record
+
+The [catalog](../../vocabulary_machine/course_catalog.py) loads the packaged declarations and schema. The [writing activity](../../vocabulary_machine/writing.py) owns folder selection, review and profile commits. The [scanner](../../vocabulary_machine/writing_scan.py) reads plain text and Markdown, counts occurrences and file spread, and reports skipped entries. The existing report and profile APIs handle analysis records alongside tests.
+
+## Temporary-profile review, 2026-12-29
+
+Two synthetic profiles used an isolated registry. The plain menu and the installed CLI both opened the activity.
+
+- Uppercase `.TXT` plus nested `.MD` with a UTF-8 BOM yielded **9 tokens, 6 forms**. Forest appeared 3 times across 2 files. Headings, list text and link labels counted. YAML metadata, the link destination and a fenced code block contributed no words. Search found forest.
+- The punctuation sample yielded **6 tokens, 4 forms** with two occurrences each of café and don't. A junction and malformed UTF-8 file were skipped, an empty file contributed zero and a Python script was ignored. The report flagged the partial scan.
+- A new profile had no configured folder. Each profile remembered its own selection. A one-run override reproduced the other sample's counts, then the next scan returned to the saved folder. Repeated scans produced independent snapshots.
+- Reopened a report in Session history, listed runs, showed details, exported JSON and removed a temporary run. The export contained aggregate forms and policy metadata. The central index contained summary counts. Separate one-item JSON Choose and Explain sessions recorded one unsure response and one Partly rating respectively.
+- Built a wheel and inspected its contents for both manifests, the schema and the writing modules. Loaded a temporary Mathematics course with no activities. It inherited no writing activity.
+
+Still open are native mouse review, a standalone wheel installation, malformed manifest cases, interruption and recovery, large scans, denied access, edits between scans, further Markdown edge cases, full Learn today and Explore regression review and learner interpretation.
 
 ## Execution order
 
@@ -27,6 +43,7 @@ Adopt the [course and submodule manifest standard](../FEATURE_COURSE_MANIFESTS.m
 | Manifest routing | The installed package and checkout expose the same course routes. Unknown handlers, duplicate IDs, executable paths, invalid method combinations and unsupported versions fail before reading any journal. |
 | Profile isolation | Two profiles remember different roots. An explicit one-run root leaves both saved settings intact. Missing paths prompt interactively and fail promptly without a terminal. |
 | Folder scope | Nested files, uppercase extensions, BOM, empty files, malformed UTF-8, denied access, symlinks, junctions and an unrelated script yield the documented counts and skips. No source file changes. |
+| Markdown | Count headings, table cells and link labels. Exclude opening YAML metadata, code blocks, code spans and link destinations. Count a form shared across Markdown and plain text once per file for file spread. |
 | Word boundaries | The worked example returns 9 tokens and 6 forms. `Don’t don't café CAFÉ re-read 42` yields `don't × 2`, `café × 2`, `re × 1`, `read × 1`. Counts reconcile with totals. |
 | Progress and cancellation | A large folder emits status during discovery and counting. Canceling leaves no completed run. A partially unreadable file contributes zero tokens. |
 | Repeat runs | Two scans of unchanged files return identical tables in separate runs. Editing or deleting a file affects only the next snapshot. Old reports remain readable with their original interpretation. |
@@ -36,4 +53,4 @@ Adopt the [course and submodule manifest standard](../FEATURE_COURSE_MANIFESTS.m
 
 ## Decisions to review
 
-The proposed first release uses manual scans, recursive plain text input, word forms and independent snapshots. Markdown handling, lemma grouping, duplicate-content detection, comparison over time and any calibrated grading scale need separate decisions. The first deliverable is the validated manifest and route mapping, followed by the writing activity.
+The first release uses manual scans, recursive text and Markdown input, word forms and independent snapshots. Lemma grouping, duplicate-content detection, comparison over time and any calibrated grading scale need separate decisions.

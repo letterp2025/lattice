@@ -138,7 +138,7 @@ def series_items(root, data, previous):
     first = previous.get("series_id", previous["id"])
     seen = set()
     for entry in data["runs"]:
-        if entry.get("series_id", entry["id"]) == first:
+        if entry.get("kind") != "analysis" and entry.get("series_id", entry["id"]) == first:
             record = previous if entry["id"] == previous["id"] else read(result_path(root, entry["id"]))
             seen.update(q["item_id"] for q in record["questions"])
     return seen
@@ -166,57 +166,48 @@ def active_root():
     return root if (root / "profile.json").is_file() else None
 
 
-def _relationship_subject(data, subject_id, *, create):
-    """Locate one nested relationship path, creating missing dictionaries only on write."""
-    paths = data.get("data_paths")
-    if paths is None and "data_paths" not in data and create:
-        paths = data["data_paths"] = {}
-    elif paths is None and "data_paths" not in data:
-        paths = {}
-    if not isinstance(paths, dict):
-        raise ValueError("Invalid relationship directory structure in profile.json")
-
-    relationships = paths.get("relationships")
-    if relationships is None and "relationships" not in paths and create:
-        relationships = paths["relationships"] = {}
-    elif relationships is None and "relationships" not in paths:
-        return None
-    if not isinstance(relationships, dict):
-        raise ValueError("Invalid relationship directory structure in profile.json")
-
-    subject = relationships.get(subject_id)
-    if subject is None and subject_id not in relationships and create:
-        subject = relationships[subject_id] = {}
-    elif subject is None and subject_id not in relationships:
-        return None
-    if not isinstance(subject, dict):
-        raise ValueError("Invalid relationship directory structure in profile.json")
-    return subject
+def _path_scope(data, category, subject_id, *, create):
+    owner = data
+    for key in ("data_paths", category, subject_id):
+        if key not in owner:
+            if not create:
+                return {}
+            owner[key] = {}
+        owner = owner[key]
+        if not isinstance(owner, dict):
+            raise ValueError(f"Invalid {category} directory structure in profile.json")
+    return owner
 
 
-def relationship_directory(root, subject_id, submodule_id):
-    """Return a profile-specific relationship folder, if configured."""
-    data = manifest(root)
-    subject = _relationship_subject(data, subject_id, create=False)
-    if subject is None:
-        return None
-    value = subject.get(submodule_id)
+def data_directory(root, category, subject_id, submodule_id):
+    owner = _path_scope(manifest(root), category, subject_id, create=False)
+    value = owner.get(submodule_id)
     if value is None:
         return None
     if not isinstance(value, str) or not value.strip():
-        raise ValueError("Invalid relationship directory in profile.json")
+        raise ValueError(f"Invalid {category} directory in profile.json")
     return Path(value).expanduser()
 
 
-def save_relationship_directory(root, subject_id, submodule_id, path):
-    """Persist the relationship folder for one learning subject and submodule."""
+def save_data_directory(root, category, subject_id, submodule_id, path, *, profile_id=None):
     selected = Path(path).expanduser().resolve()
     with lock(root):
+        recover(root)
         data = manifest(root)
-        subject = _relationship_subject(data, subject_id, create=True)
-        subject[submodule_id] = str(selected)
+        if profile_id is not None and profile_id != data["profile_id"]:
+            raise ValueError("The active profile changed. Reopen the activity.")
+        owner = _path_scope(data, category, subject_id, create=True)
+        owner[submodule_id] = str(selected)
         write(root / "profile.json", data)
     return selected
+
+
+def relationship_directory(root, subject_id, submodule_id):
+    return data_directory(root, "relationships", subject_id, submodule_id)
+
+
+def save_relationship_directory(root, subject_id, submodule_id, path):
+    return save_data_directory(root, "relationships", subject_id, submodule_id, path)
 
 
 # A pending edit is replayable. It only refers to files within this profile.

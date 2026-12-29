@@ -134,7 +134,12 @@ def schedule(old, rating, day):
 
 def finish(session, answers, ratings, hints):
     rows = []
-    choose = session["mode"] == "choose"
+    mode = session["mode"]
+    method = session.get("grading", {}).get("formats", {}).get(mode)
+    # Older pending sessions and custom packs predate course policies.
+    choose = method == "answer-key-v1" if method else mode == "choose"
+    if method and (method not in ("answer-key-v1", "self-rating-v1") or choose != (mode == "choose")):
+        raise ValueError("Incompatible saved grading method.")
     learning = session["kind"] == "learn"
     today = date.today()
     for question in session["questions"]:

@@ -1,6 +1,6 @@
 # Course and submodule manifests
 
-**Proposed standard v1 · Planning only**
+**Standard v1 · Implemented for English Vocabulary · [Review findings](TASKS/TASK-ORDER_COURSE-MANIFESTS-AND-WRITING-USAGE.md#temporary-profile-review-2026-12-29)**
 
 English is a course. Vocabulary is a submodule. A course lists its submodules. Each submodule declares which activities it offers, how to run them, what evidence they produce and what conclusions the learner can draw. A course can add a new activity without giving every other course the same behavior.
 
@@ -10,7 +10,7 @@ See the [implementation order](TASKS/TASK-ORDER_COURSE-MANIFESTS-AND-WRITING-USA
 
 ## Three owners
 
-| Owner | Proposed location | Responsibility |
+| Owner | Location | Responsibility |
 |---|---|---|
 | Course | `vocabulary_machine/courses/english/course.json` | Stable course ID, title, optional target language, existing profile scope and ordered submodule IDs |
 | Submodule | `vocabulary_machine/courses/english/vocabulary/module.json` | Activities, input requirements, executable handler IDs, grading methods and result formats |
@@ -18,101 +18,17 @@ See the [implementation order](TASKS/TASK-ORDER_COURSE-MANIFESTS-AND-WRITING-USA
 
 Ship course definitions with the installed package. Derive paths from validated IDs. An ID is a lowercase ASCII letter followed by lowercase ASCII letters, digits or hyphens. Resolve the course by its ID, the submodule within that course, and the action within that submodule. Reject duplicate IDs, unsupported schema versions, mismatched parents, unknown fields and invalid references with the relevant field name. A missing optional capability disables its activity with an explanation.
 
-### Course manifest
+## Installed declarations
 
-```json
-{
-  "schema": 1,
-  "version": 1,
-  "id": "english",
-  "title": "English",
-  "language": "en",
-  "profile_subject": "en",
-  "submodules": ["vocabulary"]
-}
-```
+- [English course](../vocabulary_machine/courses/english/course.json) maps the `english` route to profile subject `en` and language `en`. [Relationship packs](../vocabulary_machine/relationship_pack.py) use `subject_id=english` and `language_id=en`. Existing run scopes and custom language packs keep their IDs.
+- [Vocabulary submodule](../vocabulary_machine/courses/english/vocabulary/module.json) declares Explore, Learn today, JSON tests and writing. Its shared response policy maps Choose to an answer key and Explain to self-rating. The writing policy includes a learner-facing interpretation, limitations and `overall_grade: false`.
+- [Manifest schema](../vocabulary_machine/courses/manifest.schema.json) defines the v1 fields. [Course catalog](../vocabulary_machine/course_catalog.py) checks parent IDs, policies, registered handlers and result compatibility. Direct activities supply shortcuts. The prepared learning plan and JSON interface continue to use their existing session flows.
 
-The menu and CLI use `english vocabulary`. Existing [run records](../vocabulary_machine/session.py) use `subject=en`, `submodule=vocabulary` and `language=en`. [Relationship packs](../vocabulary_machine/relationship_pack.py) use `subject_id=english` and `language_id=en`. Resolve both through the course definition. Preserve old runs and custom packs. A non-language course omits `language` and declares its own profile subject. It inherits no tokenizer or writing activity.
-
-### Submodule manifest
-
-This example covers the interactive routes, the existing test interface and the proposed writing activity. Learn today settings still select question methods, answer formats and schedules. Test and practice share a grading policy by ID.
-
-```json
-{
-  "schema": 1,
-  "version": 1,
-  "course": "english",
-  "id": "vocabulary",
-  "title": "Vocabulary",
-  "policies": {
-    "vocabulary-responses-v1": {
-      "method": "by-response",
-      "formats": {"choose": "answer-key-v1", "explain": "self-rating-v1"}
-    }
-  },
-  "activities": [
-    {
-      "id": "explore",
-      "title": "Explore Graph",
-      "execution": {"handler": "vocabulary.explore", "version": 1},
-      "grading": {"method": "none"},
-      "result": "explore-progress-v1"
-    },
-    {
-      "id": "learn",
-      "title": "Learn today",
-      "execution": {"handler": "vocabulary.learn", "version": 1},
-      "grading": {"policy": "vocabulary-responses-v1"},
-      "result": "vocabulary-session-v1"
-    },
-    {
-      "id": "test",
-      "title": "Vocabulary test",
-      "execution": {"handler": "vocabulary.test", "version": 1, "interface": "json"},
-      "grading": {"policy": "vocabulary-responses-v1"},
-      "result": "vocabulary-session-v1"
-    },
-    {
-      "id": "writing",
-      "title": "Vocabulary in my writing",
-      "input": {
-        "kind": "writing-folder",
-        "profile_key": "writing",
-        "recursive": true,
-        "extensions": [".txt"],
-        "encoding": "utf-8-sig",
-        "follow_links": false
-      },
-      "execution": {
-        "handler": "vocabulary.count-words",
-        "version": 1,
-        "trigger": "manual",
-        "tokenizer": "en-writing-v1"
-      },
-      "grading": {
-        "method": "observed-usage-v1",
-        "dimension": "English vocabulary used in writing",
-        "evidence": "partial",
-        "unit": "normalized-word-form",
-        "measures": ["tokens", "distinct_forms", "occurrences", "files_using_form"],
-        "interpretation": "This sample provides partial evidence of your English vocabulary level through the words you used in these files.",
-        "limitations": [
-          "Topics and the amount of writing affect which words appear.",
-          "Quotations, copied or edited passages and other authors can affect counts.",
-          "A word may be familiar even if it never appears. Frequency alone cannot establish correct use or understanding."
-        ],
-        "overall_grade": false
-      },
-      "result": "writing-usage-v1"
-    }
-  ]
-}
-```
+A non-language course omits `language` and declares its own profile subject. It inherits no tokenizer or writing activity. Adding a new kind of submodule also requires a registered Python implementation.
 
 ## Execution contract
 
-1. Build the menu and course shortcuts from one validated catalog. The proposed command is `lattice english vocabulary writing`. Both entry points resolve the same activity and invoke the same callable. Preserve `lattice english vocabulary explore` and existing automation commands.
+1. Build the menu and course shortcuts from one validated catalog. Use `lattice english vocabulary writing` or choose **English → Vocabulary → Vocabulary in my writing**. Both resolve the same [activity](../vocabulary_machine/writing.py).
 2. Resolve the active or explicit profile through [profile selection](../vocabulary_machine/profile.py). Store a user-selected root under `data_paths.writing.english.vocabulary`. The manifest supplies the key and scope. The actual path belongs to that profile. Allow a one-run `--root PATH` override. An interactive user can select or change a folder. A noninteractive request with no configured input returns an actionable error.
 3. Resolve `execution.handler` and its version through a registry of packaged Python callables. The manifest selects the script to run by ID. It cannot supply shell commands, arbitrary import paths or executable files from the journal. Validate the handler's accepted input, tokenizer, grading method and result version together before reading files.
 4. For writing, pass the resolved folder, scan policy, tokenizer and progress callback to the handler. The handler returns counts and scan diagnostics. The grading method derives the descriptive summary. One shared presenter renders the summary and limitations for terminal and saved review. The profile layer owns persistence.
@@ -134,11 +50,13 @@ Writing is **partial evidence for English Vocabulary**. It can inform a future a
 
 ## Writing analysis v1
 
-**Input.** Prompt for the learner's own English writing. Show the chosen root and recursive scope before the first run. Read regular files with a case-insensitive `.txt` suffix under that root. Skip links, Windows junctions, paths outside the root and Lattice profile storage. Do not run scripts or modify sources. A missing or inaccessible root requires reselection. No matching files, no readable files or zero tokens yields an explanatory message without a grade or a completed run.
+**Input.** Select a folder of your own English writing. The [scanner](../vocabulary_machine/writing_scan.py) reads regular `.txt` and `.md` files recursively, including uppercase extensions. It skips links, Windows junctions and Lattice profile storage. A missing or inaccessible root requires reselection. No matching files, no readable files or zero tokens yields an explanatory message without a grade or a completed run.
+
+**Markdown.** The `prose-v1` reader uses markdown-it-py with CommonMark and tables. It counts headings, paragraphs, lists, block quotes, table text and link labels. It skips opening YAML front matter delimited by `---` and a closing `---` or `...`, code spans, code blocks, image markup, link destinations, angle-bracket autolinks and raw HTML blocks. Plain URLs in prose can still produce words. Plain text streams line by line. Each Markdown file is parsed as a document so references and fences can cross lines.
 
 **Counting.** Stream files locally with strict UTF-8 decoding and optional BOM. Count each eligible path once. Merge a file's counters only after successful reading. Report skipped files by reason, including decode and access failures. Count identical copies at separate paths separately and disclose that choice. Recompute a fresh snapshot each run so repeated scans never inflate a cumulative total.
 
-**Tokenizer.** Use a versioned English capability. Normalize Unicode to NFC, convert curly apostrophes to straight apostrophes and case-fold. Count runs of letters with internal apostrophes. Hyphens separate words. Exclude standalone punctuation and numbers. Keep common words, names, accents and inflections. Count `walk` and `walked` separately. Avoid guessing lemmas, language or OEWN meanings. [english.tokens](../vocabulary_machine/english.py) currently targets ASCII draft text. Share tokenization infrastructure while preserving that existing behavior. Its `content` filter removes common words and returns a set, which loses repetition.
+**Tokenizer.** [english.tokens](../vocabulary_machine/english.py) has a writing mode called by `en-writing-v1`. It normalizes Unicode to NFC, converts curly apostrophes to straight apostrophes and folds case. Internal apostrophes stay in words. Hyphens separate words. Decimal digits and punctuation are separators. Common words, names, accents and inflections count. The forms `walk` and `walked` remain separate. The original draft tokenizer still uses ASCII matching.
 
 **Example.** Two files contain `Forest, forest! I walk.` and `I walked through the forest.` The result has 9 tokens and 6 distinct forms.
 

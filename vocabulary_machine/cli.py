@@ -7,8 +7,7 @@ import shutil
 import sys
 from collections import Counter
 
-from . import automation, packs, profile, reports, session
-from .vocabulary import open_graph
+from . import automation, course_catalog, packs, profile, reports, session
 
 
 def positive(value):
@@ -22,8 +21,8 @@ def parser():
     command = os.path.splitext(os.path.basename(sys.argv[0]))[0]
     root = argparse.ArgumentParser(
         prog="vocab" if command == "vocab" else "lattice",
-        description="Run lattice to choose a course, or use lattice english vocabulary explore "
-                    "to open Explore Graph directly.",
+        description="Run lattice to choose a course. Use lattice english vocabulary --help "
+                    "for Explore Graph and writing analysis.",
         epilog="For automation and contributor commands see DOCS/CLI_PROTOCOL.md and DOCS/OFFLINE/STUDY.md.")
     root.set_defaults(pack=None)
     root.add_argument("--plain", action="store_true", help="Use simple text prompts.")
@@ -31,12 +30,21 @@ def parser():
     root.add_argument("--version", action="version", version="%(prog)s 0.1.0")
     commands = root.add_subparsers(dest="command", metavar="command", title="Courses and utilities")
 
-    english = commands.add_parser("english", help="Open an English module directly.")
-    modules = english.add_subparsers(dest="module", required=True)
-    vocabulary = modules.add_parser("vocabulary", help="English vocabulary.")
-    actions = vocabulary.add_subparsers(dest="action", required=True)
-    graph = actions.add_parser("explore", help="Open Explore Graph with your profile.")
-    graph.set_defaults(shortcut=open_graph)
+    for key, course in course_catalog.installed().items():
+        if not any(module.shortcuts for module in course.modules.values()):
+            continue
+        course_parser = commands.add_parser(key, help=course.spec["title"])
+        module_parsers = course_parser.add_subparsers(dest="module", required=True)
+        for sub, module in course.modules.items():
+            if not module.shortcuts:
+                continue
+            subparser = module_parsers.add_parser(sub, help=module.spec["title"])
+            actions = subparser.add_subparsers(dest="action", required=True)
+            for name, activity in module.shortcuts.items():
+                command = actions.add_parser(name, help=activity.spec["title"])
+                command.set_defaults(shortcut=activity)
+                if "input" in activity.spec:
+                    command.add_argument("--root", help="Analyze this folder once without saving its path.")
 
     profiles = commands.add_parser("profile", help="Create, switch or locate your profile.")
     actions = profiles.add_subparsers(dest="action", required=True)
@@ -51,7 +59,7 @@ def parser():
         command = actions.add_parser(name)
         command.add_argument("id")
         if name == "show":
-            command.add_argument("--details", action="store_true", help="Include all answers and references.")
+            command.add_argument("--details", action="store_true", help="Include answers or the complete word table.")
         if name == "export":
             command.add_argument("destination")
         if name == "remove":
@@ -145,9 +153,13 @@ def results(root, data, args):
         if not data["runs"]:
             print("No completed runs yet.")
         for r in reversed(data["runs"]):
+            if r["kind"] == "analysis":
+                print(r["id"], r["completed"][:10], r["respondent"], *profile.scope(r),
+                      reports.analysis_label(r))
+                continue
             print(r["id"], r["completed"][:10], r["respondent"], *profile.scope(r),
                   reports.source_label(r), reports.FORMATS.get(r["mode"], r["mode"]),
-                  r["summary"]["total"], "words")
+                  r["summary"]["total"], "word" if r["summary"]["total"] == 1 else "words")
         return
     if args.action == "remove" and args.id == "latest":
         raise ValueError("Removal requires the full run ID.")
@@ -186,7 +198,11 @@ def start_json(args, root, data):
     run["question_source"] = method
     if args.band:
         run["band_filter"] = args.band
-    return automation.start(root, run, args.output)
+    if args.pack:
+        return automation.start(root, run, args.output)
+    activity = course_catalog.installed()["english"].modules["vocabulary"].activities["test"]
+    run.update(activity.metadata())
+    return activity.handler(root, run, args.output)
 
 
 def run(args, automated):
@@ -203,6 +219,8 @@ def run(args, automated):
         return
     interactive = not automated and sys.stdin.isatty() and sys.stdout.isatty()
     shortcut = getattr(args, "shortcut", None)
+    if shortcut and "input" in shortcut.spec and not interactive:
+        return shortcut.launch(None, args=args)
     if args.command in (None, "learn") or shortcut:
         if not interactive:
             if shortcut:
@@ -249,11 +267,12 @@ def run(args, automated):
 
 
 def main():
-    args = parser().parse_args()
-    automated = args.command == "test" and args.action is not None
+    automated = False
     if not sys.stdout.isatty():
         sys.stdout.reconfigure(encoding="utf-8")
     try:
+        args = parser().parse_args()
+        automated = args.command == "test" and args.action is not None
         run(args, automated)
     except (KeyboardInterrupt, EOFError):
         print("\nSession interrupted.", file=sys.stderr)

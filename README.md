@@ -36,6 +36,22 @@ On first use, click **Create a new profile** or **Open an existing profile**. Ty
 
 ## Vocabulary
 
+### Vocabulary in my writing
+
+Choose **English → Vocabulary → Vocabulary in my writing** or run the following command from the checkout.
+
+```powershell
+.\.venv\Scripts\lattice.exe english vocabulary writing
+```
+
+Choose a folder of your own English writing. Lattice remembers it in the active profile. To analyze another folder once, append `--root "D:\Journals"`. The scanner reads UTF-8 `.txt` and `.md` files in subfolders. Markdown headings and link labels count. Code and link destinations are skipped. Press Ctrl+C during scanning to cancel.
+
+Search the word table to see how often each form appeared and how many files contained it. Each scan saves a separate snapshot in Session history. The saved list can contain private names and topics. Source passages and file paths stay out of the report. Word use in this sample gives partial evidence of vocabulary in writing. Topics, sample size and quotations can change the counts.
+
+See [course manifests and counting rules](DOCS/FEATURE_COURSE_MANIFESTS.md) for details.
+
+### Learn today settings
+
 The initial plan uses the **Saved question bank**, **Explain in your own words** and **scheduled reviews**. The proposed daily target starts at three new words. Existing profiles supply their own target. Settings are saved per language in your profile. **Back** discards edits. **Save settings** returns to the plan.
 
 | Settings → Question method | What Lattice does | Answer format and reviews |

@@ -1,0 +1,84 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "oneOf": [{"$ref": "#/$defs/course"}, {"$ref": "#/$defs/module"}],
+  "$defs": {
+    "id": {"type": "string", "pattern": "^[a-z][a-z0-9-]*$"},
+    "title": {"type": "string", "pattern": "\\S"},
+    "version": {"type": "integer", "minimum": 1},
+    "course": {
+      "type": "object", "additionalProperties": false,
+      "required": ["schema", "version", "id", "title", "profile_subject", "submodules"],
+      "properties": {
+        "schema": {"const": 1}, "version": {"$ref": "#/$defs/version"},
+        "id": {"$ref": "#/$defs/id"}, "title": {"$ref": "#/$defs/title"},
+        "language": {"$ref": "#/$defs/id"}, "profile_subject": {"$ref": "#/$defs/id"},
+        "submodules": {"type": "array", "uniqueItems": true, "items": {"$ref": "#/$defs/id"}}
+      }
+    },
+    "module": {
+      "type": "object", "additionalProperties": false,
+      "required": ["schema", "version", "course", "id", "title", "activities"],
+      "properties": {
+        "schema": {"const": 1}, "version": {"$ref": "#/$defs/version"},
+        "course": {"$ref": "#/$defs/id"}, "id": {"$ref": "#/$defs/id"},
+        "title": {"$ref": "#/$defs/title"},
+        "policies": {
+          "type": "object", "propertyNames": {"$ref": "#/$defs/id"},
+          "additionalProperties": {
+            "type": "object", "additionalProperties": false, "required": ["method", "formats"],
+            "properties": {
+              "method": {"const": "by-response"},
+              "formats": {"const": {"choose": "answer-key-v1", "explain": "self-rating-v1"}}
+            }
+          }
+        },
+        "activities": {"type": "array", "items": {"$ref": "#/$defs/activity"}}
+      }
+    },
+    "activity": {
+      "type": "object", "additionalProperties": false,
+      "required": ["id", "title", "execution", "grading", "result"],
+      "properties": {
+        "id": {"$ref": "#/$defs/id"}, "title": {"$ref": "#/$defs/title"},
+        "result": {"$ref": "#/$defs/id"},
+        "execution": {
+          "type": "object", "additionalProperties": false, "required": ["handler", "version"],
+          "properties": {
+            "handler": {"type": "string"}, "version": {"const": 1},
+            "interface": {"enum": ["plan", "json"]}, "trigger": {"const": "manual"},
+            "tokenizer": {"$ref": "#/$defs/id"}
+          }
+        },
+        "input": {
+          "type": "object", "additionalProperties": false,
+          "required": ["kind", "profile_key", "recursive", "extensions", "encoding", "follow_links", "markdown"],
+          "properties": {
+            "kind": {"const": "writing-folder"}, "profile_key": {"const": "writing"},
+            "recursive": {"type": "boolean"}, "follow_links": {"const": false},
+            "extensions": {"type": "array", "minItems": 1, "uniqueItems": true, "items": {"enum": [".md", ".txt"]}},
+            "encoding": {"const": "utf-8-sig"}, "markdown": {"const": "prose-v1"}
+          }
+        },
+        "grading": {
+          "oneOf": [
+            {"const": {"method": "none"}},
+            {"type": "object", "required": ["policy"], "additionalProperties": false,
+             "properties": {"policy": {"$ref": "#/$defs/id"}}},
+            {
+              "type": "object", "additionalProperties": false,
+              "required": ["method", "dimension", "evidence", "unit", "measures", "interpretation", "limitations", "overall_grade"],
+              "properties": {
+                "method": {"const": "observed-usage-v1"}, "dimension": {"$ref": "#/$defs/title"},
+                "evidence": {"const": "partial"}, "unit": {"const": "normalized-word-form"},
+                "measures": {"const": ["tokens", "distinct_forms", "occurrences", "files_using_form"]},
+                "interpretation": {"$ref": "#/$defs/title"},
+                "limitations": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/title"}},
+                "overall_grade": {"const": false}
+              }
+            }
+          ]
+        }
+      }
+    }
+  }
+}

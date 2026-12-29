@@ -72,10 +72,16 @@ def save_preferences(root, profile_id, language, settings):
 
 
 def describe(record):
+    if record["kind"] == "analysis":
+        return reports.analysis_label(record)
     return f"{reports.source_label(record)} / {record['mode'].title()} / {record['summary']['total']}"
 
 
 def review(app, record, *, history=False):
+    if record["kind"] == "analysis":
+        from .writing import review_writing
+        review_writing(app, record)
+        return False
     remaining = None
     if record["kind"] == "test" and record["respondent"] == "human":
         try:
@@ -398,7 +404,7 @@ def lookup(app, ranks):
         index += 1 if action == "next" else -1
 
 
-def open_graph(app):
+def open_graph(app, activity):
     """Open English vocabulary exploration from the menu or the CLI shortcut."""
     from .canvas_panel import CanvasPanel
     from .explore import explore
@@ -408,11 +414,22 @@ def open_graph(app):
     explore(app.plain, root=root, canvas=CanvasPanel(RelationshipNeighbors(root=root)))
 
 
+def learn_round(app, data, run):
+    run["started"] = profile.now()
+    record = session.finish(run, *terminal.collect(run, app.plain))
+    save_round(app.root, data, record)
+    return record if review(app, record) else None
+
+
 def open_module(app, language, previous=None):
     root = app.root
     pack, ranks = packs.load(app.args.pack)
     pack["custom"] = bool(app.args.pack)
-    title = app.subjects[language].name + "  /  Vocabulary"
+    subject = app.subjects[language]
+    module = subject.modules["vocabulary"]
+    title = subject.name + "  /  " + module.name
+    direct = module.definition.shortcuts
+    learn = module.definition.activities.get("learn")
     with profile.lock(root):
         profile.recover(root)
         initial = profile.manifest(root)
@@ -454,9 +471,11 @@ def open_module(app, language, previous=None):
             run = None
             summary = f"{reports.SOURCES[active.source]} unavailable. See Details."
             preview = f"{reports.SOURCES[active.source]} unavailable.\n{error}\nChoose a source in Settings."
-        options = {"graph": "Explore Graph"} if language == "en" and not app.args.pack else {}
-        if run:
-            options["learn"] = "Learn today"
+        options = {}
+        if "explore" in direct:
+            options["explore"] = direct["explore"].spec["title"]
+        if run and (learn or app.args.pack):
+            options["learn"] = learn.spec["title"] if learn else "Learn today"
         if not previous and active.source in ("predefined", "generated", "oewn_predefined"):
             options["answer"] = f"Answer format   {reports.FORMATS[active.mode]}"
         elif active.source == "dictionary":
@@ -464,6 +483,9 @@ def open_module(app, language, previous=None):
         if not app.args.pack:
             options["lookup"] = "Look up a word"
         options.update(settings="Settings", history="Session history")
+        # Keep the established number shortcuts for the plan and settings.
+        for key, activity in direct.items():
+            options.setdefault(key, activity.spec["title"])
         if not run:
             preview = "Learn today  /  No session available\n" + preview
         if previous:
@@ -473,8 +495,8 @@ def open_module(app, language, previous=None):
         try:
             if action == "back":
                 return
-            if action == "graph":
-                open_graph(app)
+            if action in direct:
+                direct[action].launch(app)
             elif action == "settings":
                 updated = edit(app, active, pack, previous)
                 if updated:
@@ -500,10 +522,11 @@ def open_module(app, language, previous=None):
                 if active.scheduled and day != date.today():
                     app.notice(title, "A new day has started. Check the updated plan.")
                     continue
-                run["started"] = profile.now()
-                record = session.finish(run, *terminal.collect(run, app.plain))
-                save_round(root, data, record)
-                previous = record if review(app, record) else None
+                if learn:
+                    run.update(learn.metadata())
+                    previous = learn.handler(app, data, run)
+                else:
+                    previous = learn_round(app, data, run)
         except terminal.Back:
             continue
         except (OSError, ValueError, BadZipFile) as error:

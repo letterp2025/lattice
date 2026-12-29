@@ -110,7 +110,7 @@ def menu(title, prompt, options, use_plain, *, summary=None):
     if not use_plain and fits(title, prompt, options, menu=True):
         return screen(title, prompt, options, menu=True)[0]
     print(f"\nLATTICE   {title}\n{prompt}")
-    first = 0 if "graph" in options else 1
+    first = 0 if "explore" in options else 1
     for index, label in enumerate(options.values(), first):
         if home and list(options)[index - 1] == "history":
             print("\nYour activity")
@@ -211,7 +211,7 @@ def screen(title, prompt, options, hint=None, *, menu=False, shortcuts="", path_
     keys = KeyBindings()
     editor = TextArea(multiline=False, prompt=" > ", height=1, style="bg:#203448 #ffffff")
     selected = next(iter(options)) if menu else None
-    first = 0 if menu and "graph" in options else 1
+    first = 0 if menu and "explore" in options else 1
     if first == 0 and "learn" in options:
         selected = "learn"
     shown = used = False

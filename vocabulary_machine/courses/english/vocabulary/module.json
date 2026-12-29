@@ -1,0 +1,98 @@
+{
+  "schema": 1,
+  "version": 1,
+  "course": "english",
+  "id": "vocabulary",
+  "title": "Vocabulary",
+  "policies": {
+    "vocabulary-responses-v1": {
+      "method": "by-response",
+      "formats": {
+        "choose": "answer-key-v1",
+        "explain": "self-rating-v1"
+      }
+    }
+  },
+  "activities": [
+    {
+      "id": "explore",
+      "title": "Explore Graph",
+      "execution": {
+        "handler": "vocabulary.explore",
+        "version": 1
+      },
+      "grading": {
+        "method": "none"
+      },
+      "result": "explore-progress-v1"
+    },
+    {
+      "id": "learn",
+      "title": "Learn today",
+      "execution": {
+        "handler": "vocabulary.learn",
+        "version": 1,
+        "interface": "plan"
+      },
+      "grading": {
+        "policy": "vocabulary-responses-v1"
+      },
+      "result": "vocabulary-session-v1"
+    },
+    {
+      "id": "test",
+      "title": "Vocabulary test",
+      "execution": {
+        "handler": "vocabulary.test",
+        "version": 1,
+        "interface": "json"
+      },
+      "grading": {
+        "policy": "vocabulary-responses-v1"
+      },
+      "result": "vocabulary-session-v1"
+    },
+    {
+      "id": "writing",
+      "title": "Vocabulary in my writing",
+      "input": {
+        "kind": "writing-folder",
+        "profile_key": "writing",
+        "recursive": true,
+        "extensions": [
+          ".txt",
+          ".md"
+        ],
+        "encoding": "utf-8-sig",
+        "follow_links": false,
+        "markdown": "prose-v1"
+      },
+      "execution": {
+        "handler": "vocabulary.count-words",
+        "version": 1,
+        "trigger": "manual",
+        "tokenizer": "en-writing-v1"
+      },
+      "grading": {
+        "method": "observed-usage-v1",
+        "dimension": "English vocabulary used in writing",
+        "evidence": "partial",
+        "unit": "normalized-word-form",
+        "measures": [
+          "tokens",
+          "distinct_forms",
+          "occurrences",
+          "files_using_form"
+        ],
+        "interpretation": "This sample provides partial evidence of your English vocabulary level through the words you used in these files.",
+        "limitations": [
+          "Topics and the amount of writing affect which words appear.",
+          "Quotations, copied or edited passages and other authors can affect counts.",
+          "A word may be familiar even if it never appears. Frequency alone cannot establish correct use or understanding."
+        ],
+        "overall_grade": false
+      },
+      "result": "writing-usage-v1"
+    }
+  ]
+}

@@ -6,7 +6,10 @@ build-backend = "setuptools.build_meta"
 name = "lattice"
 version = "0.1.0"
 requires-python = ">=3.11"
-dependencies = ["prompt-toolkit>=3.0.52,<4", "filelock>=3.13,<5"]
+dependencies = [
+    "prompt-toolkit>=3.0.52,<4", "filelock>=3.13,<5",
+    "jsonschema>=4.18,<5", "markdown-it-py>=3,<5",
+]
 
 [project.scripts]
 lattice = "vocabulary_machine.cli:main"
@@ -17,5 +20,8 @@ packages = ["vocabulary_machine", "vocabulary_machine.oewn"]
 package-dir = {"vocabulary_machine.oewn" = "DATA/dictionaries/oewn/2026"}
 
 [tool.setuptools.package-data]
-vocabulary_machine = ["packs/*.json", "packs/*.txt", "packs/*.jsonl.gz"]
+vocabulary_machine = [
+    "packs/*.json", "packs/*.txt", "packs/*.jsonl.gz",
+    "courses/*.json", "courses/*/course.json", "courses/*/*/module.json",
+]
 "vocabulary_machine.oewn" = ["*.zip", "*.txt", "*.md"]

@@ -2,9 +2,21 @@
 
 **Status**  Version 1 of the local prototype protocol. Command names and defaults are proposed.
 
-## External respondents
+## Course shortcuts
 
 Use `lattice english vocabulary explore` to open English → Vocabulary → Explore Graph directly. Put `--plain` or `--profile PATH` before `english`. Closing the graph returns to the terminal.
+
+Use `lattice english vocabulary writing` for the [writing analysis](FEATURE_COURSE_MANIFESTS.md). It reads UTF-8 text and Markdown recursively. With redirected input or output, supply an existing profile and a saved folder or `--root PATH`. The command writes status to stderr and the complete table to stdout. The override applies to one scan. Use an export for structured JSON.
+
+```text
+lattice --profile PROFILE english vocabulary writing --root JOURNALS
+lattice --profile PROFILE results list
+lattice --profile PROFILE results show RUN_ID --details
+lattice --profile PROFILE results export RUN_ID words.json
+lattice --profile PROFILE results remove RUN_ID --yes
+```
+
+## External respondents
 
 For interactive use, open `lattice` and choose English / Vocabulary / Learn today. The CLI can exchange questions and answers with any program that reads JSON. It includes no model or network service. Use an active profile or put `--profile PATH` before `test`. An absent profile produces an error without a prompt. The example uses a single question for clarity.
 
