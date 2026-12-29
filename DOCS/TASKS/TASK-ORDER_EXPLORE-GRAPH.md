@@ -1,6 +1,6 @@
 # Explore Graph for English vocabulary
 
-**Status** The profile-backed Explore Graph panels, inline Test mode and tree are implemented. English → Vocabulary → 0. Explore Graph opens the 2D canvas with relationship-JSON-backed E5 neighbors by default and a separate explicit OEWN input. The tree remains available through `preview_graph.py` and contains the legacy AI-authored topic-group lists. Relationship JSON is partial; see [Explore Graph JSON source](TASK-ORDER_EXPLORE-GRAPH-JSON-SOURCE.md).
+**Status, 2026-12-29:** The profile-backed Explore Graph panels, inline Test mode and tree are implemented. English → Vocabulary → 0. Explore Graph opens the 2D canvas with relationship-JSON-backed E5 neighbors by default and a separate explicit OEWN input. The tree remains available through `preview_graph.py` and contains the legacy AI-authored topic-group lists. A full 107,535-sense relationship pack was generated locally; only three records are tracked and the rest are gitignored. Integrity, connectivity and learner review remain open; see [Explore Graph relationship data](TASK-ORDER_EXPLORE-GRAPH-RELATIONSHIP-DATA.md).
 
 **Implemented** [Explore Graph in Test mode](TASK-ORDER_EXPLORE-GRAPH-TEST-MODE.md) replaces the original separate recall screen. The current definition appears during comparison only.
 

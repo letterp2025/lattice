@@ -1,6 +1,6 @@
 # Task Order: Continuous Explore Graph Navigation
 
-**Status:** The main canvas now uses the same JSON-backed neighbor source as the preview, but only three source-sense records are available from a partial 10,008-sense candidate set. Full neighbor-pack generation, route rules, gateway continuity and honest inventory fallback remain pending.
+**Status, 2026-12-29:** The full local relationship pack has been generated with 107,535 source senses and a complete 107,535-sense candidate universe. File-integrity and connectivity reporting remain pending. Continuous page generation, route rules, gateway continuity and inventory fallback remain unimplemented.
 
 This order defines how complete sense-neighbor data and the canvas route work together. The [relationship-data task order](TASK-ORDER_EXPLORE-GRAPH-RELATIONSHIP-DATA.md) owns the embedding build and its coverage/quality report. This order owns page generation, gateways, transitions, repeats and fallback behavior.
 
@@ -12,7 +12,7 @@ This order defines how complete sense-neighbor data and the canvas route work to
 
 ## Current behavior
 
-The main app and E5 preview both read saved relationship JSON and show at most 32 candidate senses for a meaning with a source record. A missing record is visible and does not silently substitute an authored topic list. `CanvasPanel.adjacent()` still moves only when the target coordinate already exists in `self.pages`; at a missing coordinate, that arrow does nothing. The app does not call the model at learner runtime.
+The main app and E5 preview both read saved relationship JSON and show at most 32 candidate senses per input method for a meaning with a source record. A missing record is visible and does not silently substitute an authored topic list. `CanvasPanel.adjacent()` still moves only when the target coordinate already exists in `self.pages`; at a missing coordinate, that arrow does nothing. The app does not call the model at learner runtime. The complete pack currently exists only in this working copy; Git retains three tracked full-candidate examples.
 
 The current relationship records connect by OEWN sense ID: a record lists other sense IDs, and opening one of those senses can load its own record. The three forest records prove the data shape, not full dictionary coverage or a continuous journey.
 
@@ -69,7 +69,7 @@ Topic groups may supply deliberate connections when useful, but complete navigat
 1. **Record the current boundary.** Review the main canvas at a high-link meaning, a low-link meaning and one with no relationship JSON. Capture which arrows currently stop, confirm missing-record behavior, and verify that authored topic groups are not silently substituted for JSON neighbors.
 2. **Finalize the relationship-pack contract.** In the relationship-data task order, define record/version fields, full-candidate semantics, score/rank storage, reproducible builder settings and the expected file for each OEWN sense.
 3. **Pass the sample quality gate.** Review common/rare, concrete/abstract, ambiguous and varied-part-of-speech meanings. Record close, useful-loose and misleading results. Choose the learner-facing input method and neighbor count, and decide how a farther candidate may be considered as a bridge. Do not infer a universal “weak” cutoff from cosine scores alone. Do not use a full pack as learner-facing data until this review supports the selected method.
-4. **Build the full pack efficiently.** Replace the fixed 10,008-sense candidate pool for the full build. Encode and rank in batches, support resume, and write one record per OEWN sense without requiring a separate hand-run command for every spelling.
+4. **Completed locally, 2026-12-29.** `relationship_builder.py --all` encoded and ranked against the full OEWN 2026 sense set, reused a vector cache, and wrote 107,535 per-sense records. The full output is gitignored except for the three tracked examples. Independent validation is still pending.
 5. **Create a compact pack report.** Report target-sense count and denominator, written/valid/missing records, candidate universe and completeness, unresolved neighbor IDs, isolated meanings and connected-component counts. Keep pack coverage separate from learner exploration coverage and semantic quality.
 6. **Define map state and gateway rules.** Specify how seed, coordinates, active meaning, page contents, Back history and profile persistence interact. Define how the same gateway remains visible across each page boundary and what happens when the map crosses into another area.
 7. **Implement deterministic on-demand pages.** Use the accepted source-selection rules to create all four adjacent pages, maintain continuity, avoid immediate repeats and use the inventory continuation where no acceptable semantic route exists.

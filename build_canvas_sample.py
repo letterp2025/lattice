@@ -47,21 +47,27 @@ def encode(texts, model):
     options = ort.SessionOptions()
     options.intra_op_num_threads = 6
     session = ort.InferenceSession(str(model / "onnx/model.onnx"), options, providers=["CPUExecutionProvider"])
-    tokens = tokenizer.encode_batch(texts)
-    order = sorted(range(len(tokens)), key=lambda i: sum(tokens[i].attention_mask))
-    vectors = np.empty((len(tokens), 384), dtype=np.float32)
-    for start in range(0, len(order), 32):
-        batch = order[start:start + 32]
-        length = sum(tokens[batch[-1]].attention_mask)
-        ids = np.full((len(batch), length), tokenizer.token_to_id("<pad>"), dtype=np.int64)
-        mask = np.zeros_like(ids)
-        for row, i in enumerate(batch):
-            sequence = tokens[i].ids
-            ids[row, :len(sequence)] = sequence
-            mask[row, :len(sequence)] = 1
-        states, = session.run(None, dict(input_ids=ids, attention_mask=mask, token_type_ids=np.zeros_like(ids)))
-        pooled = (states * mask[:, :, None].astype(np.float32)).sum(axis=1)
-        vectors[batch] = pooled / np.linalg.norm(pooled, axis=1, keepdims=True)
+    vectors = np.empty((len(texts), 384), dtype=np.float32)
+    # Tokenize in bounded chunks so a complete OEWN build does not retain all
+    # token objects in memory at once. The model session stays loaded throughout.
+    for chunk_start in range(0, len(texts), 512):
+        chunk = texts[chunk_start:chunk_start + 512]
+        tokens = tokenizer.encode_batch(chunk)
+        order = sorted(range(len(tokens)), key=lambda i: sum(tokens[i].attention_mask))
+        for start in range(0, len(order), 32):
+            batch = order[start:start + 32]
+            length = sum(tokens[batch[-1]].attention_mask)
+            ids = np.full((len(batch), length), tokenizer.token_to_id("<pad>"), dtype=np.int64)
+            mask = np.zeros_like(ids)
+            for row, i in enumerate(batch):
+                sequence = tokens[i].ids
+                ids[row, :len(sequence)] = sequence
+                mask[row, :len(sequence)] = 1
+            states, = session.run(None, dict(input_ids=ids, attention_mask=mask,
+                                             token_type_ids=np.zeros_like(ids)))
+            pooled = (states * mask[:, :, None].astype(np.float32)).sum(axis=1)
+            vectors[chunk_start + np.asarray(batch)] = pooled / np.linalg.norm(
+                pooled, axis=1, keepdims=True)
     return vectors
 
 

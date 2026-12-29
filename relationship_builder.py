@@ -51,6 +51,14 @@ def variants(record):
     return [gloss, (gloss + " " + example).strip(), record["members"][0] + ". " + gloss]
 
 
+def model_directory(model_root):
+    root = Path(model_root)
+    for path in (root / MODEL, root / MODEL.split("/")[-1], root):
+        if (path / "tokenizer.json").is_file() and (path / "onnx/model.onnx").is_file():
+            return path
+    raise ValueError(f"Could not find the pinned {MODEL} files under {root}.")
+
+
 def dictionary_records():
     with (packs.dictionary_dir() / "english-wordnet-2026-json.zip").open("rb") as f:
         if hashlib.file_digest(f, "sha256").hexdigest() != OEWN_SHA256:
@@ -67,7 +75,7 @@ def candidate_vectors(records, model_root):
     digest = hashlib.sha256(json.dumps([REVISION, unique]).encode()).hexdigest()
     cache = OUT / f"{digest}.npy"
     if not cache.exists():
-        np.save(cache, encode(["query: " + t for t in unique], model_root / MODEL))
+        np.save(cache, encode(["query: " + t for t in unique], model_directory(model_root)))
     vec = dict(zip(unique, np.load(cache), strict=True))
     return keys, queries, text, vec
 
@@ -115,7 +123,7 @@ def build_relationships(model_root, word=None, sense_id=None, output_dir=None, p
         cache = OUT / "queries" / f"{digest}.npy"
         cache.parent.mkdir(exist_ok=True, parents=True)
         if not cache.exists():
-            np.save(cache, encode(["query: " + t for t in missing], model_root / MODEL))
+            np.save(cache, encode(["query: " + t for t in missing], model_directory(model_root)))
         target_vec = dict(zip(missing, np.load(cache), strict=True))
 
     matrices = {method: np.stack([vec[group[index]] for group in text])
@@ -175,6 +183,147 @@ def build_relationships(model_root, word=None, sense_id=None, output_dir=None, p
     if save_override and profile_root:
         profile.save_relationship_directory(profile_root, SUBJECT_ID, SUBMODULE_ID, output_dir)
     print(f"Wrote {len(written)} sense files in {perf_counter() - started:.1f}s")
+
+
+def full_candidate_vectors(records, model_root):
+    """Return all OEWN 2026 senses and cached vectors for all three inputs."""
+    keys = sorted(records)
+    text = {key: variants(records[key]) for key in keys}
+    unique = list(dict.fromkeys(value for key in keys for value in text[key]))
+    print(len(keys), "full-set senses,", len(unique), "distinct texts", flush=True)
+    OUT.mkdir(exist_ok=True, parents=True)
+    digest = hashlib.sha256(json.dumps([REVISION, unique], ensure_ascii=False).encode()).hexdigest()
+    cache = OUT / f"{digest}.npy"
+    if not cache.exists():
+        temporary = cache.with_suffix(".npy.tmp")
+        encoded = encode(["query: " + value for value in unique], model_directory(model_root))
+        with temporary.open("wb") as stream:
+            np.save(stream, encoded)
+        temporary.replace(cache)
+    vectors = np.load(cache, mmap_mode="r")
+    if vectors.shape != (len(unique), 384):
+        raise ValueError(f"Cached full-set vectors have the wrong shape: {cache}")
+    vector_index = {value: index for index, value in enumerate(unique)}
+    candidate_digest = hashlib.sha256("\n".join(keys).encode()).hexdigest()
+    return keys, text, vectors, vector_index, candidate_digest
+
+
+def stable_top(scores, count=32):
+    """Select highest scores, retaining candidate-ID order for exact ties."""
+    chosen = np.argpartition(-scores, count - 1, axis=1)[:, :count]
+    boundary = np.min(np.take_along_axis(scores, chosen, axis=1), axis=1)
+    result = np.empty((scores.shape[0], count), dtype=np.int64)
+    for row in range(scores.shape[0]):
+        above = np.flatnonzero(scores[row] > boundary[row])
+        tied = np.flatnonzero(scores[row] == boundary[row])
+        candidates = np.concatenate((above, tied[:count - len(above)]))
+        order = np.lexsort((candidates, -scores[row, candidates]))
+        result[row] = candidates[order]
+    return result
+
+
+def complete_record(path, sense_id, candidate_id, candidate_size, candidate_ids):
+    try:
+        data = json.loads(path.read_text(encoding="utf-8"))
+        source = data.get("source", {})
+        candidate_set = data.get("candidate_set", {})
+        methods = data.get("methods", {})
+        return (source.get("sense_id") == sense_id
+                and source.get("dictionary_sha256") == OEWN_SHA256
+                and candidate_set == {"id": candidate_id, "size": candidate_size, "complete": True}
+                and all(isinstance(methods.get(method), list)
+                        and len(methods[method]) == 32
+                        and all(value in candidate_ids for value in methods[method])
+                        for method in INPUT_METHODS))
+    except (OSError, ValueError, AttributeError):
+        return False
+
+
+def write_full_record(path, key, record, methods, candidate_id, candidate_size):
+    data = {
+        "schema": 1,
+        "learning_scope": {
+            "subject_id": SUBJECT_ID,
+            "submodule_id": SUBMODULE_ID,
+            "language_id": LANGUAGE_ID,
+        },
+        "source": {
+            "dictionary_id": "oewn",
+            "dictionary_version": "2026",
+            "dictionary_sha256": OEWN_SHA256,
+            "source_url": "https://en-word.net/",
+            "release_url": "https://github.com/globalwordnet/english-wordnet/releases/tag/2026-edition",
+            "attribution": "Open English Wordnet 2026 core, by the Open English Wordnet team, derived from Princeton University WordNet.",
+            "license": "CC BY 4.0; underlying Princeton University WordNet licence terms apply.",
+            "sense_id": key,
+            "members": record["members"],
+            "pos": packs.POS[key[-1]],
+            "definition": record["definition"],
+        },
+        "builder": {
+            "method_id": EMBEDDING_METHOD_ID,
+            "model": MODEL,
+            "revision": REVISION,
+            "similarity": "cosine",
+        },
+        "candidate_set": {
+            "id": candidate_id,
+            "size": candidate_size,
+            "complete": True,
+        },
+        "methods": methods,
+    }
+    temporary = path.with_suffix(path.suffix + ".tmp")
+    temporary.write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    temporary.replace(path)
+
+
+def build_all_relationships(model_root, output_dir=None):
+    """Build or resume one complete-candidate JSON record for every OEWN sense."""
+    started = perf_counter()
+    records = dictionary_records()
+    keys, text, vectors, vector_index, candidate_digest = full_candidate_vectors(records, model_root)
+    candidate_id = f"oewn-2026-{candidate_digest[:16]}"
+    candidate_ids = set(keys)
+    output_dir = output_dir or DEFAULT_RELATIONSHIP_DIR
+    output_dir.mkdir(parents=True, exist_ok=True)
+    targets = [key for key in keys if not complete_record(
+        output_dir / f"{key}.json", key, candidate_id, len(keys), candidate_ids)]
+    print(f"{len(keys) - len(targets)} complete records already present; {len(targets)} to build",
+          flush=True)
+    if not targets:
+        return
+
+    key_index = {key: index for index, key in enumerate(keys)}
+    matrices = []
+    for column in range(len(INPUT_METHODS)):
+        indices = np.fromiter((vector_index[text[key][column]] for key in keys),
+                              dtype=np.int64, count=len(keys))
+        matrices.append(np.asarray(vectors[indices], dtype=np.float32))
+
+    target_rows = np.fromiter((key_index[key] for key in targets), dtype=np.int64, count=len(targets))
+    batch_size = 32
+    for start in range(0, len(targets), batch_size):
+        stop = min(start + batch_size, len(targets))
+        rows = target_rows[start:stop]
+        per_target = [dict() for _ in rows]
+        for method_index, method in enumerate(INPUT_METHODS):
+            matrix = matrices[method_index]
+            scores = matrix[rows] @ matrix.T
+            scores[np.arange(len(rows)), rows] = -np.inf
+            ranked = stable_top(scores)
+            for row, indices in enumerate(ranked):
+                per_target[row][method] = [keys[index] for index in indices]
+        for key, methods in zip(targets[start:stop], per_target, strict=True):
+            write_full_record(output_dir / f"{key}.json", key, records[key], methods,
+                              candidate_id, len(keys))
+        completed = stop
+        if completed % 512 < batch_size or completed == len(targets):
+            print(f"Built {completed:,}/{len(targets):,} records in "
+                  f"{perf_counter() - started:.1f}s", flush=True)
+    total_bytes = sum(path.stat().st_size for path in output_dir.glob("*.json"))
+    print(f"Complete OEWN pack: {len(keys):,} senses, {total_bytes:,} JSON bytes, "
+          f"{perf_counter() - started:.1f}s", flush=True)
 
 
 def evaluate(model_root):
@@ -250,6 +399,8 @@ if __name__ == "__main__":
     mode = parser.add_mutually_exclusive_group(required=True)
     mode.add_argument("--word", help="Build files for every OEWN meaning of this exact spelling.")
     mode.add_argument("--sense-id", help="Build one OEWN synset, such as 08455525-n.")
+    mode.add_argument("--all", action="store_true",
+                      help="Build or resume records for every OEWN sense against the full sense set.")
     mode.add_argument("--evaluate", action="store_true", help="Run the broader quality study.")
     parser.add_argument("--relationship-dir", type=Path,
                         help="Override the relationship folder and save it to the selected profile.")
@@ -259,6 +410,11 @@ if __name__ == "__main__":
         if args.relationship_dir or args.profile:
             parser.error("--evaluate does not use a profile-specific relationship folder.")
         evaluate(args.model_root)
+    elif args.all:
+        try:
+            build_all_relationships(args.model_root)
+        except (OSError, ValueError) as error:
+            parser.error(str(error))
     else:
         try:
             output_dir, root, custom = relationship_output(args.relationship_dir, args.profile)

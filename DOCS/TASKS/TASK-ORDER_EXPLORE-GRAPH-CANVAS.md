@@ -1,6 +1,6 @@
 # Task Order: Explore Graph Canvas
 
-**Status** The canvas is integrated into English → Vocabulary → Explore Graph and shares the official Explore Graph word, progress, Test and History panels. The all-meanings OEWN picker is implemented. The main canvas and `preview_neighbors.py` now share the relationship-JSON-backed neighbor source. The current three source records use an incomplete 10,008-sense candidate pool. The legacy tree comparison still has manually assembled topic groups with AI-authored member lists; these are not merged into E5 candidates. Full-pack generation and continuous route behavior remain pending.
+**Status, 2026-12-29:** The canvas is integrated into English → Vocabulary → Explore Graph and shares the official Explore Graph word, progress, Test and History panels. The all-meanings OEWN picker is implemented. The main canvas and `preview_neighbors.py` share the relationship-JSON-backed neighbor source. A full local pack was generated with 107,535 source senses and the complete 107,535-sense candidate universe. Only three full-candidate records are tracked; the rest of the generated pack is gitignored. Independent pack validation, learner-facing quality review and continuous route behavior remain pending. The legacy tree comparison still has manually assembled topic groups with AI-authored member lists; these are not merged into E5 candidates.
 
 For an explanation of embeddings and the proposed journey direction, see [Embeddings for Exploratory Learning](../FEATURE_EMBEDDING-EXPLORATION.md).
 
@@ -129,7 +129,7 @@ Use a configurable shared model directory outside the checkout. The [encoder](..
 .\.venv\Scripts\python.exe preview_neighbors.py --capture build\neighbors
 ```
 
-The builder writes `<OEWN sense ID>.json` files with English/Vocabulary scope metadata. A custom `--relationship-dir` is saved to `profile.json` at `data_paths.relationships.english.vocabulary`; `--profile` selects which profile owns that override. The embedding vectors and evaluation report stay under ignored `build/canvas/`. The current neighbor candidate pool is a 10,008-sense sample, not all OEWN meanings. For a full release, use bounded batches or a search index and report candidate-set coverage.
+The builder writes `<OEWN sense ID>.json` files with English/Vocabulary scope metadata. `--word` and `--sense-id` retain the 10,008-sense study candidate pool; `--all` builds records against the complete OEWN 2026 sense set, reusing vectors under ignored `build/canvas/` and resuming from completed records. The local full output is not committed as 107,535 individual files. A future distribution method for that pack remains open.
 
 ## Acceptance criteria
 

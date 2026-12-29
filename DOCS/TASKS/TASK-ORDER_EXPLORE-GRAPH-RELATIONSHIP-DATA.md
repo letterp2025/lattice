@@ -1,6 +1,6 @@
 # Task Order: Explore Graph Relationship Data
 
-**Status: `relationship_builder.py` is the official offline builder for precomputed OEWN meaning neighbors. The broader E5 quality study is complete, but the current builder ranks within a 10,008-sense candidate subset and only three forest-sense relationship files are in the repository. Full-candidate batch generation, pack coverage reporting and learner-facing quality review remain pending.** Mapping every relationship among all dictionary words would be a large, ongoing effort. Explore Graph should remain useful as its relationship data grows.
+**Status, 2026-12-29:** `relationship_builder.py --all` generated the full local OEWN 2026 pack: 107,535 source-sense files, each ranked against all 107,535 senses for the three existing input methods. Generation reported 357,511,702 JSON bytes and took 1,880.9 seconds. The three tracked sample files were refreshed; the remaining generated JSON files are gitignored and remain local. File-integrity and connectivity reporting are pending. Learner-facing quality review remains pending, so this generation does not establish that the candidates form useful learning paths. Explore Graph should remain useful as relationship data grows.
 
 See [Embeddings for Exploratory Learning](../FEATURE_EMBEDDING-EXPLORATION.md) for a plain-language explanation of the method, its current limits and the creator's direction for cross-sector exploration.
 
@@ -116,7 +116,13 @@ The builder defaults to the repository data folder. A custom `--relationship-dir
 
 The continuous-navigation order depends on being able to follow one model-suggested sense into that sense's own relationship record. Records connect by OEWN sense ID; page layout and map route remain a separate layer. Generating a file for every source sense is not enough if each file still ranks against only a partial candidate universe.
 
-The current `relationship_builder.py` uses `select(records)` to form a fixed 10,008-sense candidate pool. `--word` and `--sense-id` choose which source record to write, but do not expand that candidate pool. Repeating those commands for more spellings would still leave some OEWN senses unavailable as candidates and would repeatedly run the per-request build path. The full pack needs a batch-capable workflow with reusable vectors, resumable output and the complete OEWN 2026 sense set as both targets and candidates.
+The ordinary `--word` and `--sense-id` paths still use `select(records)` and its fixed 10,008-sense candidate pool. `--all` is the full-pack path: it uses every OEWN 2026 sense as both a source and candidate, reuses a cached vector matrix, and resumes by skipping records already written with the matching complete candidate-set ID.
+
+### Local full-pack generation, 2026-12-29
+
+The creator requested a full build before the broader learner-facing review was complete. The run finished successfully with 107,535 source records. Every record declares the complete 107,535-sense candidate universe and stores 32 ranked sense IDs for each of `definition`, `example` and `headword`. The pinned model and OEWN archive checks passed during generation. The three previously tracked sample records were replaced by full-candidate records; 107,532 additional files remain in the local output directory and are ignored by Git. The vector cache is under ignored `build/canvas/`.
+
+The generator's completion count is not yet an independent file-integrity or graph-connectivity report. The next check should emit progress while validating filenames, metadata, candidate IDs and per-method connectivity. Semantic quality of the full output also remains unreviewed. The current records continue to be model suggestions presented as emitted, not verified dictionary relations.
 
 ### Pack build and report requirements
 

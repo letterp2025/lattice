@@ -1,8 +1,8 @@
 # Task Order: Use relationship JSON as the Explore Graph source
 
-**Status** Implemented; runtime review pending. The main Explore Graph and `preview_neighbors.py` use the same relationship-JSON-backed neighbor source. The generated relationship records are the source of truth for their candidate senses. Show those candidates as emitted; do not hand-edit, quality-filter, rerank, or replace them with authored topic links.
+**Status, 2026-12-29:** Implemented; runtime review pending. The main Explore Graph and `preview_neighbors.py` use the same relationship-JSON-backed neighbor source. The full local pack was generated with 107,535 source senses and a complete 107,535-sense candidate set for every record. Git retains three full-candidate examples; the remaining generated records are ignored. The generated records are the source of truth for their candidate senses. Show candidates as emitted; do not hand-edit, quality-filter, rerank, or replace them with authored topic links.
 
-The existing records are still a sample, not a complete pack. Each was built against a 10,008-sense candidate set marked incomplete, and only three source-sense files are currently in the repository. This task must report that boundary honestly.
+Only three source-sense records are tracked in the repository. The full pack is present in the current working copy but is not distributed through Git. The 10,008-sense candidate set remains in the separate study and ordinary `--word` / `--sense-id` builder paths; the local full-pack records identify their 107,535-sense candidate universe as complete. Independent file validation and connectivity reporting remain pending.
 
 ## Creator direction
 
@@ -28,7 +28,7 @@ The existing records are still a sample, not a complete pack. Each was built aga
 3. Preserve each candidate's exact OEWN sense identity and stored order. Show a spelling from that sense with enough POS/meaning detail to distinguish homographs. Layout or shuffle may change positions, but must not change the candidate set.
 4. Keep relationship JSON as the source of E5 candidates. Do not merge authored topic links into that list. If a separate OEWN-relations view remains available, label it as its own source and show only explicit OEWN relations in that view.
 5. When a source sense has no relationship JSON, make the missing data visible and keep Search and Random available. Do not silently present authored topic links as though they came from the relationship JSON. The later continuous-navigation task owns complete-pack routing and inventory fallback.
-6. Record sample-pack coverage and the incomplete 10,008-sense candidate universe in the UI or nearby help so the preview is not mistaken for full-dictionary coverage.
+6. State the distribution boundary accurately: the repository tracks three example source records, while a complete local pack can be generated with `relationship_builder.py --all`. Do not describe the separate 10,008-sense study as the candidate universe of the full pack.
 7. Review both entry points at compact and wide terminal sizes. Confirm the main app and preview show the same JSON candidates for the same sense and input method.
 
 ## Acceptance criteria
@@ -39,7 +39,7 @@ The existing records are still a sample, not a complete pack. Each was built aga
 - Shuffling changes only placement and is reversible to the stored order.
 - Authored topic links are not merged into, or silently substituted for, the JSON-backed candidate list.
 - A missing relationship record is reported as missing. Search and Random remain available.
-- The app reports that the current relationship records and candidate universe are partial.
+- Help distinguishes the three tracked example records from a complete local pack and identifies the candidate-set size stored in each record.
 - The preview and main app remain offline and do not load the embedding model at learner runtime.
 - Plain and small-terminal interaction shows the same candidates and source choices as the canvas view.
 

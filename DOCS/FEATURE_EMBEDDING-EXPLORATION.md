@@ -1,6 +1,6 @@
 # Feature: Embeddings for Exploratory Learning
 
-**Status:** `relationship_builder.py` is the official offline builder for embedding-based OEWN sense-neighbor data. The generated neighbors are similarity-ranked candidates, not labeled or verified dictionary relationships. The current build covers a selected subset. The exact way to combine close and looser neighbors into a continuous learning journey remains open.
+**Status, 2026-12-29:** `relationship_builder.py` is the official offline builder for embedding-based OEWN sense-neighbor data. The local full pack has 107,535 source records ranked against the full 107,535-sense OEWN 2026 set. The remaining generated files are gitignored; three full-candidate examples are tracked. The generated neighbors are similarity-ranked candidates, not labeled or verified dictionary relationships. Integrity/connectivity reporting and learner-facing quality review remain open, as does the exact way to combine close and looser neighbors into a continuous learning journey.
 
 ## What an embedding is
 
@@ -14,7 +14,7 @@ An embedding is not itself a graph, a relationship label, or a journey plan. A g
 
 ## What Lattice has tried
 
-The official offline relationship builder uses multilingual E5 small at the recorded revision in [`relationship_builder.py`](../relationship_builder.py). It creates vectors from OEWN 2026 senses, ranks candidate senses, and saves relationship records in the repository under `DATA/languages/en/vocabulary/relationships/oewn-2026/`. The model runs while preparing the data. The main canvas and `preview_neighbors.py` now use the same shared reader to display the saved embedding neighbors. The current three source records use a partial candidate set; full neighbor-pack generation and continuous route behavior remain tracked in the Explore Graph task orders.
+The official offline relationship builder uses multilingual E5 small at the recorded revision in [`relationship_builder.py`](../relationship_builder.py). It creates vectors from OEWN 2026 senses, ranks candidate senses, and saves relationship records under `DATA/languages/en/vocabulary/relationships/oewn-2026/`. `--all` generated a full local pack; only three source records are tracked by Git. The model runs while preparing the data. The main canvas and `preview_neighbors.py` use the same shared reader to display the saved neighbors. Continuous route behavior remains tracked in the Explore Graph task orders.
 
 ## Data flow in the official relationship builder
 
@@ -44,13 +44,13 @@ The script prefixes each input with `query: ` and sends the text to `intfloat/mu
 
 ### 3. The relationship builder ranks candidate sense IDs
 
-The current build selects about 10,000 OEWN senses as its candidate set. For each requested sense and each of the three text methods, Python compares its vector with the candidate vectors using a dot product. Because the vectors are normalized, this is cosine similarity. It excludes the sense itself, sorts the other candidates from highest score to lowest, and keeps the first 32 IDs.
+The `--word` and `--sense-id` study paths select about 10,000 OEWN senses as their candidate set. `--all` compares every OEWN 2026 sense against all 107,535 senses. For each source sense and each of the three text methods, Python compares its vector with the candidate vectors using a dot product. Because the vectors are normalized, this is cosine similarity. It excludes the source sense, orders the other candidates by score, and keeps the first 32 IDs.
 
 The score is used to order the IDs, but relationship files do not save the scores. Candidate definitions are read from OEWN when displayed.
 
 ### 4. One relationship JSON file stores each OEWN sense
 
-The builder writes one file named `<OEWN sense ID>.json` per requested meaning. A spelling can have several meanings, so `--word forest` can write several files. Targeting `--sense-id 08455525-n` writes exactly that sense's file. The repository default is `DATA/languages/en/vocabulary/relationships/oewn-2026/08455525-n.json`.
+The builder writes one file named `<OEWN sense ID>.json` per requested meaning. A spelling can have several meanings, so `--word forest` can write several files. Targeting `--sense-id 08455525-n` writes exactly that sense's file. `--all` creates or resumes the full pack. The repository default is `DATA/languages/en/vocabulary/relationships/oewn-2026/08455525-n.json`.
 
 Each file identifies its learning scope using stable IDs (`english`, `vocabulary`, and `en`), records the OEWN version and hash, records the builder and model version, and stores the candidate-set identity. Its `methods` object maps each input variant to an ordered list of OEWN sense IDs. This excerpt shows four neighbors per method; the generated arrays contain up to 32:
 
@@ -83,7 +83,7 @@ The builder's default folder is in the repository. `--relationship-dir PATH` can
 
 The preview chooses the relationship folder from the active profile or the repository default. When a word meaning is open, it uses that meaning's OEWN synset ID to open the matching JSON file. It verifies the file's OEWN archive hash and learning scope, then looks up each neighbor ID in OEWN, obtains a member spelling, and passes the resulting word-and-sense links to the shared canvas renderer. The renderer shows the selected sense's OEWN definition.
 
-The preview does not call the embedding model. It only reads the saved per-sense ID rankings and OEWN data. If a sense has no relationship file, the preview falls back to the existing dictionary-link canvas. Cycling to the `OEWN` input also uses those dictionary links. The model's `.npy` vectors and the separate `evaluation.json` report remain local under ignored `build/canvas/`; they are not the relationship records.
+The preview does not call the embedding model. It only reads the saved per-sense ID rankings and OEWN data. If a sense has no relationship file, the preview reports the missing record; it does not silently fall back to dictionary or authored links. Cycling to the `OEWN` input explicitly selects dictionary links. The model's `.npy` vectors and the separate `evaluation.json` report remain local under ignored `build/canvas/`; they are not the relationship records.
 
 In short:
 
@@ -115,7 +115,7 @@ The scores show that adding a headword can help retrieve dictionary links in thi
 3. **Polysemy can bend the path.** Adding the spelling to a definition can pull unrelated senses together. Sense-level vectors and sense labels help keep identities separate; they do not guarantee that a sense’s nearest neighbors make sense.
 4. **Scores depend on the setup.** Input wording, examples, model version, dictionary edition and candidate pool can all change the ranking. E5’s query/passage prefix choices have not yet been compared for this symmetric meaning-to-meaning task. A score cutoff or “weak” band should not be assumed to work across languages or parts of speech.
 5. **Dictionary-link recovery is an incomplete quality test.** OEWN contains useful explicit relations, but it does not encode every valuable association. A model could suggest an engaging cross-sector step without matching an OEWN edge. Conversely, reproducing an OEWN edge does not prove that it creates a satisfying learning path.
-6. **A full dictionary is much larger than the study.** The current 10,008-candidate evaluation is a sample, not all OEWN senses. A full pack needs measured build time, storage, coverage, version compatibility and fallback behavior. Every spelling must remain reachable even when it has no good embedding neighbor.
+6. **Full data does not establish useful suggestions or routes.** The earlier 10,008-candidate evaluation is a sample, not the full OEWN pack. The full pack has now been generated locally; integrity/connectivity reporting, semantic review and fallback behavior remain open. Every spelling must remain reachable even when it has no good embedding neighbor.
 7. **“Sector” needs a meaning in the product.** A semantic cluster could group a useful area, mix several areas, or shift when the model changes. Any visible area name or transition should be checked against the words it contains.
 8. **Language support will vary.** A multilingual model can encode several languages, but its quality may differ by language. It still needs a dictionary and sense data for each supported language, and its results need language-specific review.
 

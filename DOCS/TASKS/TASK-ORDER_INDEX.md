@@ -2,11 +2,11 @@
 
 | Task order | Status | Purpose |
 |---|---|---|
-| [0. Explore Graph](TASK-ORDER_EXPLORE-GRAPH.md) | Implemented · Learner review open | Explore dictionary relationships, track spelling coverage and time in the active profile, and run self-rated recall checks. |
-| [Explore Graph Canvas](TASK-ORDER_EXPLORE-GRAPH-CANVAS.md) | Shared panels and JSON-backed sample source implemented · Full pack pending | Use the official Explore Graph panels with precomputed relationship JSON and retain distinct OEWN controls. |
-| [Explore Graph JSON source](TASK-ORDER_EXPLORE-GRAPH-JSON-SOURCE.md) | Implemented · Runtime review pending | Use relationship JSON for main-app and preview neighbors through one shared implementation. |
-| [Continuous Explore Graph navigation](TASK-ORDER_EXPLORE-GRAPH-CONTINUOUS-NAVIGATION.md) | Navigation plan recorded · Implementation pending | Build a complete sense-neighbor pack, then generate connected on-demand pages with gateways, reviewed exploration bridges and honest fallback. |
-| [Explore Graph relationship data](TASK-ORDER_EXPLORE-GRAPH-RELATIONSHIP-DATA.md) | E5 study complete · 10,008-sense sample only; full pack and report pending | Batch-build and validate OEWN sense neighbors; measure pack coverage, graph connectivity and semantic quality separately. |
+| [0. Explore Graph](TASK-ORDER_EXPLORE-GRAPH.md) | Implemented · Full pack generated locally · Learner review open | Explore dictionary relationships, track spelling coverage and time in the active profile, and run self-rated recall checks. |
+| [Explore Graph Canvas](TASK-ORDER_EXPLORE-GRAPH-CANVAS.md) | Shared panels and full local JSON pack implemented · Validation and route review pending | Use the official Explore Graph panels with precomputed relationship JSON and retain distinct OEWN controls. |
+| [Explore Graph JSON source](TASK-ORDER_EXPLORE-GRAPH-JSON-SOURCE.md) | Implemented · Full pack generated locally · Runtime review pending | Use relationship JSON for main-app and preview neighbors through one shared implementation. |
+| [Continuous Explore Graph navigation](TASK-ORDER_EXPLORE-GRAPH-CONTINUOUS-NAVIGATION.md) | Full pack generated locally · Page routes and gateways pending | Generate connected on-demand pages with gateways, reviewed exploration bridges and honest fallback. |
+| [Explore Graph relationship data](TASK-ORDER_EXPLORE-GRAPH-RELATIONSHIP-DATA.md) | Full 107,535-sense pack generated locally · Integrity/connectivity report and learner quality review pending | Validate OEWN sense neighbors; measure pack coverage, graph connectivity and semantic quality separately. |
 | [Explore Graph in Test mode](TASK-ORDER_EXPLORE-GRAPH-TEST-MODE.md) | Implemented | Browse the same tree with definitions hidden. Explain, reveal and self-rate inline. |
 | [Explore Graph status records and labels](TASK-ORDER_EXPLORE-STATUS-RECORDS.md) | Implemented · Previewed at 60×16 and 104×34 | Show each profile's total viewing time per spelling. Color word buttons by exposure and record recall ratings per meaning. |
 | [Shared TUI layout and visual preview](TASK-ORDER_HOME-TUI.md) | Implemented · Native interaction review pending | Center menus, learning screens and results. Preview the full flow with a temporary profile. |

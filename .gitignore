@@ -3,6 +3,8 @@ __pycache__/
 *.egg-info/
 build/
 dist/
+# The full OEWN E5 neighbor pack is generated locally; keep the tracked sample records.
+/DATA/languages/en/vocabulary/relationships/oewn-2026/*.json
 profile.json
 profile-registry.json
 results/
