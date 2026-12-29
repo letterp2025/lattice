@@ -2,6 +2,10 @@
 
 Lattice is a learning app. It starts with vocabulary, with room to grow into broader language study and other subjects. The name pairs with a lettuce logo, a play on mixing up the two words.
 
+## License
+
+Original Lattice code and project-authored materials use the MIT License. Third-party datasets and their derived records keep their own license terms and attribution; see [third-party notices](THIRD_PARTY_NOTICES.md).
+
 Open **Lattice** with one command.
 
 ```text
