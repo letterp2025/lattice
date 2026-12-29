@@ -2,7 +2,7 @@
 
 **Decision** — Generate a page when the learner moves there. Defer building a permanent map of the dictionary until we know which layouts help people explore.
 
-**Shared navigation** — The [navigation dashboard](../navigation_dashboard.py) plugs a configurable builder into the shared canvas and centers it in wider terminals. Both launch the same Explore screen. Press I in the app to show the dashboard controls and selected source details. The dashboard starts with details visible and saves progress only in a temporary directory. Press L to inspect the full stored list and L again to start a fresh map. Plain mode offers the same choices. Explicit OEWN relations use fixed pages. Shuffle disables incoming lookup. The [continuous navigation task order](TASKS/TASK-ORDER_EXPLORE-GRAPH-CONTINUOUS-NAVIGATION.md) tracks algorithm work and integration; the [learner experience task order](TASKS/TASK-ORDER_EXPLORE-GRAPH-LEARNER-EXPERIENCE.md) tracks learner review.
+**Shared navigation** — The English → Vocabulary → Explore Graph menu and `lattice english vocabulary explore` call [open_graph](../vocabulary_machine/vocabulary.py) with the same profile and saved position. Press I for controls and selected source details. Press L to inspect the full stored list and L again to start a fresh map. Plain mode offers the same choices. Explicit OEWN relations use fixed pages. Shuffle disables incoming lookup. The [continuous navigation task order](TASKS/TASK-ORDER_EXPLORE-GRAPH-CONTINUOUS-NAVIGATION.md) tracks algorithm work and integration; the [learner experience task order](TASKS/TASK-ORDER_EXPLORE-GRAPH-LEARNER-EXPERIENCE.md) tracks learner review.
 
 ## What happens when you press Right?
 
@@ -12,10 +12,10 @@ The [current algorithm](FEATURE_NAVIGATION_ALGORITHM.md) remembers which meaning
 
 ## Try and adjust the builder
 
-Run from the checkout in a terminal at least 60 columns wide and 16 rows tall. For a complete local pack, run `.\.venv\Scripts\python.exe build_navigation_index.py` once after generation or a pack change. The dashboard displays **Both directions** when a compatible index loads. Otherwise it uses **Outgoing only**. Missing records can lead to a labeled inventory continuation.
+Run from the checkout in a terminal at least 60 columns wide and 16 rows tall. For a complete local pack, run `.\.venv\Scripts\python.exe build_navigation_index.py` once after generation or a pack change. The details panel displays **Both directions** when a compatible index loads. Otherwise it uses **Outgoing only**. Missing records can lead to a labeled inventory continuation.
 
 ```powershell
-.\.venv\Scripts\python.exe navigation_dashboard.py --word forest --method headword --overlap 2 --batch 1
+.\.venv\Scripts\lattice.exe english vocabulary explore
 ```
 
 | Control | Effect |
@@ -30,7 +30,7 @@ Run from the checkout in a terminal at least 60 columns wide and 16 rows tall. F
 | X | Cycle Word, OEWN, Gloss and Example |
 | Z / R / Q | Reset the map / open a random meaning / quit |
 
-Changing G, B or X replays the current path from the opened sense. Click the right edge twice and the bottom edge once, then change G. Compare how many words repeat and whether you can see how the pages connect. Reset discards cached pages. Use `--plain` for text controls or `--capture build/neighbors` for simulated captures. Compact screens show as many detail rows as fit.
+Changing G, B or X replays the current path from the opened sense. Click the right edge twice and the bottom edge once, then change G. Compare how many words repeat and whether you can see how the pages connect. Reset discards cached pages. Use `lattice --plain english vocabulary explore` for text controls. Developers can run `python capture_navigation.py --capture build/neighbors` for simulated captures with temporary profiles. Compact screens show as many detail rows as fit.
 
 ### Plug the builder into a canvas
 
@@ -44,7 +44,7 @@ canvas = CanvasPanel(RelationshipNeighbors(settings=MapSettings(overlap=2, batch
 
 - [MapSettings and NavigationMap](../vocabulary_machine/navigation_map.py) own the experimental layout, generated pages and movement history. Change the algorithm here. The builder receives a starting link, an ordered neighbor reader and an inventory iterator.
 - [RelationshipNeighbors.links_for](../vocabulary_machine/relationship_neighbors.py#L127) resolves a source meaning without opening it. It uses the same JSON reader as Explore and the preview.
-- [CanvasPanel](../vocabulary_machine/canvas_panel.py#L80) uses the source map factory and handles comparison controls for both launchers. Page generation stays outside the dashboard.
+- [CanvasPanel](../vocabulary_machine/canvas_panel.py#L80) uses the source map factory and handles comparison controls for the menu and shortcut.
 
 ## What the learner profile already remembers
 

@@ -1,6 +1,6 @@
 # How Explore builds a page
 
-**Current dashboard algorithm.** Generate one page when a learner enters a new coordinate. Preserve the active meaning in the upper panel. The [dashboard guide](FEATURE_NAVIGATION.md) covers controls and the [task order](TASKS/TASK-ORDER_EXPLORE-GRAPH-CONTINUOUS-NAVIGATION.md) tracks learner review and integration.
+**Current Explore Graph algorithm.** Generate one page when a learner enters a new coordinate. Preserve the active meaning in the upper panel. The [navigation guide](FEATURE_NAVIGATION.md) covers controls and the [task order](TASKS/TASK-ORDER_EXPLORE-GRAPH-CONTINUOUS-NAVIGATION.md) tracks learner review and integration.
 
 ## Why we replaced the previous algorithm
 
@@ -24,10 +24,10 @@ The next page includes *timbered*, *rain forest*, *grass-covered*, *rainy season
 
 1. **Keep the edges connected.** [NavigationMap.move](../vocabulary_machine/navigation_map.py) transfers G meanings from the departing edge, middle first. For each other existing adjacent page, include one facing meaning if the pages would otherwise have none in common. This handles a square approached from two directions. Previously built pages keep their contents and selection.
 2. **Read each source in order.** The original crossing words supply candidates. Take B available entries per source in turn. Each source uses its own saved rank order. Skip senses already displayed during this pass. Keep separate meanings of one spelling distinct. The map never rewrites the relationship files.
-3. **Allow the opposite direction.** Once a source has no unused outgoing suggestion, try incoming links. If *wooded* lists *boughed* sixth, a page expanding from *boughed* can include *wooded* with the original direction and rank. Incoming links are ordered by their rank in their respective source files, then by source ID. The dashboard marks them as incoming.
+3. **Allow the opposite direction.** Once a source has no unused outgoing suggestion, try incoming links. If *wooded* lists *boughed* sixth, a page expanding from *boughed* can include *wooded* with the original direction and rank. Incoming links are ordered by their rank in their respective source files, then by source ID. Explore Graph marks them as incoming.
 4. **Resume an earlier branch.** If the edge supplies no fresh sense, go back through previously displayed sources, newest first, until one has an unused link. Place that source on the page and show where the branch resumed. Keep the shared page edge. When 128 or fewer meanings remain, periodically check the remaining meanings' links to skip exhausted sources faster.
 5. **Fill spare slots.** If the page has some new meanings but too few to fill the grid, reuse earlier outgoing suggestions without duplicating a sense on that page. If usable links run out, start another pass marked as a revisit. With missing data and no usable suggestions, label an inventory continuation as **New area**. It has no suggestion rank.
-6. **Remember the result.** The first route to a coordinate determines its contents. Back and reverse movement reuse that page. A map pass records displayed sense IDs in memory. Learner progress records actual visits by spelling. The dashboard leaves that profile database untouched.
+6. **Remember the result.** The first route to a coordinate determines its contents. Back and reverse movement reuse that page. A map pass records displayed sense IDs in memory. Learner progress records actual visits by spelling. Scripted captures use temporary profiles.
 
 ## Why new pages keep discovering meanings
 
@@ -44,7 +44,7 @@ Run these commands from the checkout with the complete local JSON pack.
 .\.venv\Scripts\python.exe stress_navigation.py
 ```
 
-[build_navigation_index.py](../build_navigation_index.py) validates all files before writing a local 42,584,452-byte index under ignored `build/canvas/navigation-incoming.zip`. It stores source IDs and ranks for three methods. It contains no pages. The dashboard loads one method at a time. It checks the pack identity, directory modification time and the original JSON rank before using an incoming edge. Rebuild after editing or regenerating the pack because in-place edits can leave the directory timestamp unchanged. Custom directories and missing or incompatible indexes run in **Outgoing only** mode.
+[build_navigation_index.py](../build_navigation_index.py) validates all files before writing a local 42,584,452-byte index under ignored `build/canvas/navigation-incoming.zip`. It stores source IDs and ranks for three methods. It contains no pages. Explore Graph loads one method at a time. It checks the pack identity, directory modification time and the original JSON rank before using an incoming edge. Rebuild after editing or regenerating the pack because in-place edits can leave the directory timestamp unchanged. Custom directories and missing or incompatible indexes run in **Outgoing only** mode.
 
 [stress_navigation.py](../stress_navigation.py) validates the local pack again, checks reverse references against the original lists and runs the actual builder with those lists in memory. It writes `build/canvas/navigation-v2.json`. The checkout contains only three example records. A full study requires the [local build](TASKS/TASK-ORDER_EXPLORE-GRAPH-RELATIONSHIP-DATA.md#local-full-pack-generation-2026-12-29).
 
@@ -64,6 +64,6 @@ A separate Word walk used the real local JSON reader with a bounded 2,048-record
 
 ## Learner assessment
 
-The dashboard is suitable for a learner walkthrough. The first few forest pages show a recognizable shift from woodland to rainfall. They can also show multiple *timbered*, *tropical* or *rain* meanings on one page. Near the end of the extended Word walk, some runs of up to six pages introduced no new spelling despite showing new meanings. Returning to an old branch can change topic abruptly.
+Explore Graph is suitable for a learner walkthrough. The first few forest pages show a recognizable shift from woodland to rainfall. They can also show multiple *timbered*, *tropical* or *rain* meanings on one page. Near the end of the extended Word walk, some runs of up to six pages introduced no new spelling despite showing new meanings. Returning to an old branch can change topic abruptly.
 
 Keep two shared words and one suggestion per turn for the first review. One shared word gave more variety on short runs, but offered only one point of continuity. Ask learners to explain the transition, find unfamiliar words and return to a prior page. Check delayed recall separately. The tests establish discovery and continuity on the measured routes. Learner preference, comprehension and retention remain open.

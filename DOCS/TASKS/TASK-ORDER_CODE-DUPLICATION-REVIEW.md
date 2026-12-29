@@ -16,14 +16,14 @@ The static review scanned all 48 tracked Python files (8,843 lines) at `7db012d`
 | Area | Owner and callers |
 |---|---|
 | OEWN relationship links | `dictionary_links` in [canvas_panel.py](../../vocabulary_machine/canvas_panel.py) handles deduplication and optional topic inclusion. `dictionary_pages` and [RelationshipNeighbors](../../vocabulary_machine/relationship_neighbors.py) call it. The unused `oewn_pages` wrapper was removed. |
-| Map settings | [MapSettings](../../vocabulary_machine/navigation_map.py) owns valid choices and cycling. The dashboard, relationship controls and stress study read those choices. |
+| Map settings | [MapSettings](../../vocabulary_machine/navigation_map.py) owns valid choices and cycling. The capture tool, relationship controls and stress study read those choices. |
 | Complete pack setup | `load_validated_relationship_graphs` in [check_relationships.py](../../check_relationships.py) owns dictionary loading, scan configuration and complete-pack acceptance. Index building and navigation stress study call it. The audit CLI retains its report-on-failure path. |
 | Profile relationship paths | [profile.py](../../vocabulary_machine/profile.py) uses one nested-path helper. Reading is non-creating; saving opts into creation. |
 | Non-scheduled rounds | `plan_round` in [vocabulary.py](../../vocabulary_machine/vocabulary.py) owns follow-up creation, available counts and amount text after each source filters eligible items. Daily scheduling stays separate. |
 
 ## Retained comparison tools
 
-[preview_graph.py](../../preview_graph.py) keeps its explicit `--layouts` and `--compare` historical layout-study commands. They are separate studies, not callers of the live continuous map. Its normal run and `--capture` use the shared Explore screen. [preview_canvas.py](../../preview_canvas.py) remains the fixed-scene capture helper used by the dashboard. These commands were kept because they still have explicit purposes and callers.
+[preview_graph.py](../../preview_graph.py) keeps its explicit `--layouts` and `--compare` historical layout-study commands. They are separate studies, not callers of the live continuous map. Its normal run and `--capture` use the shared Explore screen. [preview_canvas.py](../../preview_canvas.py) remains the fixed-scene capture helper used by [scripted navigation captures](../../capture_navigation.py). These commands were kept because they still have explicit purposes and callers.
 
 ## Verification state
 

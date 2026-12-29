@@ -1,4 +1,4 @@
-"""Validate the local relationship files and build the dashboard's reverse lookup."""
+"""Validate the local relationship files and build the Explore Graph reverse lookup."""
 
 from check_relationships import load_validated_relationship_graphs
 from vocabulary_machine.navigation_index import INDEX, write_index

@@ -2,7 +2,7 @@
 
 **Implemented · Runtime review open**
 
-The creator confirmed that resume works in main Explore. The [main app](../../vocabulary_machine/vocabulary.py) passes the active profile to Explore. The [dashboard](../../navigation_dashboard.py) creates a temporary profile and deletes it on exit, so a new launch starts fresh. Both call the same Explore screen. The [navigation guide](../FEATURE_NAVIGATION.md#what-the-learner-profile-already-remembers) describes the saved state. The detailed checks below remain open.
+The creator confirmed that resume works in main Explore. The [main app](../../vocabulary_machine/vocabulary.py) passes the active profile to Explore. The interactive dashboard is retired. `lattice english vocabulary explore` calls the same `open_graph` function as the English → Vocabulary menu. Only scripted captures use temporary profiles. The [navigation guide](../FEATURE_NAVIGATION.md#what-the-learner-profile-already-remembers) describes the saved state. The detailed checks below remain open.
 
 ## Select words before changing pages
 
@@ -22,4 +22,4 @@ The creator confirmed that resume works in main Explore. The [main app](../../vo
 - [ ] Leave forest open, move to (1, 0), select another word off center and quit without Enter. Restart and confirm forest stays open above the same page with the cursor on that other word.
 - [ ] Move only the cursor, restart, then use Back and restart again. Confirm each latest position returns without opening the highlighted word.
 - [ ] Check two meanings of the same spelling, separate profiles, missing saved data and a resized terminal.
-- [ ] Main Explore and the dashboard use one shared canvas implementation in `vocabulary_machine/canvas_panel.py`. Confirm keyboard and mouse opening save the same position.
+- [ ] The menu and shortcut use one shared canvas implementation in `vocabulary_machine/canvas_panel.py`. Confirm keyboard and mouse opening save the same position.

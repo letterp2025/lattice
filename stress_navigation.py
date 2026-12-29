@@ -32,7 +32,7 @@ def paths(steps):
 
 
 class PackedSource(RelationshipNeighbors):
-    """Use the validated lists in memory while keeping the dashboard's label resolution."""
+    """Use the validated lists in memory while keeping Explore Graph label resolution."""
 
     def __init__(self, keys, graph, method):
         self.keys = keys

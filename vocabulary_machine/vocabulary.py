@@ -398,6 +398,16 @@ def lookup(app, ranks):
         index += 1 if action == "next" else -1
 
 
+def open_graph(app):
+    """Open English vocabulary exploration from the menu or the CLI shortcut."""
+    from .canvas_panel import CanvasPanel
+    from .explore import explore
+    from .relationship_neighbors import RelationshipNeighbors
+
+    root = app.ensure_profile()
+    explore(app.plain, root=root, canvas=CanvasPanel(RelationshipNeighbors(root=root)))
+
+
 def open_module(app, language, previous=None):
     root = app.root
     pack, ranks = packs.load(app.args.pack)
@@ -464,12 +474,7 @@ def open_module(app, language, previous=None):
             if action == "back":
                 return
             if action == "graph":
-                from .canvas_panel import CanvasPanel
-                from .explore import explore
-                from .relationship_neighbors import RelationshipNeighbors
-
-                explore(app.plain, root=app.root,
-                        canvas=CanvasPanel(RelationshipNeighbors(root=app.root)))
+                open_graph(app)
             elif action == "settings":
                 updated = edit(app, active, pack, previous)
                 if updated:

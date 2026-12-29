@@ -4,7 +4,7 @@
 
 ## Algorithm feature definition
 
-Read [How Explore builds a page](../FEATURE_NAVIGATION_ALGORITHM.md) for the current rule, example, coverage bound and measured baseline. The [navigation guide](../FEATURE_NAVIGATION.md) covers dashboard controls, the builder interface and profile records. The [relationship-data task order](TASK-ORDER_EXPLORE-GRAPH-RELATIONSHIP-DATA.md#local-pack-check-results) owns the validated input pack.
+Read [How Explore builds a page](../FEATURE_NAVIGATION_ALGORITHM.md) for the current rule, example, coverage bound and measured baseline. The [navigation guide](../FEATURE_NAVIGATION.md) covers map controls, the builder interface and profile records. The [relationship-data task order](TASK-ORDER_EXPLORE-GRAPH-RELATIONSHIP-DATA.md#local-pack-check-results) owns the validated input pack.
 
 Generate only the pages requested during exploration. Use one adjustable builder in `vocabulary_machine` and the shared JSON reader. Store page coordinates, selection and routes outside the relationship JSON. Keep sense identity, source and rank visible during review.
 
@@ -32,7 +32,7 @@ Do not infer mastery from an open count or from the number of words displayed. K
 
 The main app and E5 preview use the same `RelationshipNeighbors` and `CanvasPanel`. Opening a candidate already follows its exact OEWN sense ID. A clean checkout contains three examples. The full pack is local.
 
-The former Page 2/4 view is available through L. The default JSON map now shares the dashboard builder across the app and dashboard. Explicit OEWN relations retain their own pages.
+The former Page 2/4 view is available through L. The default JSON map now uses one builder for the menu and CLI shortcut. Explicit OEWN relations retain their own pages.
 
 ## Navigation contract
 
@@ -47,7 +47,7 @@ The former Page 2/4 view is available through L. The default JSON map now shares
 
 ### 1. Preview navigation
 
-**Partly tested.** Simulated panel checks on forest and both bank senses at 60x9 and 100x27 canvas sizes exercised Right, Down, Left, Up and Back. All four arrow targets and nine nodes were present. The open meaning stayed fixed and the square restored its page and selection. The dashboard now uses the main Explore screen and its centered layout; native terminal review is tracked separately.
+**Partly tested.** Simulated panel checks on forest and both bank senses at 60x9 and 100x27 canvas sizes exercised Right, Down, Left, Up and Back. All four arrow targets and nine nodes were present. The open meaning stayed fixed and the square restored its page and selection. Native terminal review is tracked separately.
 
 Temporary three-file, empty-list, malformed and missing-record cases each completed 100 Right moves and 100 Back steps. All restored the initial page. The three-file case entered a labeled inventory page on move 13 after using available branches. The other three cases did so on move one.
 
@@ -65,7 +65,7 @@ Temporary three-file, empty-list, malformed and missing-record cases each comple
 
 ### 5. Handle repetitions
 
-The dashboard tracks displayed senses for the current pass. It reads no learner visits. Use [existing spelling visits and sense checks](../FEATURE_NAVIGATION.md#what-the-learner-profile-already-remembers) alongside session page history. Distinguish an intentional return from a fresh coordinate that repeats an old page. Compare a preference for unopened spellings with the baseline. Keep suggested ranks intact and allow revisits when choices run out. Never mark a displayed word as opened.
+The builder tracks displayed senses for the current pass. It reads no learner visits. Use [existing spelling visits and sense checks](../FEATURE_NAVIGATION.md#what-the-learner-profile-already-remembers) alongside session page history. Distinguish an intentional return from a fresh coordinate that repeats an old page. Compare a preference for unopened spellings with the baseline. Keep suggested ranks intact and allow revisits when choices run out. Never mark a displayed word as opened.
 
 ### 6. Preserve map state
 
@@ -77,7 +77,7 @@ The dashboard tracks displayed senses for the current pass. It reads no learner 
 
 ### 8. Integrate into Explore Graph
 
-**Integrated, runtime verification pending.** Retired the separate neighbor launcher and dashboard screen. The dashboard now supplies initial settings and temporary progress to Explore. Both use the [same controls](../FEATURE_NAVIGATION.md#try-and-adjust-the-builder). Verify G/B replay, X across OEWN, Z reset, I details and hidden definitions in Test mode. The shared canvas uses the relationship source's map factory by default. Plain mode uses the same route. Verify page movement, Back, mouse selection, the timer, stored lists and profile isolation in both entry points. Map restoration needs runtime review.
+**Integrated, runtime verification pending.** Retired the interactive dashboard. The menu and `lattice english vocabulary explore` call `open_graph` with the active profile. [Scripted captures](../../capture_navigation.py) use temporary profiles. Both interactive routes use the [same controls](../FEATURE_NAVIGATION.md#try-and-adjust-the-builder). Verify G/B replay, X across OEWN, Z reset, I details and hidden definitions in Test mode. The shared canvas uses the relationship source's map factory by default. Plain mode uses the same route. Verify page movement, Back, mouse selection, the timer, stored lists and profile isolation in both entry points. Map restoration needs runtime review.
 
 ## Acceptance checklist
 
@@ -86,8 +86,8 @@ The dashboard tracks displayed senses for the current pass. It reads no learner 
 - [x] Verify continuous movement, a shared-sense crossing rule and stable returns in automated routes.
 - [x] Verify access to deeper ranks and incoming links, with exact coverage claims supported by evidence.
 - [ ] Verify progress, profile isolation and restored maps.
-- [ ] Compare the main app and dashboard at 60x16, 104x34 and in plain mode. Check the same sense and method against JSON IDs and ranks, including ambiguous spellings, shuffle reset, missing records and explicit OEWN selection.
-- [ ] Confirm equivalent behavior across app, dashboard and plain mode offline.
+- [ ] Compare the English → Vocabulary menu and `lattice english vocabulary explore` at 60x16, 104x34 and in plain mode. Check the same sense and method against JSON IDs and ranks, including ambiguous spellings, shuffle reset, missing records and explicit OEWN selection.
+- [ ] Confirm equivalent behavior across menu, shortcut and plain mode offline.
 
 ## Decisions still open
 

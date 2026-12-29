@@ -10,7 +10,7 @@ Relationship JSON remains the source of candidate meanings. Show its suggestions
 
 ## Review plan
 
-1. Use the current algorithm candidate from the dashboard and, when integrated, the main Explore Graph.
+1. Use the current algorithm candidate in Explore Graph via `lattice english vocabulary explore`.
 2. Start from representative senses across parts of speech, familiar and uncommon words, concrete and abstract meanings, and ambiguous spellings.
 3. Ask learners to find unfamiliar words, describe how adjacent pages connect, follow a few page moves, and return to a prior page.
 4. Record useful, weak and misleading suggestions in their original displayed order, along with the selected input method, settings, source sense IDs and ranks.

@@ -126,6 +126,12 @@ class App:
                 self.notice(subject.name, str(error))
 
     def run(self):
+        shortcut = getattr(self.args, "shortcut", None)
+        if shortcut:
+            try:
+                return shortcut(self)
+            except (terminal.Back, terminal.Home):
+                return
         while True:
             try:
                 options = {k: v.name for k, v in self.subjects.items()}

@@ -8,6 +8,7 @@ import sys
 from collections import Counter
 
 from . import automation, packs, profile, reports, session
+from .vocabulary import open_graph
 
 
 def positive(value):
@@ -21,15 +22,21 @@ def parser():
     command = os.path.splitext(os.path.basename(sys.argv[0]))[0]
     root = argparse.ArgumentParser(
         prog="vocab" if command == "vocab" else "lattice",
-        usage="%(prog)s [--plain] [--profile PATH]",
-        description="Run lattice, then select English -> Vocabulary -> Learn today. "
-                    "Use Settings to change question source, answers and reviews.",
+        description="Run lattice to choose a course, or use lattice english vocabulary explore "
+                    "to open Explore Graph directly.",
         epilog="For automation and contributor commands see DOCS/CLI_PROTOCOL.md and DOCS/OFFLINE/STUDY.md.")
     root.set_defaults(pack=None)
     root.add_argument("--plain", action="store_true", help="Use simple text prompts.")
     root.add_argument("--profile", help="Use this profile for one command, without switching.")
     root.add_argument("--version", action="version", version="%(prog)s 0.1.0")
-    commands = root.add_subparsers(dest="command", metavar="utilities", title="Optional utilities")
+    commands = root.add_subparsers(dest="command", metavar="command", title="Courses and utilities")
+
+    english = commands.add_parser("english", help="Open an English module directly.")
+    modules = english.add_subparsers(dest="module", required=True)
+    vocabulary = modules.add_parser("vocabulary", help="English vocabulary.")
+    actions = vocabulary.add_subparsers(dest="action", required=True)
+    graph = actions.add_parser("explore", help="Open Explore Graph with your profile.")
+    graph.set_defaults(shortcut=open_graph)
 
     profiles = commands.add_parser("profile", help="Create, switch or locate your profile.")
     actions = profiles.add_subparsers(dest="action", required=True)
@@ -195,9 +202,13 @@ def run(args, automated):
         print(profile.activate(args.path, args.action == "create"))
         return
     interactive = not automated and sys.stdin.isatty() and sys.stdout.isatty()
-    if args.command in (None, "learn"):
+    shortcut = getattr(args, "shortcut", None)
+    if args.command in (None, "learn") or shortcut:
         if not interactive:
-            print("Open lattice in a terminal, then select English -> Vocabulary -> Learn today.")
+            if shortcut:
+                print(f"Open lattice {args.command} {args.module} {args.action} in an interactive terminal.")
+            else:
+                print("Open lattice in a terminal, then select English -> Vocabulary -> Learn today.")
             return
         if args.command == "learn" and args.dictionary and args.pack:
             raise ValueError("--dictionary requires the built-in English pack.")

@@ -14,7 +14,7 @@ An embedding is not itself a graph, a relationship label, or a journey plan. A g
 
 ## What Lattice has tried
 
-The official offline relationship builder uses multilingual E5 small at the recorded revision in [`relationship_builder.py`](../relationship_builder.py). It creates vectors from OEWN 2026 senses, ranks candidate senses, and saves relationship records under `DATA/languages/en/vocabulary/relationships/oewn-2026/`. `--all` generated a full local pack; only three source records are tracked by Git. The model runs while preparing the data. The main canvas and `navigation_dashboard.py` use the same shared reader to display the saved neighbors. Continuous route behavior remains tracked in the Explore Graph task orders.
+The official offline relationship builder uses multilingual E5 small at the recorded revision in [`relationship_builder.py`](../relationship_builder.py). It creates vectors from OEWN 2026 senses, ranks candidate senses, and saves relationship records under `DATA/languages/en/vocabulary/relationships/oewn-2026/`. `--all` generated a full local pack; only three source records are tracked by Git. The model runs while preparing the data. The menu and `lattice english vocabulary explore` use the same reader to display the saved neighbors. Continuous route behavior remains tracked in the Explore Graph task orders.
 
 ## Data flow in the official relationship builder
 
@@ -79,7 +79,7 @@ The first array item is the highest-ranked candidate for that method; later item
 
 The builder's default folder is in the repository. `--relationship-dir PATH` can place relationship files elsewhere. When that option is used, the builder saves the path in the selected profile at `data_paths.relationships.english.vocabulary`; the preview reads that profile setting. `--profile PATH` selects the profile explicitly. Without an override, the repository folder remains the default and no user-specific path is stored.
 
-### 5. `navigation_dashboard.py` resolves the IDs for display
+### 5. `RelationshipNeighbors` resolves the IDs for display
 
 The preview chooses the relationship folder from the active profile or the repository default. When a word meaning is open, it uses that meaning's OEWN synset ID to open the matching JSON file. It verifies the file's OEWN archive hash and learning scope, then looks up each neighbor ID in OEWN, obtains a member spelling, and passes the resulting word-and-sense links to the shared canvas renderer. The renderer shows the selected sense's OEWN definition.
 
@@ -124,9 +124,9 @@ The [pack check](TASKS/TASK-ORDER_EXPLORE-GRAPH-RELATIONSHIP-DATA.md#local-pack-
 
 If we also let a learner follow a link backwards, the link above would allow travel from boughed back to wooded. Applying that rule to every link connects **all 107,535 meanings from any starting meaning**. The [checker](../check_relationships.py) confirmed this for each method. The [dashboard study](FEATURE_NAVIGATION_ALGORITHM.md#dashboard-study) also reached all 107,535 senses through actual page movements in each method.
 
-### Reverse lookup in the dashboard
+### Reverse lookup in Explore Graph
 
-The [offline index](../build_navigation_index.py) records which senses list each destination and at what rank. A reverse step retains the original direction and rank. The dashboard checks that reference against the source record before showing it. The [navigation task order](TASKS/TASK-ORDER_EXPLORE-GRAPH-CONTINUOUS-NAVIGATION.md) tracks learner review and integration.
+The [offline index](../build_navigation_index.py) records which senses list each destination and at what rank. A reverse step retains the original direction and rank. Explore Graph checks that reference against the source record before showing it. The [navigation task order](TASKS/TASK-ORDER_EXPLORE-GRAPH-CONTINUOUS-NAVIGATION.md) tracks learner review and integration.
 
 ## Potential problems
 

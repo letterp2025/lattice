@@ -4,6 +4,8 @@
 
 ## External respondents
 
+Use `lattice english vocabulary explore` to open English → Vocabulary → Explore Graph directly. Put `--plain` or `--profile PATH` before `english`. Closing the graph returns to the terminal.
+
 For interactive use, open `lattice` and choose English / Vocabulary / Learn today. The CLI can exchange questions and answers with any program that reads JSON. It includes no model or network service. Use an active profile or put `--profile PATH` before `test`. An absent profile produces an error without a prompt. The example uses a single question for clarity.
 
 ```text

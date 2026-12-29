@@ -6,7 +6,13 @@ Lattice is a learning app. It starts with vocabulary, with room to grow into bro
 
 Original Lattice code and project-authored materials use the MIT License. Third-party datasets and their derived records keep their own license terms and attribution; see [third-party notices](THIRD_PARTY_NOTICES.md).
 
-Open **Lattice** with one command.
+Open **English → Vocabulary → Explore Graph** directly with your active profile. Press **Q** to return to the terminal.
+
+```powershell
+.\.venv\Scripts\lattice.exe english vocabulary explore
+```
+
+To open the **Lattice** home menu, run the following command.
 
 ```text
 lattice
@@ -57,7 +63,7 @@ Press **T** or click **T Start test** to keep exploring with definitions hidden.
 
 Total viewing time and opening count persist in the active profile across meanings and restarts. Search, typing, details and self-rating pause the timer. These are exposure records, not measures of mastery. Recall checks are stored per OEWN meaning and do not change New/Seen node colors or Learn today results.
 
-`preview_graph.py` still opens the tree comparison directly. `preview_canvas.py` captures the fixed nine-page layout review; `navigation_dashboard.py` reads the official relationship builder's per-sense E5 neighbor files. The dashboard uses the main Explore screen with temporary progress and map details enabled. The repository default data location is `DATA/languages/en/vocabulary/relationships/oewn-2026/`. A custom folder is saved on the active profile for English/Vocabulary. See the [Explore Graph Canvas task order](DOCS/TASKS/TASK-ORDER_EXPLORE-GRAPH-CANVAS.md) for the module list, build commands and remaining quality work.
+`preview_graph.py` still opens the tree comparison directly. `preview_canvas.py` captures the fixed nine-page layout review. `capture_navigation.py --capture build/neighbors` records scripted Explore Graph sessions with temporary profiles. The repository default data location is `DATA/languages/en/vocabulary/relationships/oewn-2026/`. A custom folder is saved on the active profile for English/Vocabulary. See the [Explore Graph Canvas task order](DOCS/TASKS/TASK-ORDER_EXPLORE-GRAPH-CANVAS.md) for the module list, build commands and remaining quality work.
 
 ## Controls
 
