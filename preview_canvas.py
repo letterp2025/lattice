@@ -1,6 +1,7 @@
 """Try a hand-placed word canvas without loading a model or learner profile."""
 
 import argparse
+from collections import defaultdict
 from contextlib import closing
 from pathlib import Path
 from random import Random, choice
@@ -49,6 +50,12 @@ OPEN = "bold bg:#ffcc87 #102334"
 class CanvasPreview:
     extra_keys = ()
 
+    def word_info(self, node):
+        senses = self.word_senses[node.word]
+        ordinal = senses.index(node.sense) + 1
+        pos = packs.POS[self.records[node.sense]["partOfSpeech"]]
+        return f"{pos} · Meaning {ordinal}/{len(senses)} · OEWN"
+
     def page_title(self):
         return PAGES[self.page][0]
 
@@ -62,7 +69,19 @@ class CanvasPreview:
             for _, words, keys in PAGES
         ]
         wanted = {node.sense for page in self.pages for node in page}
-        self.records = {key: record for key, record in packs.synsets() if key in wanted}
+        all_records = dict(packs.synsets())
+        self.records = {key: record for key, record in all_records.items() if key in wanted}
+        self.word_senses = defaultdict(list)
+        for sense, record in all_records.items():
+            for word in record["members"]:
+                if isinstance(word, str):
+                    self.word_senses[word].append(sense)
+        for senses in self.word_senses.values():
+            senses.sort(key=lambda key: (key[-1] != "n", key))
+        for node in (node for page in self.pages for node in page):
+            record = self.records.get(node.sense)
+            if not record or node.word not in record.get("members", ()) or not record.get("definition"):
+                raise ValueError(f"Canvas item {node.word!r} does not match an OEWN meaning.")
         self.page = self.selected = 4
         self.current = self.pages[4][4]
         self.history = []
@@ -129,15 +148,15 @@ class CanvasPreview:
         for label, action, offset in (("Tab Select", "tab", 31), ("Enter Open", "enter", 19), ("Q Quit", "q", 7)):
             put(0, width - offset, label, explore.LABEL, action)
         node = self.current
-        pos = packs.POS[self.records[node.sense]["partOfSpeech"]]
+        info = self.word_info(node)
         status = explore.status_line(self.store, node.word, node.sense)
         definition = self.records[node.sense]["definition"][0]
         lines = explore.wrap_entries([("", definition)], width - 4)
         if compact:
             word = [[(explore.STATUS_STYLES["explored"], f" {node.word} ", None),
-                     (explore.MUTED, "  " + pos + "  ·  " + status.split(" · ")[0], None)]]
+                     (explore.MUTED, "  " + info + "  ·  " + status.split(" · ")[0], None)]]
         else:
-            word = explore.word_rows(node.word, pos, status, explore.STATUS_STYLES["explored"], width - 4)
+            word = explore.word_rows(node.word, info, status, explore.STATUS_STYLES["explored"], width - 4)
             word = [[], *word, []]
         for i in range(2):
             text = lines[i] if i < len(lines) else ""

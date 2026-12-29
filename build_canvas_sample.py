@@ -17,6 +17,7 @@ PROBES = """08455525-n 09236472-n 02790795-n 04857348-n 05777468-n
 01760804-s 00086161-r""".split()
 MODEL = "intfloat/multilingual-e5-small"
 REVISION = "614241f622f53c4eeff9890bdc4f31cfecc418b3"
+OEWN_SHA256 = "126d271824ccfb57a991bbdfdf4d73b2662bda54b461a010b1aed83eb2a04597"
 FILES = {
     "tokenizer.json": "0b44a9d7b51c3c62626640cda0e2c2f70fdacdc25bbbd68038369d14ebdf4c39",
     "onnx/model.onnx": "ca456c06b3a9505ddfd9131408916dd79290368331e7d76bb621f1cba6bc8665",
@@ -70,6 +71,11 @@ def main():
     parser.add_argument("--output", type=Path, default=Path("build/canvas/sample.json"))
     args = parser.parse_args()
     start = perf_counter()
+    source = packs.dictionary_dir() / "english-wordnet-2026-json.zip"
+    with source.open("rb") as stream:
+        dictionary_sha256 = hashlib.file_digest(stream, "sha256").hexdigest()
+    if dictionary_sha256 != OEWN_SHA256:
+        raise ValueError(f"Dictionary archive is not the recorded OEWN 2026 release: {source}")
     records, dictionary = sample()
     variants = {}
     for key, record in records.items():
@@ -84,7 +90,8 @@ def main():
     print(len(records), "meanings,", len(texts), "texts", flush=True)
     vectors = dict(zip(texts, encode(texts, args.model_root / MODEL), strict=True))
     keys = list(records)
-    output = dict(model=MODEL, revision=REVISION, dictionary="OEWN 2026", probes=PROBES)
+    output = dict(model=MODEL, revision=REVISION, dictionary="OEWN 2026",
+                  dictionary_sha256=dictionary_sha256, probes=PROBES)
     for column, name in enumerate(("definition", "example", "context")):
         matrix = np.stack([vectors[pair[column]] for pair in variants.values()])
         scores = matrix @ matrix.T

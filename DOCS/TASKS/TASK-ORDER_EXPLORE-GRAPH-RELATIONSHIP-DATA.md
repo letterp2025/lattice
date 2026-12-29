@@ -71,6 +71,10 @@ Parent names supply some of the evaluated links directly. This comparison measur
 
 **Layout review** In the 60×16 capture, the ranked forest page included vegetation, tree, grove and underbrush. Shuffling the same pool placed bank, emit and river on that page. The compact and 104×34 walkthroughs are under `build/neighbors/`. The visual comparison is available for learner review.
 
+**OEWN identity check** Verified every one of the 81 hand-placed preview nodes against its specified OEWN synset. Also checked all 1,345 sample meanings and all 322,800 stored neighbor references. Each resolves to an OEWN 2026 synset with at least one member spelling and a definition. The canvas displays the selected synset's own definition and reports its meaning number for that spelling. Bank has 18 senses across parts of speech in this pack. The river and building probes point to separate senses, 09236472-n and 02790795-n, with different OEWN definitions. The builder verifies the archived OEWN SHA-256 and the neighbor preview rejects a sample built from a different dictionary archive.
+
+This confirms source and sense identity for this sample. It does not confirm that E5's proposed neighbors are semantically useful.
+
 **Proposed next step** Compare a larger candidate sample against dictionary neighbors alone. Score on held-out links and review ambiguous and weak cases by hand. Evaluate showing fewer suggestions when quality falls off. Keep similarity optional until the weak cases improve.
 
 ### Quality gate

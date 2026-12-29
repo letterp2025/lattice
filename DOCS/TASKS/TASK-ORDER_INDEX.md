@@ -3,8 +3,8 @@
 | Task order | Status | Purpose |
 |---|---|---|
 | [0. Explore Graph](TASK-ORDER_EXPLORE-GRAPH.md) | Implemented · Learner review open | Explore dictionary relationships, track spelling coverage and time in the active profile, and run self-rated recall checks. |
-| [Explore Graph Canvas](TASK-ORDER_EXPLORE-GRAPH-CANVAS.md) | Ranked preview ready · Learner review pending | Compare ranked and shuffled placements in [preview_neighbors.py](../../preview_neighbors.py). |
-| [Explore Graph relationship data](TASK-ORDER_EXPLORE-GRAPH-RELATIONSHIP-DATA.md) | First sample reviewed · Quality needs improvement | Evaluate meaning neighbors and distinguish relationship coverage from dictionary access. |
+| [Explore Graph Canvas](TASK-ORDER_EXPLORE-GRAPH-CANVAS.md) | OEWN sense IDs verified · Learner review pending | Compare ranked and shuffled placements in [preview_neighbors.py](../../preview_neighbors.py). |
+| [Explore Graph relationship data](TASK-ORDER_EXPLORE-GRAPH-RELATIONSHIP-DATA.md) | OEWN source verified · Neighbor quality needs improvement | Evaluate meaning neighbors and distinguish relationship coverage from dictionary access. |
 | [Explore Graph in Test mode](TASK-ORDER_EXPLORE-GRAPH-TEST-MODE.md) | Implemented | Browse the same tree with definitions hidden. Explain, reveal and self-rate inline. |
 | [Explore Graph status records and labels](TASK-ORDER_EXPLORE-STATUS-RECORDS.md) | Implemented · Previewed at 60×16 and 104×34 | Show each profile's total viewing time per spelling. Color word buttons by exposure and record recall ratings per meaning. |
 | [Shared TUI layout and visual preview](TASK-ORDER_HOME-TUI.md) | Implemented · Native interaction review pending | Center menus, learning screens and results. Preview the full flow with a temporary profile. |

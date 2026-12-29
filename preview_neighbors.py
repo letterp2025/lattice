@@ -1,5 +1,7 @@
 """Explore the offline E5 sample using the same controls as preview_canvas."""
 import argparse
+from collections import defaultdict
+import hashlib
 import json
 from pathlib import Path
 from random import Random
@@ -17,7 +19,20 @@ class Neighbors(CanvasPreview):
     def __init__(self, store):
         self.store = store
         self.data = json.loads(SAMPLE.read_text(encoding="utf-8"))
-        self.records = {k: r for k, r in packs.synsets() if k in self.data["context"]}
+        source = packs.dictionary_dir() / "english-wordnet-2026-json.zip"
+        with source.open("rb") as stream:
+            dictionary_sha256 = hashlib.file_digest(stream, "sha256").hexdigest()
+        if self.data.get("dictionary_sha256") != dictionary_sha256:
+            raise ValueError("This neighbor sample was not built from the installed OEWN archive.")
+        all_records = dict(packs.synsets())
+        self.records = {k: r for k, r in all_records.items() if k in self.data["context"]}
+        self.word_senses = defaultdict(list)
+        for sense, record in all_records.items():
+            for word in record["members"]:
+                if isinstance(word, str):
+                    self.word_senses[word].append(sense)
+        for senses in self.word_senses.values():
+            senses.sort(key=lambda key: (key[-1] != "n", key))
         self.history = []
         self.hidden = self.shuffle = False
         self.method = "context"
@@ -27,10 +42,20 @@ class Neighbors(CanvasPreview):
         self.arrange()
 
     def node(self, key):
-        return Position(self.records[key]["members"][0], key)
+        record = self.records[key]
+        word = record["members"][0]
+        if not record.get("definition"):
+            raise ValueError(f"OEWN meaning {key} has no definition.")
+        return Position(word, key)
 
     def page_title(self):
         return "E5 · " + METHODS[self.method]
+
+    def word_info(self, node):
+        senses = self.word_senses[node.word]
+        ordinal = senses.index(node.sense) + 1
+        pos = packs.POS[self.records[node.sense]["partOfSpeech"]]
+        return f"{pos} · Meaning {ordinal}/{len(senses)} · OEWN"
 
     def toolbar(self):
         return [(18, "X Input", "x"), (27, "V Shuffle" if not self.shuffle else "V Rank", "v"),

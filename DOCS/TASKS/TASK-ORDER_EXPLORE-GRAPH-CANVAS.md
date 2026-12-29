@@ -12,6 +12,14 @@ Run `.\.venv\Scripts\python.exe preview_neighbors.py` after building the sample 
 
 The sample shows the first distinct ASCII spellings up to 11 characters from 240 candidates, using the first member of each synset. This makes the compact comparison possible but excludes valid words and alternate spellings. A production version needs full label support. The original hand-placed preview below remains available.
 
+## Word and definition source
+
+**Verified 2026-12-29.** Every canvas node carries an OEWN synset ID. The visible spelling is a member of that exact synset, and the definition shown in the word panel is read from its OEWN record. The E5 file stores ranked synset IDs and scores. It does not author or replace definitions. Definition, Example and Context are alternate inputs for ranking neighbors.
+
+The word panel shows part of speech, meaning number and OEWN. For example, forest shows `noun · Meaning 1/3 · OEWN`. Bank meanings retain separate IDs and definitions. The sample's river-bank probe shows `Meaning 7/18` with the land definition. Its bank-building probe shows `Meaning 2/18` with the financial building definition. Opening a node follows its synset ID.
+
+The builder verifies the OEWN 2026 archive SHA-256 before embedding. The preview compares the sample's recorded archive hash with the installed dictionary before using the rankings.
+
 ## Try the canvas
 
 Run [preview_canvas.py](../../preview_canvas.py) from the repository root.
@@ -72,7 +80,7 @@ The [relationship-data task order](TASK-ORDER_EXPLORE-GRAPH-RELATIONSHIP-DATA.md
 ## Execution order
 
 1. **Done for layout review.** Build a separate TUI canvas preview using a sample of dictionary meanings. Review label density, word focus and page navigation. Vary positions across pages and keep them stable on return.
-2. **Sample complete.** Generated three input variants with multilingual E5 small.
+2. **Sample complete.** Generated three input variants with multilingual E5 small from OEWN 2026.
 3. **Reviewed, improvements needed.** See the [sample findings](TASK-ORDER_EXPLORE-GRAPH-RELATIONSHIP-DATA.md#first-offline-sample). Compare a larger, less biased candidate pool and a dictionary baseline before choosing a model or building the full pack.
 4. **Comparison available.** Review ranked and shuffled placement with the learner before settling on a layout and page strategy.
 5. Generate and version the full neighbor data for the chosen dictionary release. Measure the output size, generation time, runtime lookup and coverage.
