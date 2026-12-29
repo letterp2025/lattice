@@ -36,7 +36,7 @@ The former Page 2/4 view is available through L. The default JSON map now shares
 
 ## Navigation contract
 
-- Pressing an arrow or clicking a page arrow loads a **different canvas page with different words**. It pans the graph. It does not open the word nearest that arrow or change the active meaning in the upper word panel.
+- The current controls pan immediately. The [arrow selection and resume task](TASK-ORDER_EXPLORE-GRAPH-ARROW-SELECTION-AND-RESUME.md) changes keyboard arrows to select words first and pan at the edge. Clicking a page arrow still pans directly. Panning keeps the active meaning in the upper panel.
 - Each new page must visibly connect to the previous page through one or more shared gateway words or a clear transition marker. Page contents may include new words from relationship JSON. Opening a word is a separate action.
 - Tab or clicking a word selects it. Enter or clicking the selected word opens its exact OEWN sense and changes the active meaning. Search and Random remain explicit ways to change it.
 - Back returns to the prior canvas page and restores its contents and selection. Returning to a page does not alter relationship JSON.
