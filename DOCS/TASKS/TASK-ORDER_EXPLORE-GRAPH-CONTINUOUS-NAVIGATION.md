@@ -1,6 +1,6 @@
 # Task Order: Continuous Explore Graph Navigation
 
-**Status, 2026-12-29:** The full local relationship pack has been generated with 107,535 source senses and a complete 107,535-sense candidate universe. File-integrity and connectivity reporting remain pending. Continuous page generation, route rules, gateway continuity and inventory fallback remain unimplemented.
+**Status, 2026-12-29** — The full local pack has been generated. The [pack check](TASK-ORDER_EXPLORE-GRAPH-RELATIONSHIP-DATA.md#check-the-local-pack) runs separately. The navigation design below is proposed for review. The canvas still has finite pages.
 
 This order defines how complete sense-neighbor data and the canvas route work together. The [relationship-data task order](TASK-ORDER_EXPLORE-GRAPH-RELATIONSHIP-DATA.md) owns the embedding build and its coverage/quality report. This order owns page generation, gateways, transitions, repeats and fallback behavior.
 
@@ -12,9 +12,39 @@ This order defines how complete sense-neighbor data and the canvas route work to
 
 ## Current behavior
 
-The main app and E5 preview both read saved relationship JSON and show at most 32 candidate senses per input method for a meaning with a source record. A missing record is visible and does not silently substitute an authored topic list. `CanvasPanel.adjacent()` still moves only when the target coordinate already exists in `self.pages`; at a missing coordinate, that arrow does nothing. The app does not call the model at learner runtime. The complete pack currently exists only in this working copy; Git retains three tracked full-candidate examples.
+The main app and E5 preview use the same `RelationshipNeighbors` and `CanvasPanel`. Opening a candidate already follows its exact OEWN sense ID. A clean checkout contains three examples. The full pack is local.
 
-The current relationship records connect by OEWN sense ID: a record lists other sense IDs, and opening one of those senses can load its own record. The three forest records prove the data shape, not full dictionary coverage or a continuous journey.
+In the creator's forest screenshot, “Page 3/4” is the center. `arrange()` places eight neighbors around forest, nine to the east, nine to the west and six to the north. That exhausts its 32 IDs. `adjacent()` computes the next coordinate, but `act()` and `render()` require it to exist in the current page dictionary. This explains the absent down arrow even with a full pack.
+
+## Proposed first route
+
+Use one sense as the center of each map location. A **gateway** is a visible neighbor that becomes the center after crossing an edge. Keep the opened word in the upper panel while the learner browses the lower map. Show the map center and the arrival cue in the lower panel.
+
+The following steps use actual IDs from the local `headword` lists. They illustrate the proposed controls. The UI walkthrough remains open.
+
+| Action | Center | Source of the next eight labels |
+|---|---|---|
+| Start | forest n1/3 | `08455525-n.json`, ranks 1–8 |
+| Right via wooded | wooded | `02583261-a.json`, ranks 1–8 |
+| Right via grass-covered | grass-covered | `00211373-s.json`, ranks 1–8 |
+| Left | wooded | Restore its previous group and selection |
+| Left | forest n1/3 | Restore the original view |
+
+### Controls and route rules
+
+1. **Keep all 32 candidates accessible.** Use four groups of eight around the same center. Replace “Page 3/4” with “1–8/32” and clickable previous/next controls, also bound to `[` and `]`. Preserve the current slot order and the explicit Shuffle/Rank toggle. Changing groups stays at the same coordinate.
+2. **Follow a visible ID.** For a fresh move take the neighbor in the matching edge slot. In ranked group one, Up uses rank 1 (forest n2/3), Left rank 2 (dendrology), Right rank 3 (wooded), Down rank 4 (wood n4/4). Mark the destination before moving. Avoid an immediate bounce on a fresh exit by marking the next visible unused candidate in stored order if necessary. Keep every label and rank intact. Allow revisits when alternatives run out.
+3. **Load one destination on demand.** Read the gateway's own file using the same input method. Show its center and first eight neighbors with an arrival cue such as “forest → wooded”. Keep the previous sense out of the candidate list unless the JSON includes it. For example, forest occurs at rank 14 under wooded. Never manufacture the reverse link.
+4. **Remember the map.** Store the first center assigned to each coordinate, its group and selection, and the traversed edges. A return arrow restores the previous location even if the reverse ID is absent. When two routes meet an existing coordinate, label that exit as a map return with its destination. Preserve the existing page. A return is navigation history and makes no similarity claim. Changing groups or shuffling cannot redirect an established exit.
+5. **Separate browsing and opening.** Arrow keys and edge clicks pan. Pause the opened word's timer during browsing. Tab selects. Enter or a node click opens that exact sense, updates the upper panel, resumes normal progress tracking and starts its map. Esc retraces map steps before word history. Preserve Search, Random, Test, History and the meaning picker.
+6. **Handle unavailable data visibly.** Show a missing, empty or invalid record at its own center. If there is no usable outgoing ID, label the forward exit “New area” and choose a stable OEWN inventory entry, preferring an unopened spelling. Keep the jump outside the E5 list. Continue to offer return, Search, Random and explicit OEWN mode. No automatic switch to topic groups, dictionary links or a different E5 method.
+
+### Implementation sequence
+
+1. Let the shared `RelationshipNeighbors` resolve links for a supplied center without changing `tree.pos`. Reuse the existing ID, spelling and input-method handling. Defer scanning the entire folder for **P Next** until requested.
+2. Add a shared route object in `vocabulary_machine` for both launchers. Scope it to the starting sense, input method, dictionary and pack versions. Keep a session map of coordinates and a Back stack. Record the chosen exits because different first paths can reach the same coordinate. Use stable placement from the seed and coordinate. Keep decoded records in a bounded cache. Leave cross-session route persistence open.
+3. Wire `CanvasPanel` rendering and input to the same move operation. Give the text menu equivalent choices. Connect timer pause/resume in `explore.py`. Keep route state out of relationship JSON.
+4. Review the example above, repeated moves in each direction, a square loop, group changes, input changes, ambiguous senses and a three-file checkout. Check saved order, selected node, timers and open counts on return, including keyboard, mouse, compact and plain modes.
 
 ## Goal
 
@@ -29,7 +59,7 @@ The dictionary is finite. “Never the end” means that navigation has no termi
 - Use an OEWN synset ID as the identity of a meaning, not its spelling. This keeps homographs such as the river and financial meanings of *bank* distinct.
 - Keep one versioned relationship record per source sense. Each record contains ordered neighbor sense IDs produced offline by the chosen embedding method, with dictionary/model/version provenance and the English/Vocabulary scope.
 - Link records by sense ID. When a learner opens a neighbor, load that neighbor's own record; do not merge meanings by spelling or store canvas coordinates in the relationship record.
-- Build against the full OEWN 2026 sense set as both query and candidate universe. The current builder uses a fixed 10,008-sense subset, so running it for more target words alone will not provide full candidate coverage.
+- Build against the full OEWN 2026 sense set with `--all`. The separate single-word and single-sense study paths use a 10,008-sense subset.
 - Build the pack in batches with reusable encoded vectors and a resumable process. Benchmark exact ranking on the full set; choose an approximate index only if measured runtime or memory requires it.
 - Preserve candidate order. If route rules depend on score ranges, retain the score with the candidate and review the cutoff behavior; raw scores must not be treated as universal semantic truth.
 
@@ -54,7 +84,7 @@ Keep these sources identifiable in the data and experience:
 3. **Exploration bridge:** a deliberately looser step chosen to lead into another area. Its selection and review rules are still to be defined.
 4. **Inventory continuation:** an honest new-area fallback used when no suitable semantic continuation exists. It must not invent a relationship.
 
-Topic groups may supply deliberate connections when useful, but complete navigation must not depend on manually assigning every meaning to a topic group.
+Authored topic groups belong to the legacy tree comparison. The proposed E5 map follows only the selected JSON list for relationship steps.
 
 ## Finite dictionary, repeats and fallback
 
@@ -69,9 +99,9 @@ Topic groups may supply deliberate connections when useful, but complete navigat
 1. **Record the current boundary.** Review the main canvas at a high-link meaning, a low-link meaning and one with no relationship JSON. Capture which arrows currently stop, confirm missing-record behavior, and verify that authored topic groups are not silently substituted for JSON neighbors.
 2. **Finalize the relationship-pack contract.** In the relationship-data task order, define record/version fields, full-candidate semantics, score/rank storage, reproducible builder settings and the expected file for each OEWN sense.
 3. **Pass the sample quality gate.** Review common/rare, concrete/abstract, ambiguous and varied-part-of-speech meanings. Record close, useful-loose and misleading results. Choose the learner-facing input method and neighbor count, and decide how a farther candidate may be considered as a bridge. Do not infer a universal “weak” cutoff from cosine scores alone. Do not use a full pack as learner-facing data until this review supports the selected method.
-4. **Completed locally, 2026-12-29.** `relationship_builder.py --all` encoded and ranked against the full OEWN 2026 sense set, reused a vector cache, and wrote 107,535 per-sense records. The full output is gitignored except for the three tracked examples. Independent validation is still pending.
-5. **Create a compact pack report.** Report target-sense count and denominator, written/valid/missing records, candidate universe and completeness, unresolved neighbor IDs, isolated meanings and connected-component counts. Keep pack coverage separate from learner exploration coverage and semantic quality.
-6. **Define map state and gateway rules.** Specify how seed, coordinates, active meaning, page contents, Back history and profile persistence interact. Define how the same gateway remains visible across each page boundary and what happens when the map crosses into another area.
+4. **Completed locally, 2026-12-29.** `relationship_builder.py --all` encoded and ranked against the full OEWN 2026 sense set, reused a vector cache, and wrote 107,535 per-sense records. The full output is gitignored except for the three tracked examples.
+5. **Checker implemented.** Review the [pack report](TASK-ORDER_EXPLORE-GRAPH-RELATIONSHIP-DATA.md#check-the-local-pack) for missing records, unresolved IDs and directed reachability. Keep learner exposure and semantic quality separate.
+6. **Proposed for review.** The [first route](#proposed-first-route) defines gateway rules, page contents, session state, return behavior and inventory fallback.
 7. **Implement deterministic on-demand pages.** Use the accepted source-selection rules to create all four adjacent pages, maintain continuity, avoid immediate repeats and use the inventory continuation where no acceptable semantic route exists.
 8. **Integrate without regressing Explore Graph.** Preserve word opening, search, Random, Back, New/Seen colors, accumulated viewing time, definitions, Test mode and History. Page movement alone must not increment word opens or the timer.
 9. **Walk routes and measure the experience.** Navigate all four directions from forest, bank, abstract meanings, low-link meanings and other distinct areas. Measure unique senses/spellings, repeated nodes, sector transitions and the source used for each transition. Review whether the route feels connected and whether farther steps are understandable.

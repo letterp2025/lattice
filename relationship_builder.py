@@ -9,19 +9,16 @@ from time import perf_counter
 
 import numpy as np
 
-from build_canvas_sample import MODEL, OEWN_SHA256, PROBES, REVISION, encode
+from build_canvas_sample import PROBES, encode
 from vocabulary_machine import packs, profile
+from vocabulary_machine.relationship_pack import (
+    DEFAULT_RELATIONSHIP_DIR, INPUT_METHODS, MODEL, NEIGHBOR_COUNT, OEWN_SHA256,
+    REVISION, SUBJECT_ID, SUBMODULE_ID, candidate_set_id, dictionary_records, relationship_record,
+)
 
 RELATIONS = ("hypernym", "similar", "also", "mero_member", "attribute", "entails", "causes")
 CASES = list(dict.fromkeys([*PROBES, "08437235-n", "02095459-a", "01297005-s", "02577165-s"]))
 OUT = Path("build/canvas")
-ROOT = Path(__file__).resolve().parent
-DEFAULT_RELATIONSHIP_DIR = ROOT / "DATA/languages/en/vocabulary/relationships/oewn-2026"
-SUBJECT_ID = "english"
-SUBMODULE_ID = "vocabulary"
-LANGUAGE_ID = "en"
-EMBEDDING_METHOD_ID = "e5-cosine-neighbors-v1"
-INPUT_METHODS = ("definition", "example", "headword")
 
 
 def links(record):
@@ -57,13 +54,6 @@ def model_directory(model_root):
         if (path / "tokenizer.json").is_file() and (path / "onnx/model.onnx").is_file():
             return path
     raise ValueError(f"Could not find the pinned {MODEL} files under {root}.")
-
-
-def dictionary_records():
-    with (packs.dictionary_dir() / "english-wordnet-2026-json.zip").open("rb") as f:
-        if hashlib.file_digest(f, "sha256").hexdigest() != OEWN_SHA256:
-            raise ValueError("Expected OEWN 2026")
-    return dict(packs.synsets())
 
 
 def candidate_vectors(records, model_root):
@@ -129,7 +119,7 @@ def build_relationships(model_root, word=None, sense_id=None, output_dir=None, p
     matrices = {method: np.stack([vec[group[index]] for group in text])
                 for index, method in enumerate(INPUT_METHODS)}
     key_index = {key: index for index, key in enumerate(keys)}
-    candidate_digest = hashlib.sha256("\n".join(keys).encode()).hexdigest()
+    candidate_id = candidate_set_id(keys)
     output_dir.mkdir(parents=True, exist_ok=True)
     written = []
     for key in targets:
@@ -140,42 +130,9 @@ def build_relationships(model_root, word=None, sense_id=None, output_dir=None, p
             scores = matrices[method] @ query_vector
             if key in key_index:
                 scores[key_index[key]] = -np.inf
-            order = np.argsort(-scores, kind="stable")[:32]
+            order = np.argsort(-scores, kind="stable")[:NEIGHBOR_COUNT]
             methods[method] = [keys[index] for index in order]
-        record = records[key]
-        data = {
-            "schema": 1,
-            "learning_scope": {
-                "subject_id": SUBJECT_ID,
-                "submodule_id": SUBMODULE_ID,
-                "language_id": LANGUAGE_ID,
-            },
-            "source": {
-                "dictionary_id": "oewn",
-                "dictionary_version": "2026",
-                "dictionary_sha256": OEWN_SHA256,
-                "source_url": "https://en-word.net/",
-                "release_url": "https://github.com/globalwordnet/english-wordnet/releases/tag/2026-edition",
-                "attribution": "Open English Wordnet 2026 core, by the Open English Wordnet team, derived from Princeton University WordNet.",
-                "license": "CC BY 4.0; underlying Princeton University WordNet licence terms apply.",
-                "sense_id": key,
-                "members": record["members"],
-                "pos": packs.POS[key[-1]],
-                "definition": record["definition"],
-            },
-            "builder": {
-                "method_id": EMBEDDING_METHOD_ID,
-                "model": MODEL,
-                "revision": REVISION,
-                "similarity": "cosine",
-            },
-            "candidate_set": {
-                "id": f"oewn-2026-{candidate_digest[:16]}",
-                "size": len(keys),
-                "complete": False,
-            },
-            "methods": methods,
-        }
+        data = relationship_record(key, records[key], methods, candidate_id, len(keys), complete=False)
         path = output_dir / f"{key}.json"
         path.write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
         written.append(path)
@@ -204,11 +161,11 @@ def full_candidate_vectors(records, model_root):
     if vectors.shape != (len(unique), 384):
         raise ValueError(f"Cached full-set vectors have the wrong shape: {cache}")
     vector_index = {value: index for index, value in enumerate(unique)}
-    candidate_digest = hashlib.sha256("\n".join(keys).encode()).hexdigest()
-    return keys, text, vectors, vector_index, candidate_digest
+    candidate_id = candidate_set_id(keys)
+    return keys, text, vectors, vector_index, candidate_id
 
 
-def stable_top(scores, count=32):
+def stable_top(scores, count=NEIGHBOR_COUNT):
     """Select highest scores, retaining candidate-ID order for exact ties."""
     chosen = np.argpartition(-scores, count - 1, axis=1)[:, :count]
     boundary = np.min(np.take_along_axis(scores, chosen, axis=1), axis=1)
@@ -232,7 +189,7 @@ def complete_record(path, sense_id, candidate_id, candidate_size, candidate_ids)
                 and source.get("dictionary_sha256") == OEWN_SHA256
                 and candidate_set == {"id": candidate_id, "size": candidate_size, "complete": True}
                 and all(isinstance(methods.get(method), list)
-                        and len(methods[method]) == 32
+                        and len(methods[method]) == NEIGHBOR_COUNT
                         and all(value in candidate_ids for value in methods[method])
                         for method in INPUT_METHODS))
     except (OSError, ValueError, AttributeError):
@@ -240,39 +197,7 @@ def complete_record(path, sense_id, candidate_id, candidate_size, candidate_ids)
 
 
 def write_full_record(path, key, record, methods, candidate_id, candidate_size):
-    data = {
-        "schema": 1,
-        "learning_scope": {
-            "subject_id": SUBJECT_ID,
-            "submodule_id": SUBMODULE_ID,
-            "language_id": LANGUAGE_ID,
-        },
-        "source": {
-            "dictionary_id": "oewn",
-            "dictionary_version": "2026",
-            "dictionary_sha256": OEWN_SHA256,
-            "source_url": "https://en-word.net/",
-            "release_url": "https://github.com/globalwordnet/english-wordnet/releases/tag/2026-edition",
-            "attribution": "Open English Wordnet 2026 core, by the Open English Wordnet team, derived from Princeton University WordNet.",
-            "license": "CC BY 4.0; underlying Princeton University WordNet licence terms apply.",
-            "sense_id": key,
-            "members": record["members"],
-            "pos": packs.POS[key[-1]],
-            "definition": record["definition"],
-        },
-        "builder": {
-            "method_id": EMBEDDING_METHOD_ID,
-            "model": MODEL,
-            "revision": REVISION,
-            "similarity": "cosine",
-        },
-        "candidate_set": {
-            "id": candidate_id,
-            "size": candidate_size,
-            "complete": True,
-        },
-        "methods": methods,
-    }
+    data = relationship_record(key, record, methods, candidate_id, candidate_size, complete=True)
     temporary = path.with_suffix(path.suffix + ".tmp")
     temporary.write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     temporary.replace(path)
@@ -282,8 +207,7 @@ def build_all_relationships(model_root, output_dir=None):
     """Build or resume one complete-candidate JSON record for every OEWN sense."""
     started = perf_counter()
     records = dictionary_records()
-    keys, text, vectors, vector_index, candidate_digest = full_candidate_vectors(records, model_root)
-    candidate_id = f"oewn-2026-{candidate_digest[:16]}"
+    keys, text, vectors, vector_index, candidate_id = full_candidate_vectors(records, model_root)
     candidate_ids = set(keys)
     output_dir = output_dir or DEFAULT_RELATIONSHIP_DIR
     output_dir.mkdir(parents=True, exist_ok=True)

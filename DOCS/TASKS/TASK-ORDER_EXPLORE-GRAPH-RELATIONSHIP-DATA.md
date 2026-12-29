@@ -1,6 +1,6 @@
 # Task Order: Explore Graph Relationship Data
 
-**Status, 2026-12-29:** `relationship_builder.py --all` generated the full local OEWN 2026 pack: 107,535 source-sense files, each ranked against all 107,535 senses for the three existing input methods. Generation reported 357,511,702 JSON bytes and took 1,880.9 seconds. The three tracked sample files were refreshed; the remaining generated JSON files are gitignored and remain local. File-integrity and connectivity reporting are pending. Learner-facing quality review remains pending, so this generation does not establish that the candidates form useful learning paths. Explore Graph should remain useful as relationship data grows.
+**Status, 2026-12-29** — `relationship_builder.py --all` generated 107,535 local source files against all 107,535 OEWN 2026 senses. The [standalone checker](#check-the-local-pack) is implemented and the first full scan has started. Final integrity and connectivity results and learner review remain open.
 
 See [Embeddings for Exploratory Learning](../FEATURE_EMBEDDING-EXPLORATION.md) for a plain-language explanation of the method, its current limits and the creator's direction for cross-sector exploration.
 
@@ -10,12 +10,12 @@ The proposed no-dead-end page behavior and its source/fallback requirements are 
 
 ## What the current graph contains
 
-Explore Graph displays connections from two data sources:
+The [main canvas and preview](TASK-ORDER_EXPLORE-GRAPH-JSON-SOURCE.md) show the selected relationship JSON list as emitted. The separate legacy tree comparison displays connections from two sources:
 
 1. **Dictionary relationships** read from OEWN, such as same-meaning members, broader or narrower categories, and part or member relationships. These are relationships present in the dictionary release and supported by the tree implementation.
 2. **Legacy topic groups** stored as named groups with associated properties and word meanings. The current English pack has eight starter groups, manually grouped by Lattice with AI-authored member lists. A member points to an OEWN meaning and can include an example or a prompt override.
 
-The current graph is therefore a combination of dictionary-provided relationships and a smaller authored association layer. It is not a complete map of every possible relationship among the dictionary's words. The existing **Words explored** percentage records learner exposure; it does not measure relationship-data completeness.
+The **Words explored** percentage records learner exposure. Measure relationship data separately against the OEWN sense inventory.
 
 ## Direction
 
@@ -47,7 +47,7 @@ Use a meaning or synset as the node, rather than one vector for a spelling. A si
 
 The proposed application would read a precomputed neighbor pack offline. Rebuilding that pack would use a recorded model, model version, dictionary release and generation method. The [first canvas preview](TASK-ORDER_EXPLORE-GRAPH-CANVAS.md#try-the-canvas) uses fixed positions and skips this step.
 
-Prototype this on a reviewed sample before generating the full OEWN pack. Show the creator the source meaning and proposed neighbors, including weak or misleading examples. Build the full pack only after the sample demonstrates that the branch is useful.
+The creator requested a full local build before broader learner review. Preserve the emitted lists during review.
 
 The model produces one vector per meaning. Comparing those vectors produces a ranked list of meaning IDs and similarity scores. Keep prompt text separate and use a localized static phrase such as **Related meanings** or **What else is close to this idea?** Place similar nodes nearer on the canvas and let the learner move to other pages. Do not split the list into score tiers until sample review shows that the cutoffs are understandable. Custom **If you like…** wording could be authored or generated as a separate feature, but it is not needed for this approach and must not imply a more specific relationship than the data supports.
 
@@ -108,7 +108,7 @@ The official builder writes one file per OEWN sense at `DATA/languages/en/vocabu
 - candidate-set ID and count, so a partial candidate pool is not mistaken for complete relationship coverage;
 - ordered candidate sense IDs under the three embedding input variants.
 
-`preview_neighbors.py` looks for the current OEWN sense ID's file and resolves its neighbors back through OEWN. If no file exists for a meaning, the preview uses the dictionary relationship canvas. The embedding model is not loaded by the preview.
+`preview_neighbors.py` and the main canvas resolve the saved neighbor IDs through OEWN. A missing record is shown explicitly. Switching to OEWN is a user action. The preview runs without the embedding model.
 
 The builder defaults to the repository data folder. A custom `--relationship-dir PATH` can be used instead; the selected profile stores that folder at `data_paths.relationships.english.vocabulary`. `--profile PATH` selects which profile owns the override. The record itself retains its `English/Vocabulary` scope even when the folder is stored elsewhere.
 
@@ -122,7 +122,21 @@ The ordinary `--word` and `--sense-id` paths still use `select(records)` and its
 
 The creator requested a full build before the broader learner-facing review was complete. The run finished successfully with 107,535 source records. Every record declares the complete 107,535-sense candidate universe and stores 32 ranked sense IDs for each of `definition`, `example` and `headword`. The pinned model and OEWN archive checks passed during generation. The three previously tracked sample records were replaced by full-candidate records; 107,532 additional files remain in the local output directory and are ignored by Git. The vector cache is under ignored `build/canvas/`.
 
-The generator's completion count is not yet an independent file-integrity or graph-connectivity report. The next check should emit progress while validating filenames, metadata, candidate IDs and per-method connectivity. Semantic quality of the full output also remains unreviewed. The current records continue to be model suggestions presented as emitted, not verified dictionary relations.
+Generation reported 357,511,702 JSON bytes in 1,880.9 seconds. The independent readback below measures the stored files.
+
+### Check the local pack
+
+Run [`check_relationships.py`](../../check_relationships.py) in the ordinary app environment from the repository root. The checker reads the archived dictionary and the existing JSON files. It requires no model or vector cache. Use `--relationship-dir PATH` for a custom directory. The default is the repository pack regardless of active profile.
+
+```powershell
+.\.venv\Scripts\python.exe check_relationships.py --interval 5 --workers 16
+```
+
+The scan prints progress, valid, missing and invalid counts, throughput, elapsed time and estimated scan time remaining. It announces each connectivity stage. The first background run redirects output to `build/canvas/relationship-check.log` and errors to `build/canvas/relationship-check.err`. Follow it with `Get-Content build/canvas/relationship-check.log -Tail 5 -Wait`.
+
+- The default final report is `build/canvas/relationship-check.json`. Exit code 0 means every expected record passed and no unexpected JSON files were found. A clean checkout with three records will report missing files and exit 1.
+- Check the archive hash, exact filenames, source metadata, learning scope, builder revision, full candidate-set ID and size, and 32 unique, resolved, non-self IDs per method. The builder and checker share the [record format](../../vocabulary_machine/relationship_pack.py). The checker recomputes the expected candidate-set identity from the archive. It does not recompute similarity scores or verify ranking quality.
+- For each input, include the entire sense inventory as nodes. Use outgoing edges only from valid files. Report isolated senses, missing incoming or outgoing links, and the number and largest size of weak components (ignore direction) and strong components (mutual reachability). Count distinct senses reachable along stored links from forest n1/3, including itself. Use `--start SENSE_ID` to choose another origin. The count considers all 32 links at each step. A four-arrow route may reach fewer.
 
 ### Pack build and report requirements
 
@@ -135,9 +149,7 @@ The generator's completion count is not yet an independent file-integrity or gra
 - Review samples across common and rare meanings, parts of speech, concrete and abstract concepts, ambiguous spellings and potential cross-sector steps. Complete coverage does not mean every candidate is useful.
 - Keep a reachable inventory fallback for senses with no acceptable model or dictionary continuation. Do not fabricate an edge to make connectivity statistics look complete.
 
-The main canvas and preview now use the shared relationship-JSON source and display the current sample candidates as emitted. The current sample is partial and is not a complete continuous map. Full-pack generation and its coverage/connectivity report remain owned by this order; gateway continuity and page-state rules are in [Continuous Explore Graph navigation](TASK-ORDER_EXPLORE-GRAPH-CONTINUOUS-NAVIGATION.md).
-
-**Current decision.** Use `relationship_builder.py` as the official offline source for embedding-based candidate-neighbor data. Keep model-suggested proximity distinct from OEWN relations and legacy AI-authored topic groups, and do not label a similarity candidate as a verified relationship. The main canvas shows the current JSON records as emitted; this does not imply complete coverage or verified semantic quality. Before producing the complete neighbor pack, improve sense disambiguation, broaden manual review and keep weak or context-only associations clearly labeled as model suggestions.
+The [continuous navigation order](TASK-ORDER_EXPLORE-GRAPH-CONTINUOUS-NAVIGATION.md#proposed-first-route) owns gateway and page-state rules. Keep all navigation state outside the relationship records.
 
 ### Quality gate
 

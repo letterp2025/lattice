@@ -6,14 +6,9 @@ from pathlib import Path
 from random import Random
 
 from . import packs, profile
-from .canvas_panel import arrange, oewn_pages
+from .canvas_panel import arrange
+from .relationship_pack import DEFAULT_RELATIONSHIP_DIR, LANGUAGE_ID, SUBJECT_ID, SUBMODULE_ID
 from .word_tree import Link
-
-ROOT = Path(__file__).resolve().parents[1]
-DEFAULT_RELATIONSHIP_DIR = ROOT / "DATA/languages/en/vocabulary/relationships/oewn-2026"
-SUBJECT_ID = "english"
-SUBMODULE_ID = "vocabulary"
-LANGUAGE_ID = "en"
 
 METHODS = {
     "definition": "Gloss",

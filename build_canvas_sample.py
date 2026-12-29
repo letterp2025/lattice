@@ -11,13 +11,11 @@ import onnxruntime as ort
 from tokenizers import Tokenizer
 
 from vocabulary_machine import packs
+from vocabulary_machine.relationship_pack import MODEL, OEWN_SHA256, REVISION
 
 PROBES = """08455525-n 09236472-n 02790795-n 04857348-n 05777468-n
 03652230-n 07407383-n 00917783-v 02347796-v 00814485-a 00815538-s
 01760804-s 00086161-r""".split()
-MODEL = "intfloat/multilingual-e5-small"
-REVISION = "614241f622f53c4eeff9890bdc4f31cfecc418b3"
-OEWN_SHA256 = "126d271824ccfb57a991bbdfdf4d73b2662bda54b461a010b1aed83eb2a04597"
 FILES = {
     "tokenizer.json": "0b44a9d7b51c3c62626640cda0e2c2f70fdacdc25bbbd68038369d14ebdf4c39",
     "onnx/model.onnx": "ca456c06b3a9505ddfd9131408916dd79290368331e7d76bb621f1cba6bc8665",
