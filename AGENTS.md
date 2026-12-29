@@ -49,6 +49,8 @@ Ask until the creator accepts them. Always git commit at every turn
 
 ## Working in this repository
 
+- Implement each behavior once in a reusable, callable module. Check for existing code before adding anything. Extend or extract shared functions and classes so the main app, previews, dashboards and scripts call the same implementation. Keep only interface-specific controls and configuration in each caller. Never copy or independently reimplement shared behavior.
+
 - Keep durable plans, decisions, and task orders in Markdown under `DOCS/`.
 - Name every task order under `DOCS/TASKS/` with the `TASK-ORDER_` prefix, and keep the task index named `TASK-ORDER_INDEX.md`.
 - Update the relevant source-of-truth document when a decision changes; link to it instead of creating duplicate explanations.

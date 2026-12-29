@@ -1,6 +1,6 @@
 # Task Order: Continuous Explore Graph Navigation
 
-**Algorithm prototype stress tested; iteration continues.** The [current algorithm](../FEATURE_NAVIGATION_ALGORITHM.md) reached every OEWN sense in three extended walks. The [previous algorithm](../RETIRED/FEATURE_NAVIGATION_ALGORITHM.md) is retired. Learner experience review is tracked separately. Profile-aware repetition, saved map state and integration remain open.
+**Algorithm prototype stress tested; iteration continues.** The [current algorithm](../FEATURE_NAVIGATION_ALGORITHM.md) reached every OEWN sense in three extended walks. The [previous algorithm](../RETIRED/FEATURE_NAVIGATION_ALGORITHM.md) is retired. Learner experience review is tracked separately. Profile-aware repetition, saved map state and integration checks remain open.
 
 ## Algorithm feature definition
 
@@ -32,7 +32,7 @@ Do not infer mastery from an open count or from the number of words displayed. K
 
 The main app and E5 preview use the same `RelationshipNeighbors` and `CanvasPanel`. Opening a candidate already follows its exact OEWN sense ID. A clean checkout contains three examples. The full pack is local.
 
-In the creator's forest screenshot, “Page 3/4” is one finite page in the current canvas. The current implementation splits forest's 32 candidates over those four pages. The arrows only work when an adjacent page already exists in that same fixed collection.
+The former Page 2/4 view is available through L. The default JSON map now shares the dashboard builder across the app and preview. Explicit OEWN relations retain their own pages.
 
 ## Navigation contract
 
@@ -77,7 +77,7 @@ Save enough profile state to reproduce the first path to a coordinate, page cont
 
 ### 8. Integrate into Explore Graph
 
-Once a builder is accepted, use the same factory in the main app and `preview_neighbors.py`. Preserve the exact ordered candidate list, explicit OEWN mode, meanings, search, Random, Test and History. Check timer and profile invariants in this order; native controls and learner walkthroughs belong to the separate learner experience order. Record accepted defaults, remaining limitations and reviewed captures in the navigation guide and README.
+**Integrated, runtime verification pending.** The shared canvas uses the relationship source's map factory by default. Plain mode uses the same route. Verify page movement, Back, mouse selection, the timer, stored lists and profile isolation in both entry points. Saved maps remain open.
 
 ## Acceptance checklist
 

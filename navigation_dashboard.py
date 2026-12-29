@@ -54,8 +54,6 @@ def dashboard(tree, source, settings):
                 panel.act(direction, tree)
         elif action == "escape" and not panel.route.trail:
             tree.back()
-        elif isinstance(action, tuple) and action[1] != panel.selected:
-            panel.selected = action[1]
         else:
             panel.act(action, tree)
         panel.sync(tree)

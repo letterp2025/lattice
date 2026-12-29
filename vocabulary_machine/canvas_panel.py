@@ -79,7 +79,7 @@ def arrange(tree, items):
 class CanvasPanel:
     def __init__(self, source=dictionary_pages, *, map_factory=None):
         self.source = source
-        self.map_factory = map_factory
+        self.map_factory = map_factory or getattr(source, "map_factory", None)
         self.route = None
         self.current = None
         self.pages = {}
@@ -96,10 +96,10 @@ class CanvasPanel:
         key = tree.pos.word, tree.pos.sense
         if self.current == key and not reset:
             return
-        if self.current and not reset:
+        if self.current and not reset and not self.route:
             self.saved[self.current] = self.page, self.selected
         self.current = key
-        if self.map_factory and self.source.method != "dictionary":
+        if self.map_factory and self.source.method != "dictionary" and not self.source.list_view:
             self.route = self.map_factory(tree, self.source)
             self.origin, self.origin_slot = CENTER, 4
             self._show_page()
@@ -122,14 +122,22 @@ class CanvasPanel:
         page = self.route.page
         self.page, self.selected = self.route.point, page.selected
         self.pages = {self.page: {i: (node, False) for i, node in page.nodes.items()}}
-        self.title = "New area" if page.notice.startswith("New area") else "Explore"
+        self.title = (page.notice.split(" - ")[0] if page.notice else
+                      "Resumed" if page.resumed is not None else self.source.map_title)
+
+    def is_page_action(self, action):
+        return action in DIRECTIONS or bool(action == "escape" and self.route and self.route.trail)
+
+    def opens_node(self, action):
+        return action == "enter" or (isinstance(action, tuple) and action[0] == "node"
+                                     and (not self.route or self.selected == action[1]))
 
     def can_move(self, direction):
         return self.route is not None or self.adjacent(direction) in self.pages
 
     def act(self, action, tree):
         self.sync(tree)
-        if self.route and (action in DIRECTIONS or action == "escape" and self.route.trail):
+        if self.route and self.is_page_action(action):
             self.route.page.selected = self.selected
             if action == "escape":
                 self.route.back()
@@ -146,12 +154,14 @@ class CanvasPanel:
         elif action in ("tab", "s-tab"):
             slots = sorted(self.pages[self.page])
             self.selected = slots[(slots.index(self.selected) + (1 if action == "tab" else -1)) % len(slots)]
-        elif action == "enter" or isinstance(action, tuple) and action[0] == "node":
+        elif self.opens_node(action):
             if action != "enter":
                 self.selected = action[1]
             link, _ = self.pages[self.page][self.selected]
             if (link.word, link.sense) != self.current:
                 tree.open(link)
+        elif isinstance(action, tuple) and action[0] == "node":
+            self.selected = action[1]
         elif action == "r":
             word = choice(list(tree.senses))
             tree.open(Link(word, choice(tree.senses[word])))
@@ -194,6 +204,8 @@ class CanvasPanel:
                     put(y, width - 1 if x else 0, "│", PANEL)
         if self.route:
             caption = f"({self.page[0]}, {self.page[1]})"
+            if len(caption) > width - 51:
+                caption = clip(caption, width - 51)
         else:
             pages = sorted(self.pages, key=lambda p: (p[1], p[0]))
             caption = f"Page {pages.index(self.page)+1}/{len(pages)}"
@@ -250,7 +262,9 @@ class CanvasPanel:
                 for x in range(5, width - 4, 8):
                     if all(x < start - 1 or x > start + get_cwidth(text) for start, text, *_ in rows[y]):
                         put(y, x, "·", "#304458")
-        if len(self.pages) == 1 and len(slots) == 1 and hasattr(self.source, "empty_hint") and height >= 10:
+        if self.route and self.route.page.notice and height >= 14:
+            put(height - 2, 2, clip(self.route.page.notice, width - 4), MUTED)
+        elif not self.route and len(self.pages) == 1 and len(slots) == 1 and hasattr(self.source, "empty_hint") and height >= 10:
             hint = self.source.empty_hint(tree)
             if hint:
                 put(height - 2, 2, clip(hint, width - 4), MUTED)

@@ -2,7 +2,7 @@
 
 **Decision** — Generate a page when the learner moves there. Defer building a permanent map of the dictionary until we know which layouts help people explore.
 
-**Prototype** — The [navigation dashboard](../navigation_dashboard.py) plugs a configurable builder into the shared canvas and centers it in wider terminals. The main app and `preview_neighbors.py` still use the original finite layout. The [continuous navigation task order](TASKS/TASK-ORDER_EXPLORE-GRAPH-CONTINUOUS-NAVIGATION.md) tracks algorithm work and integration; the [learner experience task order](TASKS/TASK-ORDER_EXPLORE-GRAPH-LEARNER-EXPERIENCE.md) tracks learner review.
+**Shared navigation** — The [navigation dashboard](../navigation_dashboard.py) plugs a configurable builder into the shared canvas and centers it in wider terminals. The app and `preview_neighbors.py` use the same builder by default through RelationshipNeighbors.map_factory. Press L to inspect the full stored list and L again to start a fresh map. Plain mode offers the same choices. Explicit OEWN relations use fixed pages. Shuffle disables incoming lookup. The [continuous navigation task order](TASKS/TASK-ORDER_EXPLORE-GRAPH-CONTINUOUS-NAVIGATION.md) tracks algorithm work and integration; the [learner experience task order](TASKS/TASK-ORDER_EXPLORE-GRAPH-LEARNER-EXPERIENCE.md) tracks learner review.
 
 ## What happens when you press Right?
 
@@ -58,7 +58,7 @@ Explore stores progress in `<profile>/learning/explore-en-oewn-2026.sqlite3`. [E
 | Which specific meaning did they check? | [Store.rate](../vocabulary_machine/explore_progress.py#L137) updates `meanings` by spelling and sense ID and saves each explanation and rating in `attempts`. [Store.history](../vocabulary_machine/explore_progress.py#L157) reads them back. |
 | How many words have they opened? | [Store.coverage](../vocabulary_machine/explore_progress.py#L170) counts distinct spellings in `words`. It cannot tell which of the three forest meanings were viewed individually. |
 
-The profile has no history of pages passed or every node displayed. A word appearing on screen must not count as an opening. [Explore dispatch](../vocabulary_machine/explore.py#L189) calls `show` when the opened position changes. The existing timer can continue while panning. Before learner rollout, pause it during map browsing and verify that page movement adds neither opens nor viewing time. Keep any future map persistence separate from spelling visits and recall history.
+The profile has no history of pages passed or every node displayed. A word appearing on screen must not count as an opening. [Explore dispatch](../vocabulary_machine/explore.py#L189) calls `show` when the opened position changes. Page movement now pauses the timer. Verification of profile counts and elapsed time remains open. Keep any future map persistence separate from spelling visits and recall history.
 
 ## Can the learner get everywhere from forest?
 

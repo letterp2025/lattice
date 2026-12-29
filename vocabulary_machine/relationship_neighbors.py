@@ -9,6 +9,7 @@ from random import Random
 
 from . import packs, profile
 from .canvas_panel import arrange
+from .navigation_map import build_map
 from .relationship_pack import DEFAULT_RELATIONSHIP_DIR, LANGUAGE_ID, SUBJECT_ID, SUBMODULE_ID
 from .word_tree import Link
 
@@ -32,7 +33,8 @@ def relationship_directory(root=None):
 class RelationshipNeighbors:
     """Read ranked sense IDs from relationship JSON and render them on the canvas."""
 
-    extra_keys = ("v", "p", "x")
+    map_factory = staticmethod(build_map)
+    extra_keys = ("v", "p", "x", "l")
 
     def __init__(self, root=None):
         self.directory = relationship_directory(root)
@@ -42,6 +44,7 @@ class RelationshipNeighbors:
             self.dictionary_sha256 = hashlib.file_digest(stream, "sha256").hexdigest()
         self.method = "headword"
         self.shuffle = False
+        self.list_view = False
         self.probe = 0
 
     @cached_property
@@ -84,14 +87,23 @@ class RelationshipNeighbors:
         return self.data[sense_id]
 
     def toolbar(self, tree):
-        controls = [(29, "X Input", "x")]
+        controls = [(26, "X Input", "x")]
+        if self.method != "dictionary":
+            controls.append((35, "L Map" if self.list_view else "L List", "l"))
         if self.has_probes:
-            controls.append((39, "P Next", "p"))
-        data = self.sense_data(tree.pos.sense)
+            controls.append((42, "P Next", "p"))
+        try:
+            data = self.sense_data(tree.pos.sense)
+        except (OSError, ValueError):
+            data = None
         if (self.method != "dictionary" and data
                 and isinstance(data.get("methods", {}).get(self.method), list)):
-            controls.append((17, "V Shuffle" if not self.shuffle else "V Rank", "v"))
+            controls.append((16, "V Shuffle" if not self.shuffle else "V Rank", "v"))
         return controls
+
+    @property
+    def map_title(self):
+        return "E5 · " + METHODS[self.method]
 
     def __call__(self, tree):
         links = self.links(tree)
@@ -104,7 +116,7 @@ class RelationshipNeighbors:
             elif not data.get("methods", {}).get(self.method):
                 title = "E5 · no candidates"
             else:
-                title = "E5 · " + METHODS[self.method]
+                title = self.map_title
         return arrange(tree, [(link, False) for link in links]), title
 
     def links(self, tree):
@@ -162,7 +174,9 @@ class RelationshipNeighbors:
         return None
 
     def act(self, action, tree):
-        if action == "v" and self.method != "dictionary":
+        if action == "l" and self.method != "dictionary":
+            self.list_view = not self.list_view
+        elif action == "v" and self.method != "dictionary":
             self.shuffle = not self.shuffle
         elif action == "x":
             methods = list(METHODS)

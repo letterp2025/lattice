@@ -186,8 +186,11 @@ def screen(tree, progress, canvas=None):
         stop_auto_reveal()
         if canvas and action in ("+", "all", "n"):
             return
+        if canvas and canvas.is_page_action(action):
+            progress.pause()
+        opening = canvas and canvas.opens_node(action)
         if canvas and canvas.act(action, tree):
-            if previous != (tree.pos.word, tree.pos.sense):
+            if opening or previous != (tree.pos.word, tree.pos.sense):
                 progress.show(tree.pos)
             return
         if isinstance(action, tuple):
@@ -398,11 +401,14 @@ def text_menu(tree, progress):
 def text_canvas_menu(tree, progress, canvas):
     """Keep the JSON-backed neighbor flow when a terminal uses text prompts."""
     from .relationship_neighbors import METHODS
+    from .navigation_map import DIRECTIONS
 
     source = canvas.source
     while True:
         canvas.sync(tree)
-        links = source.links(tree)
+        route = canvas.route
+        links = ([link for _, link in sorted(route.page.nodes.items())]
+                 if route else source.links(tree))
         options = {}
         for index, link in enumerate(links):
             senses = tree.senses.get(link.word, ())
@@ -416,7 +422,11 @@ def text_canvas_menu(tree, progress, canvas):
         options["input"] = f"Input method  {METHODS[source.method]}"
         if source.method != "dictionary" and links:
             options["shuffle"] = "Restore ranked order" if source.shuffle else "Shuffle placement"
-        if source.probes:
+        if source.method != "dictionary":
+            options["list"] = "Stored candidates" if route else "Continuous map"
+        if route:
+            options.update((direction, f"Page {direction}") for direction in DIRECTIONS)
+        if source.has_probes:
             options["probe"] = "Next prepared meaning"
         _, record = progress.status(tree.pos.word, tree.pos.sense)
         if tree.testing:
@@ -428,28 +438,27 @@ def text_canvas_menu(tree, progress, canvas):
 
         explored, percentage = progress.coverage(len(tree.senses))
         definition = "Definition hidden (Test mode)." if tree.testing else tree.definition
+        location = str(canvas.page) if route else f"{len(links)} stored candidates"
         prompt = (f"Words explored  {explored:,} / {len(tree.senses):,}  ·  {percentage:.4f}%\n"
                   f"{tree.pos.word}  {tree.info}  ·  {status_line(progress, tree.pos.word, tree.pos.sense)}\n"
-                  f"{definition}\n{len(links)} stored candidates  ·  {canvas.title}")
-        hint = source.empty_hint(tree)
-        if hint and not links:
+                  f"{definition}\n{location}  ·  {canvas.title}")
+        hint = route.page.notice if route else source.empty_hint(tree)
+        if hint and (route or not links):
             prompt += "\n" + hint
         action = terminal.menu("Explore Graph", prompt, options, True)
         if action.startswith("neighbor-"):
             return "neighbor", links[int(action.removeprefix("neighbor-"))]
-        if action == "input":
-            source.act("x", tree)
-            canvas.sync(tree, reset=True)
-        elif action == "shuffle":
-            source.act("v", tree)
-            canvas.sync(tree, reset=True)
-        elif action == "probe":
-            source.act("p", tree)
-            canvas.sync(tree, reset=True)
+        controls = {"input": "x", "shuffle": "v", "probe": "p", "list": "l", "random": "r"}
+        key = "escape" if action == "back" else action
+        if route and canvas.is_page_action(key):
+            progress.pause()
+            canvas.act(key, tree)
+        elif action in controls:
+            canvas.act(controls[action], tree)
+            if action in ("probe", "random"):
+                progress.show(tree.pos)
         elif action == "test":
             tree.testing = not tree.testing
-        elif action == "random":
-            tree.surprise()
         elif action == "search":
             return "/"
         elif action in ("explain", "history"):
