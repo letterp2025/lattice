@@ -8,7 +8,7 @@ The finite-page boundary and no-dead-end goal are recorded in [Continuous Explor
 
 ## Try the similarity preview
 
-Run `relationship_builder.py --word forest` in the embedding-builder environment to create one JSON file for each OEWN sense of that spelling under `DATA/languages/en/vocabulary/relationships/oewn-2026/`, then run `preview_neighbors.py` in the app environment. Use `--sense-id ID` to build one meaning. The preview reads saved per-sense ranks from the repository default or the active profile's custom English/Vocabulary relationship folder. Click a word or use Tab and Enter to rebuild the local map around that meaning. Esc retraces your steps. Arrows change pages. T hides the definition.
+Run `relationship_builder.py --word forest` in the embedding-builder environment to create one JSON file for each OEWN sense of that spelling under `DATA/languages/en/vocabulary/relationships/oewn-2026/`, then run `navigation_dashboard.py` in the app environment. Use `--sense-id ID` to build one meaning. The preview reads saved per-sense ranks from the repository default or the active profile's custom English/Vocabulary relationship folder. Click a word or use Tab and Enter to rebuild the local map around that meaning. Esc retraces your steps. Arrows change pages. T hides the definition.
 
 - **P Next** cycles through 13 probes beginning with forest, river bank and bank building.
 - **X Input** switches between Gloss, Example, Word and OEWN. Each starts on the central page.
@@ -102,7 +102,7 @@ The [relationship-data task order](TASK-ORDER_EXPLORE-GRAPH-RELATIONSHIP-DATA.md
 - [`canvas_panel.py`](../../vocabulary_machine/canvas_panel.py) renders and navigates the 2D canvas.
 - [`graph_ui.py`](../../vocabulary_machine/graph_ui.py) holds shared styles, clipping, framing and wrapping.
 
-`explore.py` coordinates these panels and the profile store. `preview_graph.py`, `preview_canvas.py` and `preview_neighbors.py` use that same screen, so their word and status panels use the selected OEWN sense and saved exposure totals. The main Vocabulary route opens the canvas; `preview_graph.py` remains the tree comparison. The app reads prepared JSON offline.
+`explore.py` coordinates these panels and the profile store. `preview_graph.py`, `preview_canvas.py` and `navigation_dashboard.py` use that same screen, so their word and status panels use the selected OEWN sense and saved exposure totals. The main Vocabulary route opens the canvas; `preview_graph.py` remains the tree comparison. The app reads prepared JSON offline.
 
 **Reviewed captures** were regenerated under ignored `build/review-shared-tree/`, `build/review-shared-canvas/` and `build/review-shared-e5/` at 104×34 and 60×16. The bank walkthrough displays the selected river meaning (7/18), scrolls through all meanings, and opens the financial institution meaning (4/18) by its OEWN ID. The compact layout also marks repeated spellings such as `bank n4/18` and `bank v15/18` separately.
 
@@ -126,7 +126,7 @@ Use a configurable shared model directory outside the checkout. The [encoder](..
 .\build\embedding-prototype-venv\Scripts\python.exe relationship_builder.py --sense-id 08455525-n --model-root $env:LATTICE_MODEL_ROOT
 .\build\embedding-prototype-venv\Scripts\python.exe relationship_builder.py --word forest --relationship-dir $env:LATTICE_RELATIONSHIP_DIR --profile $env:LATTICE_PROFILE --model-root $env:LATTICE_MODEL_ROOT
 .\.venv\Scripts\python.exe relationship_builder.py --evaluate --model-root $env:LATTICE_MODEL_ROOT
-.\.venv\Scripts\python.exe preview_neighbors.py --capture build\neighbors
+.\.venv\Scripts\python.exe navigation_dashboard.py --capture build\neighbors
 ```
 
 The builder writes `<OEWN sense ID>.json` files with English/Vocabulary scope metadata. `--word` and `--sense-id` retain the 10,008-sense study candidate pool; `--all` builds records against the complete OEWN 2026 sense set, reusing vectors under ignored `build/canvas/` and resuming from completed records. The local full output is not committed as 107,535 individual files. A future distribution method for that pack remains open.

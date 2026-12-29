@@ -14,7 +14,7 @@ An embedding is not itself a graph, a relationship label, or a journey plan. A g
 
 ## What Lattice has tried
 
-The official offline relationship builder uses multilingual E5 small at the recorded revision in [`relationship_builder.py`](../relationship_builder.py). It creates vectors from OEWN 2026 senses, ranks candidate senses, and saves relationship records under `DATA/languages/en/vocabulary/relationships/oewn-2026/`. `--all` generated a full local pack; only three source records are tracked by Git. The model runs while preparing the data. The main canvas and `preview_neighbors.py` use the same shared reader to display the saved neighbors. Continuous route behavior remains tracked in the Explore Graph task orders.
+The official offline relationship builder uses multilingual E5 small at the recorded revision in [`relationship_builder.py`](../relationship_builder.py). It creates vectors from OEWN 2026 senses, ranks candidate senses, and saves relationship records under `DATA/languages/en/vocabulary/relationships/oewn-2026/`. `--all` generated a full local pack; only three source records are tracked by Git. The model runs while preparing the data. The main canvas and `navigation_dashboard.py` use the same shared reader to display the saved neighbors. Continuous route behavior remains tracked in the Explore Graph task orders.
 
 ## Data flow in the official relationship builder
 
@@ -79,7 +79,7 @@ The first array item is the highest-ranked candidate for that method; later item
 
 The builder's default folder is in the repository. `--relationship-dir PATH` can place relationship files elsewhere. When that option is used, the builder saves the path in the selected profile at `data_paths.relationships.english.vocabulary`; the preview reads that profile setting. `--profile PATH` selects the profile explicitly. Without an override, the repository folder remains the default and no user-specific path is stored.
 
-### 5. `preview_neighbors.py` resolves the IDs for display
+### 5. `navigation_dashboard.py` resolves the IDs for display
 
 The preview chooses the relationship folder from the active profile or the repository default. When a word meaning is open, it uses that meaning's OEWN synset ID to open the matching JSON file. It verifies the file's OEWN archive hash and learning scope, then looks up each neighbor ID in OEWN, obtains a member spelling, and passes the resulting word-and-sense links to the shared canvas renderer. The renderer shows the selected sense's OEWN definition.
 

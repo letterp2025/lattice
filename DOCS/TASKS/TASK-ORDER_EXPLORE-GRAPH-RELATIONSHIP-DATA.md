@@ -108,7 +108,7 @@ The official builder writes one file per OEWN sense at `DATA/languages/en/vocabu
 - candidate-set ID and count, so a partial candidate pool is not mistaken for complete relationship coverage;
 - ordered candidate sense IDs under the three embedding input variants.
 
-`preview_neighbors.py` and the main canvas resolve the saved neighbor IDs through OEWN. A missing record is shown explicitly. Switching to OEWN is a user action. The preview runs without the embedding model.
+`navigation_dashboard.py` and the main canvas resolve the saved neighbor IDs through OEWN. A missing record is shown explicitly. Switching to OEWN is a user action. The preview runs without the embedding model.
 
 The builder defaults to the repository data folder. A custom `--relationship-dir PATH` can be used instead; the selected profile stores that folder at `data_paths.relationships.english.vocabulary`. `--profile PATH` selects which profile owns the override. The record itself retains its `English/Vocabulary` scope even when the folder is stored elsewhere.
 

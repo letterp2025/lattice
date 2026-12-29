@@ -3,13 +3,14 @@
 import hashlib
 import json
 from collections import OrderedDict
+from dataclasses import replace
 from functools import cached_property
 from pathlib import Path
 from random import Random
 
 from . import packs, profile
 from .canvas_panel import arrange
-from .navigation_map import build_map
+from .navigation_map import MapSettings, build_map
 from .relationship_pack import DEFAULT_RELATIONSHIP_DIR, LANGUAGE_ID, SUBJECT_ID, SUBMODULE_ID
 from .word_tree import Link
 
@@ -33,16 +34,20 @@ def relationship_directory(root=None):
 class RelationshipNeighbors:
     """Read ranked sense IDs from relationship JSON and render them on the canvas."""
 
-    map_factory = staticmethod(build_map)
-    extra_keys = ("v", "p", "x", "l")
+    def map_factory(self, tree):
+        return build_map(tree, self, self.settings)
 
-    def __init__(self, root=None):
+    extra_keys = ("v", "p", "x", "l", "g", "b", "z", "i")
+
+    def __init__(self, root=None, *, method="headword", settings=MapSettings(), inspect_map=False):
         self.directory = relationship_directory(root)
         self.data = OrderedDict()
         source = packs.dictionary_dir() / "english-wordnet-2026-json.zip"
         with source.open("rb") as stream:
             self.dictionary_sha256 = hashlib.file_digest(stream, "sha256").hexdigest()
-        self.method = "headword"
+        self.method = method
+        self.settings = settings
+        self.inspect_map = inspect_map
         self.shuffle = False
         self.list_view = False
         self.probe = 0
@@ -90,6 +95,8 @@ class RelationshipNeighbors:
         controls = [(26, "X Input", "x")]
         if self.method != "dictionary":
             controls.append((35, "L Map" if self.list_view else "L List", "l"))
+        if self.method != "dictionary" and not self.list_view:
+            controls.append((49, "I", "i"))
         if self.has_probes:
             controls.append((42, "P Next", "p"))
         try:
@@ -174,7 +181,13 @@ class RelationshipNeighbors:
         return None
 
     def act(self, action, tree):
-        if action == "l" and self.method != "dictionary":
+        if action == "g":
+            self.settings = replace(self.settings, overlap=self.settings.overlap % 3 + 1)
+        elif action == "b":
+            self.settings = replace(self.settings, batch=self.settings.batch % 8 + 1)
+        elif action == "z":
+            return True
+        elif action == "l" and self.method != "dictionary":
             self.list_view = not self.list_view
         elif action == "v" and self.method != "dictionary":
             self.shuffle = not self.shuffle

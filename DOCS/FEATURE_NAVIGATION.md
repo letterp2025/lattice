@@ -2,7 +2,7 @@
 
 **Decision** — Generate a page when the learner moves there. Defer building a permanent map of the dictionary until we know which layouts help people explore.
 
-**Shared navigation** — The [navigation dashboard](../navigation_dashboard.py) plugs a configurable builder into the shared canvas and centers it in wider terminals. The app and `preview_neighbors.py` use the same builder by default through RelationshipNeighbors.map_factory. Press L to inspect the full stored list and L again to start a fresh map. Plain mode offers the same choices. Explicit OEWN relations use fixed pages. Shuffle disables incoming lookup. The [continuous navigation task order](TASKS/TASK-ORDER_EXPLORE-GRAPH-CONTINUOUS-NAVIGATION.md) tracks algorithm work and integration; the [learner experience task order](TASKS/TASK-ORDER_EXPLORE-GRAPH-LEARNER-EXPERIENCE.md) tracks learner review.
+**Shared navigation** — The [navigation dashboard](../navigation_dashboard.py) plugs a configurable builder into the shared canvas and centers it in wider terminals. Both launch the same Explore screen. Press I in the app to show the dashboard controls and selected source details. The dashboard starts with details visible and saves progress only in a temporary directory. Press L to inspect the full stored list and L again to start a fresh map. Plain mode offers the same choices. Explicit OEWN relations use fixed pages. Shuffle disables incoming lookup. The [continuous navigation task order](TASKS/TASK-ORDER_EXPLORE-GRAPH-CONTINUOUS-NAVIGATION.md) tracks algorithm work and integration; the [learner experience task order](TASKS/TASK-ORDER_EXPLORE-GRAPH-LEARNER-EXPERIENCE.md) tracks learner review.
 
 ## What happens when you press Right?
 
@@ -26,26 +26,24 @@ Run from the checkout in a terminal at least 60 columns wide and 16 rows tall. F
 | Esc | Retrace a page step, then go back through opened words |
 | G | Carry one, two or three shared words across an edge |
 | B | Read one to eight candidates from each source before switching lists |
-| X | Cycle Word, Gloss and Example |
-| R / Q | Reset the map for the open meaning / quit |
+| X | Cycle Word, OEWN, Gloss and Example |
+| Z / R / Q | Reset the map / open a random meaning / quit |
 
-Changing G, B or X replays the current path from the opened sense. Try Right twice and Down once, then change G. Compare how many words repeat and whether you can see how the pages connect. Reset discards cached pages. The dashboard uses no learner progress database.
+Changing G, B or X replays the current path from the opened sense. Try Right twice and Down once, then change G. Compare how many words repeat and whether you can see how the pages connect. Reset discards cached pages. Use `--plain` for text controls or `--capture build/neighbors` for simulated captures. Compact screens show as many detail rows as fit.
 
 ### Plug the builder into a canvas
 
 ```python
-from functools import partial
 from vocabulary_machine.canvas_panel import CanvasPanel
-from vocabulary_machine.navigation_map import MapSettings, build_map
+from vocabulary_machine.navigation_map import MapSettings
 from vocabulary_machine.relationship_neighbors import RelationshipNeighbors
 
-factory = partial(build_map, settings=MapSettings(overlap=2, batch=1))
-canvas = CanvasPanel(RelationshipNeighbors(), map_factory=factory)
+canvas = CanvasPanel(RelationshipNeighbors(settings=MapSettings(overlap=2, batch=1)))
 ```
 
 - [MapSettings and NavigationMap](../vocabulary_machine/navigation_map.py) own the experimental layout, generated pages and movement history. Change the algorithm here. The builder receives a starting link, an ordered neighbor reader and an inventory iterator.
 - [RelationshipNeighbors.links_for](../vocabulary_machine/relationship_neighbors.py#L127) resolves a source meaning without opening it. It uses the same JSON reader as Explore and the preview.
-- [CanvasPanel](../vocabulary_machine/canvas_panel.py#L80) accepts a map factory. The dashboard supplies settings and handles comparison controls. Page generation stays outside the dashboard.
+- [CanvasPanel](../vocabulary_machine/canvas_panel.py#L80) uses the source map factory and handles comparison controls for both launchers. Page generation stays outside the dashboard.
 
 ## What the learner profile already remembers
 

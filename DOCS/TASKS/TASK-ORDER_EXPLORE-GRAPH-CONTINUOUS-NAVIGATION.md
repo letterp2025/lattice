@@ -32,7 +32,7 @@ Do not infer mastery from an open count or from the number of words displayed. K
 
 The main app and E5 preview use the same `RelationshipNeighbors` and `CanvasPanel`. Opening a candidate already follows its exact OEWN sense ID. A clean checkout contains three examples. The full pack is local.
 
-The former Page 2/4 view is available through L. The default JSON map now shares the dashboard builder across the app and preview. Explicit OEWN relations retain their own pages.
+The former Page 2/4 view is available through L. The default JSON map now shares the dashboard builder across the app and dashboard. Explicit OEWN relations retain their own pages.
 
 ## Navigation contract
 
@@ -47,7 +47,7 @@ The former Page 2/4 view is available through L. The default JSON map now shares
 
 ### 1. Preview navigation
 
-**Partly tested.** Simulated panel checks on forest and both bank senses at 60x9 and 100x27 canvas sizes exercised Right, Down, Left, Up and Back. All four arrow targets and nine nodes were present. The open meaning stayed fixed and the square restored its page and selection. The dashboard now offsets its content to center in terminals wider than 100 columns; native terminal review is tracked separately.
+**Partly tested.** Simulated panel checks on forest and both bank senses at 60x9 and 100x27 canvas sizes exercised Right, Down, Left, Up and Back. All four arrow targets and nine nodes were present. The open meaning stayed fixed and the square restored its page and selection. The dashboard now uses the main Explore screen and its centered layout; native terminal review is tracked separately.
 
 Temporary three-file, empty-list, malformed and missing-record cases each completed 100 Right moves and 100 Back steps. All restored the initial page. The three-file case entered a labeled inventory page on move 13 after using available branches. The other three cases did so on move one.
 
@@ -77,7 +77,7 @@ Save enough profile state to reproduce the first path to a coordinate, page cont
 
 ### 8. Integrate into Explore Graph
 
-**Integrated, runtime verification pending.** The shared canvas uses the relationship source's map factory by default. Plain mode uses the same route. Verify page movement, Back, mouse selection, the timer, stored lists and profile isolation in both entry points. Saved maps remain open.
+**Integrated, runtime verification pending.** Retired the separate neighbor launcher and dashboard screen. The dashboard now supplies initial settings and temporary progress to Explore. Both use the [same controls](../FEATURE_NAVIGATION.md#try-and-adjust-the-builder). Verify G/B replay, X across OEWN, Z reset, I details and hidden definitions in Test mode. The shared canvas uses the relationship source's map factory by default. Plain mode uses the same route. Verify page movement, Back, mouse selection, the timer, stored lists and profile isolation in both entry points. Saved maps remain open.
 
 ## Acceptance checklist
 
@@ -86,8 +86,8 @@ Save enough profile state to reproduce the first path to a coordinate, page cont
 - [x] Verify continuous movement, a shared-sense crossing rule and stable returns in automated routes.
 - [x] Verify access to deeper ranks and incoming links, with exact coverage claims supported by evidence.
 - [ ] Verify progress, profile isolation and restored maps.
-- [ ] Compare the main app and preview at 60x16, 104x34 and in plain mode. Check the same sense and method against JSON IDs and ranks, including ambiguous spellings, shuffle reset, missing records and explicit OEWN selection.
-- [ ] Confirm equivalent behavior across app, preview and plain mode offline.
+- [ ] Compare the main app and dashboard at 60x16, 104x34 and in plain mode. Check the same sense and method against JSON IDs and ranks, including ambiguous spellings, shuffle reset, missing records and explicit OEWN selection.
+- [ ] Confirm equivalent behavior across app, dashboard and plain mode offline.
 
 ## Decisions still open
 

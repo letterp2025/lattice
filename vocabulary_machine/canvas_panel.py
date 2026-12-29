@@ -77,15 +77,16 @@ def arrange(tree, items):
 
 
 class CanvasPanel:
-    def __init__(self, source=dictionary_pages, *, map_factory=None):
+    def __init__(self, source=dictionary_pages):
         self.source = source
-        self.map_factory = map_factory or getattr(source, "map_factory", None)
+        self.map_factory = getattr(source, "map_factory", None)
         self.route = None
         self.current = None
         self.pages = {}
         self.page = CENTER
         self.selected = 4
         self.saved = {}
+        self.replay = ()
 
     def navigation(self):
         return [(MUTED, "↑", "up"), (MUTED, "↓", "down"), (MUTED, "←", "left"),
@@ -98,9 +99,14 @@ class CanvasPanel:
             return
         if self.current and not reset and not self.route:
             self.saved[self.current] = self.page, self.selected
+        if self.current != key:
+            self.replay = ()
         self.current = key
         if self.map_factory and self.source.method != "dictionary" and not self.source.list_view:
-            self.route = self.map_factory(tree, self.source)
+            self.route = self.map_factory(tree)
+            for direction in self.replay:
+                self.route.move(direction)
+            self.replay = ()
             self.origin, self.origin_slot = CENTER, 4
             self._show_page()
             return
@@ -135,8 +141,48 @@ class CanvasPanel:
     def can_move(self, direction):
         return self.route is not None or self.adjacent(direction) in self.pages
 
+    def map_details(self, tree):
+        route = self.route
+        page = route.page
+        node = page.nodes[self.selected]
+        if self.selected in page.sources:
+            parent, rank = page.sources[self.selected]
+            if self.source.shuffle:
+                rank = self.source.sense_data(parent.sense)["methods"][self.source.method].index(node.sense) + 1
+            if self.selected in page.incoming:
+                detail = f"Incoming · {node.word} #{rank} → {parent.word}"
+            else:
+                detail = f"{parent.word} #{rank} → {node.word}"
+        elif self.selected == page.resumed:
+            detail = f"Resumed · {node.word}"
+        elif self.selected in page.shared:
+            detail = f"Shared · {node.word}"
+        else:
+            detail = f"{'Start' if route.point == (0, 0) else 'Inventory'} · {node.word}"
+        mode = "Both directions" if route.incoming else "Outgoing only"
+        status = f"{mode} · {len(route.shown):,} senses on map"
+        if page.resumed is not None:
+            status = f"Resumed from {page.nodes[page.resumed].word} · {mode}"
+        elif page.notice:
+            status = page.notice
+        settings = route.settings
+        controls = [(LABEL, f"G Shared {settings.overlap}  ", "g"),
+                    (LABEL, f"B Batch {settings.batch}  ", "b"), (LABEL, "Z Reset  ", "z"),
+                    (LABEL, "I Hide", "i")]
+        summary = f"{len(route.pages)} pages | {len(route.trail)} steps | {status}"
+        rows = [controls, [(MUTED, summary, None)], [(GROUP, f"{node.sense}  {detail}", None)]]
+        if not tree.testing:
+            rows.append([(MUTED, " ".join(tree.records[node.sense]["definition"]), None)])
+        return rows
+
     def act(self, action, tree):
         self.sync(tree)
+        if self.map_factory and action in ("g", "b", "z", "i"):
+            if not self.route:
+                return True
+            if action == "i":
+                self.source.inspect_map = not self.source.inspect_map
+                return True
         if self.route and self.is_page_action(action):
             self.route.page.selected = self.selected
             if action == "escape":
@@ -168,6 +214,11 @@ class CanvasPanel:
         elif action == "escape" and self.page != self.origin:
             self.page, self.selected = self.origin, self.origin_slot
         elif hasattr(self.source, "act") and self.source.act(action, tree):
+            if action in ("g", "b", "x"):
+                if self.route:
+                    self.replay = self.route.trail
+            else:
+                self.replay = ()
             self.sync(tree, reset=True)
         else:
             return False
@@ -178,6 +229,14 @@ class CanvasPanel:
         title = self.title(self.page) if callable(self.title) else self.title
         if height < 4:
             return [[(MUTED, clip(title, width), None)]] if height > 0 else []
+        footer = []
+        if self.route and self.source.inspect_map and height >= 7:
+            footer = self.map_details(tree)[:height - 6]
+            for i, row in enumerate(footer):
+                if len(row) == 1:
+                    style, text, action = row[0]
+                    footer[i] = [(style, clip(text, width), action)]
+            height -= len(footer)
         slots = self.pages[self.page]
         rows = [[] for _ in range(height)]
 
@@ -277,4 +336,4 @@ class CanvasPanel:
                 line.append((style, text, action))
                 cursor = x + get_cwidth(text)
             result.append(line)
-        return result
+        return result + footer

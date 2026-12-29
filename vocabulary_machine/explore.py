@@ -426,6 +426,11 @@ def text_canvas_menu(tree, progress, canvas):
             options["list"] = "Stored candidates" if route else "Continuous map"
         if route:
             options.update((direction, f"Page {direction}") for direction in DIRECTIONS)
+            options["i"] = "Hide map details" if source.inspect_map else "Show map details"
+            if source.inspect_map:
+                for _, label, key in canvas.map_details(tree)[0]:
+                    if key != "i":
+                        options[key] = label.strip()
         if source.has_probes:
             options["probe"] = "Next prepared meaning"
         _, record = progress.status(tree.pos.word, tree.pos.sense)
@@ -443,6 +448,9 @@ def text_canvas_menu(tree, progress, canvas):
                   f"{tree.pos.word}  {tree.info}  ·  {status_line(progress, tree.pos.word, tree.pos.sense)}\n"
                   f"{definition}\n{location}  ·  {canvas.title}")
         hint = route.page.notice if route else source.empty_hint(tree)
+        if route and source.inspect_map:
+            for row in canvas.map_details(tree)[1:]:
+                prompt += "\n" + "".join(text for _, text, _ in row)
         if hint and (route or not links):
             prompt += "\n" + hint
         action = terminal.menu("Explore Graph", prompt, options, True)
@@ -453,6 +461,8 @@ def text_canvas_menu(tree, progress, canvas):
         if route and canvas.is_page_action(key):
             progress.pause()
             canvas.act(key, tree)
+        elif route and action in ("i", "g", "b", "z"):
+            canvas.act(action, tree)
         elif action in controls:
             canvas.act(controls[action], tree)
             if action in ("probe", "random"):
