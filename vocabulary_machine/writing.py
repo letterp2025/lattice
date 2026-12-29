@@ -7,6 +7,58 @@ from . import english, profile, reports, terminal
 from .writing_scan import TOKENIZERS, folder, observed_usage, scan
 
 
+def latest_writing(root):
+    """Load only the last completed English writing snapshot in this profile."""
+    from .course_catalog import installed
+
+    activity = installed()["english"].modules["vocabulary"].activities["writing"]
+    scope = activity.course["profile_subject"], activity.module["id"]
+    with profile.lock(root):
+        profile.recover(root)
+        data = profile.manifest(root)
+        for entry in reversed(data["runs"]):
+            if (entry.get("kind") == "analysis" and entry.get("mode") == activity.spec["id"]
+                    and entry.get("respondent") == "human" and profile.scope(entry) == scope):
+                return profile.load_result(root, data, entry["id"])
+
+
+class WritingWords:
+    """A reversible view of the saved table, shared by reports and Explore."""
+
+    search_prompt = "Enter a word or part of a word"
+
+    def __init__(self, record):
+        self.all_forms = record["forms"]
+        self.filtered = [row for row in self.all_forms if row["form"] not in english.WRITING_COMMON]
+        self.hide_common = bool(self.filtered)
+        self.find("")
+
+    def find(self, text):
+        self.query = english.normalize_writing(text.strip())
+        if self.query:
+            self.forms = [row for row in self.all_forms if self.query in row["form"]]
+            self.forms.sort(key=lambda row: row["form"] != self.query)
+        else:
+            self.forms = self.filtered if self.hide_common else self.all_forms
+
+    @property
+    def action(self):
+        if self.query:
+            return "Clear search"
+        return "Show all" if self.hide_common else "Hide common"
+
+    def toggle(self):
+        if not self.query:
+            self.hide_common = not self.hide_common
+        self.find("")
+
+    @property
+    def label(self):
+        if self.query:
+            return f"Matches for “{self.query}”"
+        return "Common words hidden" if self.hide_common else "All words"
+
+
 def _progress(message):
     print(message, file=sys.stderr, flush=True)
 
@@ -84,43 +136,39 @@ def open_writing(app, activity, *, args=None):
 
 def review_writing(app, record):
     title = record["title"]
-    forms = record["forms"]
+    view = WritingWords(record)
     size = 8
     index = 0
-    query = ""
     while True:
+        forms = view.forms
         page = forms[index:index + size]
         table = reports.writing_table(page)
-        shown = f"{index + 1}–{index + len(page)} of {len(forms):,}" if page else "No matches"
-        if query:
-            shown += f"  ·  {query}"
+        shown = f"{index + 1:,}–{index + len(page):,} of {len(forms):,}" if page else "No matches"
         choices = {}
         if index + size < len(forms):
             choices["next"] = "Next"
         if index:
             choices["previous"] = "Previous"
         choices["search"] = "Find a word"
-        if query:
-            choices["all"] = "Show all words"
+        choices["filter"] = view.action
         choices.update(summary="About this sample", back="Back")
-        prompt = f"{reports.analysis_label(record)}\n{shown}\n{table}"
-        if index == 0 and not query:
+        prompt = f"{reports.analysis_label(record)}\n{view.label} · {shown}\n{table}"
+        if index == 0 and not view.query:
             prompt += "\n" + record["grading"]["interpretation"]
         action = app.menu(title, prompt, choices)
         if action == "back":
             return
         if action == "summary":
             app.notice(title, reports.summary(record))
-        elif action in ("all", "search"):
+        elif action in ("filter", "search"):
             if action == "search":
                 try:
-                    text = terminal.field(title, "Enter a word or part of a word", app.plain)
+                    text = terminal.field(title, view.search_prompt, app.plain)
                 except terminal.Back:
                     continue
-                query = english.normalize_writing(text.strip())
+                view.find(text)
             else:
-                query = ""
-            forms = [row for row in record["forms"] if query in row["form"]]
+                view.toggle()
             index = 0
         else:
             index += size if action == "next" else -size

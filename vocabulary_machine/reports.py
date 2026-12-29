@@ -81,10 +81,20 @@ def analysis_label(record):
             f"Distinct forms {stats['distinct_forms']:,}")
 
 
+WRITING_COLUMNS = (("Uses", 10), ("Files", 9))
+
+
+def writing_counts(row):
+    return f"{row['occurrences']:,}", f"{row['files_using_form']:,}"
+
+
 def writing_table(forms):
-    lines = [f"{'Uses':>8}  {'Files':>7}  Word"]
-    lines.extend(f"{row['occurrences']:>8,}  {row['files_using_form']:>7,}  {row['form']}"
-                 for row in forms)
+    def line(values, word):
+        return "".join(value.rjust(size - 2) + "  "
+                       for value, (_, size) in zip(values, WRITING_COLUMNS)) + word
+
+    lines = [line([name for name, _ in WRITING_COLUMNS], "Word")]
+    lines.extend(line(writing_counts(row), row["form"]) for row in forms)
     return "\n".join(lines)
 
 

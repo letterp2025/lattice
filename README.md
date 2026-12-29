@@ -48,6 +48,8 @@ Choose a folder of your own English writing. Lattice remembers it in the active 
 
 Search the word table to see how often each form appeared and how many files contained it. Each scan saves a separate snapshot in Session history. The saved list can contain private names and topics. Source passages and file paths stay out of the report. Word use in this sample gives partial evidence of vocabulary in writing. Topics, sample size and quotations can change the counts.
 
+In **Explore Graph**, press **U** twice from Word to open **My Writing**. It shows your latest saved scan. Both interactive views hide common English words like *the* and *and* by default. **Show all** restores every form. In My Writing, use **F** for that switch, **/** to search all forms, and **Enter** or a click to open an exact dictionary match.
+
 See [course manifests and counting rules](DOCS/FEATURE_COURSE_MANIFESTS.md) for details.
 
 ### Learn today settings

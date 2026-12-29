@@ -27,6 +27,12 @@ Two synthetic profiles used an isolated registry. The plain menu and the install
 
 Still open are native mouse review, a standalone wheel installation, malformed manifest cases, interruption and recovery, large scans, denied access, edits between scans, further Markdown edge cases, full Learn today and Explore regression review and learner interpretation.
 
+## Writing review follow-up, 2026-12-29
+
+The learner reported that articles and conjunctions dominated the first page. Implemented the [reversible English filter](../FEATURE_COURSE_MANIFESTS.md#writing-analysis-v1) in the interactive report and [Explore Graph](TASK-ORDER_EXPLORE-GRAPH-WORD-PANEL.md). Existing results work without a new scan. The profile continues to store all forms. Review the usefulness of the initial word list with the learner, including ambiguous spellings, abbreviations and units.
+
+Verified filtered review, Show all and exact search on an existing snapshot. Both [writing panel tests](../../tests/test_writing_panel.py) passed. The full suite passed 45 of 47 tests. Two existing Learn today expectations in `test_oewn_predefined.py` and `test_study.py` still refer to the previous Explain bank wording and version.
+
 ## Execution order
 
 1. **Define and validate the manifests.** Package the two JSON examples and their schema under `vocabulary_machine`. Build the loader and callable registry. Validate identity, versions, capabilities and grading contracts before any script runs. Map `english` to the existing `en` profile scope. Exercise a second, non-language course fixture with no writing capability.

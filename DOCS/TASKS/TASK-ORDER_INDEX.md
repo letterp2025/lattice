@@ -3,7 +3,7 @@
 | Task order | Status | Purpose |
 |---|---|---|
 | [Course manifests and vocabulary in personal writing](TASK-ORDER_COURSE-MANIFESTS-AND-WRITING-USAGE.md) | Implemented · Temporary profiles reviewed, further checks open | Declare activities and grading by submodule. Count word use in English text and Markdown files. |
-| [Explore Graph word panel](TASK-ORDER_EXPLORE-GRAPH-WORD-PANEL.md) | Implemented · Runtime review open | Toggle the lower panel between Word and User Record with one button. |
+| [Explore Graph word panel](TASK-ORDER_EXPLORE-GRAPH-WORD-PANEL.md) | Implemented · Native terminal review open | Cycle through Word, User Record and My Writing with one button. |
 | [0. Explore Graph](TASK-ORDER_EXPLORE-GRAPH.md) | Closed for implementation | Explore dictionary relationships, track spelling coverage and time in the active profile, and run self-rated recall checks. |
 | [Explore Graph Canvas](TASK-ORDER_EXPLORE-GRAPH-CANVAS.md) | Closed for implementation | Use the official Explore Graph panels with precomputed relationship JSON and retain distinct OEWN controls. |
 | [Explore Graph JSON source](TASK-ORDER_EXPLORE-GRAPH-JSON-SOURCE.md) | Closed for implementation | Use relationship JSON for main-app and preview neighbors through one shared implementation. |

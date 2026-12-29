@@ -20,7 +20,7 @@ Run from the checkout in a terminal at least 60 columns wide and 16 rows tall. F
 
 | Control | Effect |
 |---|---|
-| U or click the Word / User Record button | Switch between the map and the active profile's opened words |
+| U or click the view button | Cycle through Word → User Record → My Writing → Word |
 | Arrow key | Select a word in that direction, crossing one page at the edge |
 | Click an edge arrow | Move one page immediately |
 | Tab / Shift+Tab | Inspect the next or previous word and its source |
@@ -51,7 +51,9 @@ canvas = CanvasPanel(RelationshipNeighbors(settings=MapSettings(overlap=2, batch
 
 **User Record** lists opened spellings by most recent visit. The [record panel](../vocabulary_machine/user_record_panel.py) shows opens, viewing time, total checks and the last visit date. Wider screens also show the first visit date. Looking through the list pauses the word timer.
 
-Click a spelling or use ↑/↓ and Enter to open it on the Word canvas. Another spelling opens at its first dictionary meaning. The current spelling keeps its active meaning. Scroll with the wheel, page with PgUp and PgDn, or jump with Home and End. Press U or Esc to return without changing the map.
+**My Writing** reads the active profile's latest saved English vocabulary scan. The [writing panel](../vocabulary_machine/writing_panel.py) shows uses and file counts. Press **F** to change the [common word filter](FEATURE_COURSE_MANIFESTS.md#writing-analysis-v1), **/** to search all forms and **F** to clear a search. Forms without an exact dictionary spelling stay visible with **No entry**. Scanning again replaces the displayed sample. Older snapshots remain available in Session history.
+
+Both lists use the [same navigation and timer controls](../vocabulary_machine/record_panel.py). Click an available spelling or use ↑/↓ and Enter to open it on the Word canvas. Another spelling opens at its first dictionary meaning. The current spelling keeps its active meaning. Scroll with the wheel, page with PgUp and PgDn, or jump with Home and End. Press Esc in either list to return without changing the map. Plain mode offers both lists by name.
 
 Explore stores progress in `<profile>/learning/explore-en-oewn-2026.sqlite3`. [Explore opens the store](../vocabulary_machine/explore.py#L494) for that profile. The [database path](../vocabulary_machine/explore_progress.py#L18) and [table definitions](../vocabulary_machine/explore_progress.py#L42) are in `explore_progress.py`.
 

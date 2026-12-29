@@ -71,6 +71,8 @@ Writing is **partial evidence for English Vocabulary**. It can inform a future a
 
 Sort by descending count, then normalized spelling. Each file contributes at most one to a form's file count. The sum of occurrences equals the token total.
 
+**Interactive review.** The writing report and [My Writing](FEATURE_NAVIGATION.md#what-the-learner-profile-already-remembers) share [WritingWords](../vocabulary_machine/writing.py). Initially hide forms on the [English common word list](../vocabulary_machine/english.py), including articles, conjunctions, pronouns and auxiliaries. If that leaves no rows, start with all words. The filter matches whole spellings, so hiding *and* keeps *sand*. It can hide other uses of the same spelling, such as *can* as a noun. **Show all** restores every form. Search includes hidden words, places exact matches first and returns to the previous filter when cleared. The original snapshot, summary, export and non-interactive report retain all counts.
+
 ## Result and privacy
 
 Save one JSON snapshot through [profile.commit and recover](../vocabulary_machine/profile.py) under `results/<run-id>.json`. Index only the summary in `profile.json`. Record the following fields in addition to the existing run ID, timestamps and profile scope.

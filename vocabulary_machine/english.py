@@ -14,9 +14,23 @@ CREDIT = ("Examples and definitions selected from Open English Wordnet 2026 core
           "Open English Wordnet team, derived from Princeton University WordNet. "
           "CC BY 4.0 https://creativecommons.org/licenses/by/4.0/ https://en-word.net/ "
           "See WNDB_License.txt. Ranks from Google Books via Peter Norvig.")
-STOP = set("a the an in on at for of to that or by as with from and it something someone "
-           "is are be one's some into which this very usually especially act who has have "
-           "had or not any can other more where being about within".split())
+_COMMON = frozenset("a the an in on at for of to that or by as with from and it is are be "
+                    "some into which this who has have had not any can where being about within".split())
+STOP = _COMMON.union("something someone one's very usually especially act other more".split())
+# Display only. Match whole normalized forms, never stems or substrings.
+WRITING_COMMON = _COMMON.union("""
+    i me my mine myself we us our ours ourselves you your yours yourself yourselves
+    he him his himself she her hers herself its itself they them their theirs themselves
+    these those what whom whose when why how whether if but nor so than then because
+    while although though until unless since per through between out up down over under
+    before after during around against off without here there also both either neither
+    each every all no more most such just only very am was were been do does did doing
+    having will would should could shall may might must
+    i'm i'd i'll i've you're you'd you'll you've he's he'd he'll she's she'd she'll
+    it's it'd it'll we're we'd we'll we've they're they'd they'll they've that's there's
+    what's who's isn't aren't wasn't weren't haven't hasn't hadn't don't doesn't didn't
+    can't cannot couldn't won't wouldn't shouldn't mustn't
+""".split())
 # A small high-precision warning list. Human reviewers must check other paraphrases.
 ALIASES = {"quick": "fast", "journey": "trip", "keen": "wanting", "desire": "wanting",
            "rapid": "fast", "large": "big", "little": "small", "begin": "start",

@@ -30,6 +30,10 @@ from .recall_panel import comparison_rows, control_rows
 from .tree_panel import body_rows, heading, tree_panel
 from .user_record_panel import UserRecordPanel
 from .word_panel import graph_definition, header_height, status_line, word_panel, word_panel_height
+from .writing_panel import WritingPanel
+
+
+RECORD_PANELS = {"records": UserRecordPanel, "writing": WritingPanel}
 
 
 def graph_rows(region, tree, progress, columns, height, controls_height, browsing=True,
@@ -68,7 +72,7 @@ def screen(tree, progress, canvas=None):
     page = 0
     message = ""
     editor = TextArea(multiline=False, prompt=" > ", height=1, style=NODE, wrap_lines=False)
-    editing = Condition(lambda: phase == "edit")
+    editing = Condition(lambda: phase in ("edit", "find"))
     browsing = Condition(lambda: phase == "browse")
     comparing = Condition(lambda: phase == "compare")
 
@@ -127,11 +131,23 @@ def screen(tree, progress, canvas=None):
             return
         leave_records = records and action == "escape" and not definitions.expanded
         if canvas and phase == "browse" and (action == "u" or leave_records):
-            if records:
+            panels = list(RECORD_PANELS.values())
+            index = panels.index(type(records)) + 1 if records else 0
+            if leave_records or index == len(panels):
                 records.close(tree)
                 records = None
             else:
-                records = UserRecordPanel(progress)
+                records = panels[index](progress, records)
+            return
+        if phase == "find":
+            if action == "clear":
+                editor.text = ""
+            elif action in ("compare", "cancel"):
+                if action == "compare":
+                    records.find(editor.text)
+                editor.text = ""
+                phase = "browse"
+                app.layout.focus(body)
             return
         if phase == "browse" and action in ("meanings", "m") and not tree.testing:
             stop_auto_reveal()
@@ -200,7 +216,10 @@ def screen(tree, progress, canvas=None):
             app.layout.focus(editor)
             return
         if records:
-            if records.act(action, tree, canvas):
+            if action == "/" and records.view:
+                phase, message = "find", ""
+                app.layout.focus(editor)
+            elif records.act(action, tree, canvas):
                 records = None
             return
         previous = (tree.pos.word, tree.pos.sense)
@@ -262,6 +281,7 @@ def screen(tree, progress, canvas=None):
     if canvas:
         for key in ("u", "s-tab", *getattr(canvas.source, "extra_keys", ())):
             bind(key, key, browsing)
+        bind("f", "f", browsing & Condition(lambda: records is not None and records.view is not None))
     for key in ("pageup", "pagedown", "home", "end"):
         bind(key, key, browsing & Condition(lambda: definitions.expanded or records is not None))
     bind("t", "test", browsing)
@@ -295,9 +315,11 @@ def screen(tree, progress, canvas=None):
             rows = graph_rows(region, tree, progress, columns, height, controls_height(), browsing(),
                               canvas=records or canvas, definitions=definitions)
         elif region == "prompt":
-            rows = [[(GROUP, clip(f"Explain {tree.pos.word} in your own words", width), None)]]
+            prompt = records.view.search_prompt if phase == "find" else f"Explain {tree.pos.word} in your own words"
+            rows = [[(GROUP, clip(prompt, width), None)]]
         elif region == "actions":
-            rows = [[(FOCUS, " Enter  Show definition ", "compare"),
+            submit = "Find" if phase == "find" else "Show definition"
+            rows = [[(FOCUS, f" Enter  {submit} ", "compare"),
                      (LABEL, "   F3 Clear", "clear"), (LABEL, "   Esc Cancel", "cancel")],
                     [(GROUP, message, None)]]
         elif phase == "compare":
@@ -438,7 +460,7 @@ def text_canvas_menu(tree, progress, canvas):
             state, _ = progress.status(link.word, link.sense)
             options[f"neighbor-{index}"] = f"{label}  ·  {STATUS_LABELS[state]}"
 
-        options["records"] = UserRecordPanel.panel_name
+        options.update((key, panel.panel_name) for key, panel in RECORD_PANELS.items())
         options["input"] = f"Input method  {METHODS[source.method]}"
         if source.method != "dictionary" and links:
             options["shuffle"] = "Restore ranked order" if source.shuffle else "Shuffle placement"
@@ -475,8 +497,8 @@ def text_canvas_menu(tree, progress, canvas):
         if hint and (route or not links):
             prompt += "\n" + hint
         action = terminal.menu("Explore Graph", prompt, options, True)
-        if action == "records":
-            UserRecordPanel(progress).plain(tree, canvas)
+        if action in RECORD_PANELS:
+            RECORD_PANELS[action](progress).plain(tree, canvas)
             continue
         if action.startswith("neighbor-"):
             return "neighbor", links[int(action.removeprefix("neighbor-"))]
