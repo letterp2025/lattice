@@ -16,6 +16,92 @@ An embedding is not itself a graph, a relationship label, or a journey plan. A g
 
 The offline study uses multilingual E5 small at the recorded revision in [`study_canvas.py`](../study_canvas.py). It creates vectors from OEWN 2026 senses, ranks candidate senses, and saves a local preview data file. The model runs while preparing the data. A learner opening the main app does not need the model: the current main canvas uses OEWN links and authored topic links, and the E5 results remain in a separate comparison preview.
 
+## Data flow in the current prototype
+
+This section describes the data that the current scripts read and write. The model does not generate words, definitions, or JSON. It encodes text as vectors; Python compares those vectors and writes the ranked OEWN sense IDs.
+
+### 1. OEWN supplies meaning records
+
+[`packs.synsets()`](../vocabulary_machine/packs.py) reads OEWN records from the local OEWN 2026 archive. A record is for a specific meaning, identified by a synset ID such as `08455525-n`. Its data includes member spellings, a definition, optional example sentences, and dictionary relations. The ID identifies the meaning, so two meanings of the spelling *bank* have different IDs.
+
+For example, OEWN sense `08455525-n` has members including `forest`, `wood`, and `woods`, and this definition:
+
+```text
+the trees and other plants in a large densely wooded area
+```
+
+### 2. `study_canvas.py` makes three text variants
+
+For each selected sense, the study prepares these inputs:
+
+| Study method | Text encoded for the forest sense |
+|---|---|
+| `definition` | `the trees and other plants in a large densely wooded area` |
+| `example` | The definition followed by its first example sentence, when one exists; otherwise just the definition |
+| `headword` | The first OEWN member spelling followed by the definition, such as `forest. the trees and other plants in a large densely wooded area` |
+
+The script prefixes each input with `query: ` and sends the text to `intfloat/multilingual-e5-small`. The model returns a 384-number vector for each unique input text. The vectors are L2-normalized. A hashed `.npy` file under `build/canvas/` caches them so an unchanged study can reuse them instead of encoding the texts again.
+
+### 3. Python ranks the candidate sense IDs
+
+The current study selects about 10,000 OEWN senses as its candidate set. For each sense and each of the three text methods, Python compares its vector with the candidate vectors using a dot product. Because the vectors are normalized, this is cosine similarity. It excludes the sense itself, sorts the other candidates from highest score to lowest, and keeps the first 32 IDs.
+
+The score is used to order the IDs, but `study.json` does not save the scores. It also does not copy candidate definitions into the file.
+
+### 4. `study.json` stores IDs and their order
+
+The generated `build/canvas/study.json` contains model and OEWN version metadata, a list of preview probe IDs, and a `methods` object. Under each method, every studied source sense ID maps to an ordered array of neighboring OEWN sense IDs. This is a shortened excerpt from the current forest entry; the full arrays contain 32 IDs each:
+
+```json
+{
+  "methods": {
+    "definition": {
+      "08455525-n": [
+        "15124679-n",
+        "01619197-v",
+        "08456468-n",
+        "13186625-n"
+      ]
+    },
+    "example": {
+      "08455525-n": [
+        "15124679-n",
+        "08456468-n",
+        "13186625-n",
+        "09306921-n"
+      ]
+    },
+    "headword": {
+      "08455525-n": [
+        "09306921-n",
+        "92418615-n",
+        "01261392-v",
+        "13124818-n"
+      ]
+    }
+  }
+}
+```
+
+The first array item is the highest-ranked candidate for that method; later items have lower similarity scores. The listed IDs are still OEWN meanings, not generated labels. Their suffixes identify parts of speech, for example `-n` for a noun and `-v` for a verb.
+
+### 5. `preview_neighbors.py` resolves those IDs for display
+
+The preview loads `build/canvas/study.json` and the local OEWN records. It checks that the study file's recorded OEWN archive hash matches the local archive. When a word meaning is open, the preview uses that meaning's synset ID to retrieve its neighbor array under the current method. It then looks up each neighbor ID in OEWN, obtains a member spelling, and passes the resulting word-and-sense links to the shared canvas renderer. The renderer can show the selected sense's OEWN definition.
+
+The preview does not call the embedding model. It only reads the saved ID rankings and OEWN data. If the current ID has no saved neighbor array, the preview falls back to the existing dictionary-link canvas. Cycling to the `OEWN` input also uses those dictionary links. [`evaluation.json`](../../build/canvas/evaluation.json) is a separate evaluation report; the preview does not use it.
+
+In short:
+
+```text
+OEWN meaning record
+  → prepared text
+  → embedding vector
+  → Python similarity ranking
+  → ordered OEWN sense IDs in study.json
+  → preview resolves those IDs through OEWN and displays them
+```
+
 The study compared these inputs:
 
 - the sense definition;
