@@ -1,6 +1,6 @@
 # Task Order: Explore Graph Relationship Data
 
-**Status: Offline, precomputed meaning-neighbor approach accepted for evaluation. A broader E5 study is complete; neighbor quality is still too uneven for learner-facing use, so full generation remains pending.** Mapping every relationship among all dictionary words would be a large, ongoing effort. Explore Graph should remain useful as its relationship data grows.
+**Status: `relationship_builder.py` is the official offline builder for precomputed OEWN meaning neighbors. The broader E5 quality study is complete; neighbor quality is still too uneven for learner-facing default use, and full generation remains pending.** Mapping every relationship among all dictionary words would be a large, ongoing effort. Explore Graph should remain useful as its relationship data grows.
 
 See [Embeddings for Exploratory Learning](../FEATURE_EMBEDDING-EXPLORATION.md) for a plain-language explanation of the method, its current limits and the creator's direction for cross-sector exploration.
 
@@ -83,7 +83,7 @@ This confirms source and sense identity for this sample. It does not confirm tha
 
 ## Larger withheld-link study
 
-**Tested 2026-12-29.** [`study_canvas.py`](../../study_canvas.py) compared multilingual E5 small on 10,008 OEWN meaning candidates and 906 query meanings. The pool includes a seeded random sample, the selected queries, their OEWN relation targets and focused ambiguous-word cases. The 906 queries include 300 nouns, 300 verbs, 300 adjectives and 6 adverbs that had eligible evaluated links. Model input text omits the evaluated relationship names. The score is whether a linked OEWN meaning appears in the top eight candidates; it measures recovery of those dictionary links, not whether a learner would find each neighbor useful.
+**Tested 2026-12-29.** [`relationship_builder.py`](../../relationship_builder.py) compared multilingual E5 small on 10,008 OEWN meaning candidates and 906 query meanings. The pool includes a seeded random sample, the selected queries, their OEWN relation targets and focused ambiguous-word cases. The 906 queries include 300 nouns, 300 verbs, 300 adjectives and 6 adverbs that had eligible evaluated links. Model input text omits the evaluated relationship names. The score is whether a linked OEWN meaning appears in the top eight candidates; it measures recovery of those dictionary links, not whether a learner would find each neighbor useful.
 
 | Input or baseline | OEWN link in top 8 | Rank 1 | No-shared-spelling check |
 |---|---:|---:|---:|
@@ -98,7 +98,7 @@ The no-shared-spelling column filters retrieval candidates that share a spelling
 
 **Measured runtime.** The initial local encode and evaluation took about 90.5 seconds. A subsequent run reusing cached vectors took 8.8 seconds. The model and generated `study.json`, `evaluation.json` and `.npy` cache remain local under ignored `build/canvas/`; none is committed.
 
-**Current decision.** Keep E5 as a comparison preview, not the default graph source. The main canvas uses OEWN relationships and authored topic links, which are clearly sourced and require no model at learner runtime. Before producing a full neighbor pack, improve sense disambiguation, broaden manual review and decide how to show weak or context-only associations without overstating them.
+**Current decision.** Use `relationship_builder.py` as the official offline source for embedding-based candidate-neighbor data. Keep model-suggested proximity distinct from OEWN relations and authored topic groups, and do not label a similarity candidate as a verified relationship. The current main canvas uses OEWN relations and authored topic links, which require no model at learner runtime. Before producing a full neighbor pack for the learner-facing canvas, improve sense disambiguation, broaden manual review and decide how to show weak or context-only associations without overstating them.
 
 ### Quality gate
 
@@ -124,7 +124,7 @@ This approach could make broad exploration available before every connection is 
 - A target percentage for authored topic-group coverage.
 - Whether any one relationship type should be present for every dictionary meaning.
 - A process or tool for proposing relationships, including any use of AI during authoring.
-- Whether precomputed sense-level similarity neighbors provide useful, acceptably accurate graph exploration.
+- How to use the official ranked neighbors for useful graph exploration, including closer and weaker moves, while avoiding misleading associations.
 - Which embedding model and exact or approximate vector search method to use, if any.
 - How relationship data should be translated or maintained across dictionary releases.
 - The order in which learners should encounter topic groups or other learning ways.

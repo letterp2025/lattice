@@ -1,10 +1,10 @@
 # Feature: Embeddings for Exploratory Learning
 
-**Status:** The embedding method has been studied in an offline prototype. This document records a proposed learning direction; no embedding-based path recommendation or “weak match” mode has been accepted for implementation.
+**Status:** `relationship_builder.py` is the official offline builder for embedding-based OEWN sense-neighbor data. The generated neighbors are similarity-ranked candidates, not labeled or verified dictionary relationships. The current build covers a selected subset. The exact way to combine close and looser neighbors into a continuous learning journey remains open.
 
 ## What an embedding is
 
-An embedding model turns a piece of text into a list of numbers. In this prototype, multilingual E5 small produces 384 numbers for a text such as an OEWN definition. The list is called a vector. Texts with similar patterns of meaning and use can produce vectors that score as similar.
+An embedding model turns a piece of text into a list of numbers. In the current relationship builder, multilingual E5 small produces 384 numbers for a text such as an OEWN definition. The list is called a vector. Texts with similar patterns of meaning and use can produce vectors that score as similar.
 
 Lattice compares normalized vectors with cosine similarity. The result is a ranked list: for one dictionary meaning, which other dictionary meanings scored closest in this candidate set? The score is a model similarity score. It is not a probability, a confidence that the entries are synonyms, or a judgment about what a learner knows.
 
@@ -14,11 +14,11 @@ An embedding is not itself a graph, a relationship label, or a journey plan. A g
 
 ## What Lattice has tried
 
-The offline study uses multilingual E5 small at the recorded revision in [`study_canvas.py`](../study_canvas.py). It creates vectors from OEWN 2026 senses, ranks candidate senses, and saves a local preview data file. The model runs while preparing the data. A learner opening the main app does not need the model: the current main canvas uses OEWN links and authored topic links, and the E5 results remain in a separate comparison preview.
+The official offline relationship builder uses multilingual E5 small at the recorded revision in [`relationship_builder.py`](../relationship_builder.py). It creates vectors from OEWN 2026 senses, ranks candidate senses, and saves local neighbor data. The model runs while preparing the data. The current main canvas still uses OEWN links and authored topic links; `preview_neighbors.py` reads the saved embedding neighbors. Full neighbor-pack generation and main-canvas integration remain tracked in the Explore Graph task orders.
 
-## Data flow in the current prototype
+## Data flow in the official relationship builder
 
-This section describes the data that the current scripts read and write. The model does not generate words, definitions, or JSON. It encodes text as vectors; Python compares those vectors and writes the ranked OEWN sense IDs.
+This section describes the data that the official builder reads and writes. The model does not generate words, definitions, or JSON. It encodes text as vectors; Python compares those vectors and writes the ranked OEWN sense IDs.
 
 ### 1. OEWN supplies meaning records
 
@@ -30,9 +30,9 @@ For example, OEWN sense `08455525-n` has members including `forest`, `wood`, and
 the trees and other plants in a large densely wooded area
 ```
 
-### 2. `study_canvas.py` makes three text variants
+### 2. `relationship_builder.py` makes three text variants
 
-For each selected sense, the study prepares these inputs:
+For each selected sense, the builder prepares these inputs:
 
 | Study method | Text encoded for the forest sense |
 |---|---|
@@ -40,15 +40,15 @@ For each selected sense, the study prepares these inputs:
 | `example` | The definition followed by its first example sentence, when one exists; otherwise just the definition |
 | `headword` | The first OEWN member spelling followed by the definition, such as `forest. the trees and other plants in a large densely wooded area` |
 
-The script prefixes each input with `query: ` and sends the text to `intfloat/multilingual-e5-small`. The model returns a 384-number vector for each unique input text. The vectors are L2-normalized. A hashed `.npy` file under `build/canvas/` caches them so an unchanged study can reuse them instead of encoding the texts again.
+The script prefixes each input with `query: ` and sends the text to `intfloat/multilingual-e5-small`. The model returns a 384-number vector for each unique input text. The vectors are L2-normalized. A hashed `.npy` file under `build/canvas/` caches them so an unchanged build can reuse them instead of encoding the texts again.
 
-### 3. Python ranks the candidate sense IDs
+### 3. The relationship builder ranks candidate sense IDs
 
-The current study selects about 10,000 OEWN senses as its candidate set. For each sense and each of the three text methods, Python compares its vector with the candidate vectors using a dot product. Because the vectors are normalized, this is cosine similarity. It excludes the sense itself, sorts the other candidates from highest score to lowest, and keeps the first 32 IDs.
+The current build selects about 10,000 OEWN senses as its candidate set. For each sense and each of the three text methods, Python compares its vector with the candidate vectors using a dot product. Because the vectors are normalized, this is cosine similarity. It excludes the sense itself, sorts the other candidates from highest score to lowest, and keeps the first 32 IDs.
 
 The score is used to order the IDs, but `study.json` does not save the scores. It also does not copy candidate definitions into the file.
 
-### 4. `study.json` stores IDs and their order
+### 4. `study.json` stores the ranked IDs
 
 The generated `build/canvas/study.json` contains model and OEWN version metadata, a list of preview probe IDs, and a `methods` object. Under each method, every studied source sense ID maps to an ordered array of neighboring OEWN sense IDs. This is a shortened excerpt from the current forest entry; the full arrays contain 32 IDs each:
 
@@ -85,7 +85,7 @@ The generated `build/canvas/study.json` contains model and OEWN version metadata
 
 The first array item is the highest-ranked candidate for that method; later items have lower similarity scores. The listed IDs are still OEWN meanings, not generated labels. Their suffixes identify parts of speech, for example `-n` for a noun and `-v` for a verb.
 
-### 5. `preview_neighbors.py` resolves those IDs for display
+### 5. `preview_neighbors.py` resolves the IDs for display
 
 The preview loads `build/canvas/study.json` and the local OEWN records. It checks that the study file's recorded OEWN archive hash matches the local archive. When a word meaning is open, the preview uses that meaning's synset ID to retrieve its neighbor array under the current method. It then looks up each neighbor ID in OEWN, obtains a member spelling, and passes the resulting word-and-sense links to the shared canvas renderer. The renderer can show the selected sense's OEWN definition.
 
@@ -158,4 +158,4 @@ The journey may work better as a sequence of different kinds of moves than as on
 
 ## Current boundary
 
-The main app remains usable without an embedding model or service. OEWN definitions and explicit dictionary relations remain identifiable. Embedding output is a local, experimental source of candidate paths. The [Explore Graph Canvas task order](TASKS/TASK-ORDER_EXPLORE-GRAPH-CANVAS.md) tracks the UI and integration; the [relationship-data task order](TASKS/TASK-ORDER_EXPLORE-GRAPH-RELATIONSHIP-DATA.md) records the model study and quality gate; the [continuous-navigation task order](TASKS/TASK-ORDER_EXPLORE-GRAPH-CONTINUOUS-NAVIGATION.md) records the no-dead-end journey direction.
+The main app remains usable without an embedding model or service. OEWN definitions and explicit dictionary relations remain identifiable. `relationship_builder.py` is the official source for preparing embedding-based candidate neighbors; the candidates are not labeled as verified dictionary relationships. The [Explore Graph Canvas task order](TASKS/TASK-ORDER_EXPLORE-GRAPH-CANVAS.md) tracks UI integration and the full neighbor pack; the [relationship-data task order](TASKS/TASK-ORDER_EXPLORE-GRAPH-RELATIONSHIP-DATA.md) records candidate quality and coverage; the [continuous-navigation task order](TASKS/TASK-ORDER_EXPLORE-GRAPH-CONTINUOUS-NAVIGATION.md) records the no-dead-end journey direction.

@@ -1,6 +1,6 @@
 # Task Order: Explore Graph Canvas
 
-**Status** The canvas is integrated into English → Vocabulary → Explore Graph and shares the official Explore Graph word, progress, Test and History panels. The all-meanings OEWN picker is implemented. The default canvas uses explicit OEWN and authored topic links. E5 remains an evaluation preview: its broader results are not reliable enough for a learner-facing full neighbor pack. Full E5 generation is pending.
+**Status** The canvas is integrated into English → Vocabulary → Explore Graph and shares the official Explore Graph word, progress, Test and History panels. The all-meanings OEWN picker is implemented. `relationship_builder.py` is the official offline builder for embedding-based OEWN sense neighbors. Its current candidate set is incomplete, its quality is uneven, and its results remain separate from the main canvas until full-pack generation and learner-facing review are complete. The main canvas currently uses explicit OEWN and authored topic links.
 
 For an explanation of embeddings and the proposed journey direction, see [Embeddings for Exploratory Learning](../FEATURE_EMBEDDING-EXPLORATION.md).
 
@@ -8,7 +8,7 @@ The finite-page boundary and no-dead-end goal are recorded in [Continuous Explor
 
 ## Try the similarity preview
 
-Run study_canvas.py in the embedding-builder environment to create `build/canvas/study.json`, then run `preview_neighbors.py` in the app environment. The preview reads saved ranks and uses the profile-backed Explore Graph screen. Click a word or use Tab and Enter to rebuild the local map around that meaning. Esc retraces your steps. Arrows change pages. T hides the definition.
+Run `relationship_builder.py` in the embedding-builder environment to create `build/canvas/study.json`, then run `preview_neighbors.py` in the app environment. The preview reads saved ranks and uses the profile-backed Explore Graph screen. Click a word or use Tab and Enter to rebuild the local map around that meaning. Esc retraces your steps. Arrows change pages. T hides the definition.
 
 - **P Next** cycles through 13 probes beginning with forest, river bank and bank building.
 - **X Input** switches between Gloss, Example, Word and OEWN. Each starts on the central page.
@@ -112,7 +112,7 @@ The [relationship-data task order](TASK-ORDER_EXPLORE-GRAPH-RELATIONSHIP-DATA.md
 2. **Done.** Generate multilingual E5 input variants from OEWN 2026.
 3. **Done for an initial broader study; not accepted for learner use.** The [new quality findings](TASK-ORDER_EXPLORE-GRAPH-RELATIONSHIP-DATA.md#larger-withheld-link-study) compare a 10,008-sense candidate pool, 906 queries and a lexical-overlap baseline. Results remain uneven and polysemy needs sense-aware labels.
 4. **Available for learner review.** Ranked, shuffled, dictionary, gloss, example and headword-input pages share the official Explore Graph UI.
-5. Generate and version full neighbor data only after the quality gate is met. Measure output size, generation time, runtime lookup and coverage.
+5. Generate and version the full neighbor data with the official relationship builder after the quality gate is met. Measure output size, generation time, runtime lookup and coverage.
 6. **Done for the dictionary-backed canvas.** Integrate the canvas with search, profile progress, Test, history, Back and OEWN meaning selection. E5 data is still a separate preview source.
 7. **Done for simulated terminal captures.** Capture and review tree, fixed canvas and E5 preview at 60×16 and 104×34. Native terminal mouse review remains open.
 8. Verify offline packaging, coverage and missing-neighbor fallback after a full pack exists. Record its licence, rebuild instructions and limitations. Preserve `preview_graph.py` as the tree comparison.
@@ -122,7 +122,7 @@ The [relationship-data task order](TASK-ORDER_EXPLORE-GRAPH-RELATIONSHIP-DATA.md
 Use a configurable shared model directory outside the checkout. The [encoder](../../build_canvas_sample.py) checks `intfloat/multilingual-e5-small/onnx/model.onnx` and `intfloat/multilingual-e5-small/tokenizer.json` under the supplied root against revision `614241f622f53c4eeff9890bdc4f31cfecc418b3`. Set the local model root in the shell. The following commands use a separate builder environment with Python 3.12.7, numpy 2.5.5, onnxruntime 1.32.0 and tokenizers 1.0.1.
 
 ```powershell
-.\build\embedding-prototype-venv\Scripts\python.exe study_canvas.py --model-root $env:LATTICE_MODEL_ROOT
+.\build\embedding-prototype-venv\Scripts\python.exe relationship_builder.py --model-root $env:LATTICE_MODEL_ROOT
 .\.venv\Scripts\python.exe preview_neighbors.py --capture build\neighbors
 ```
 

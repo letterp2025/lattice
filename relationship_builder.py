@@ -1,4 +1,4 @@
-"""Evaluate E5 on OEWN links withheld from the model input."""
+"""Build official embedding-based OEWN sense neighbors and evaluate link recovery."""
 import argparse
 import hashlib
 import json

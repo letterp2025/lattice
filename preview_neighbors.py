@@ -76,7 +76,7 @@ if __name__ == "__main__":
     parser.add_argument("--word", default="forest", help="Exact OEWN spelling")
     args = parser.parse_args()
     if not SAMPLE.exists():
-        parser.error("Run study_canvas.py --model-root PATH in the builder environment first.")
+        parser.error("Run relationship_builder.py --model-root PATH in the builder environment first.")
     if args.capture:
         capture(args.capture, Neighbors, [
             ("ranked", "v"), ("shuffled", "v"), ("restored", "x"),
