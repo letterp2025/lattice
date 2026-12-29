@@ -20,6 +20,14 @@ The word panel shows part of speech, meaning number and OEWN. For example, fores
 
 The builder verifies the OEWN 2026 archive SHA-256 before embedding. The preview compares the sample's recorded archive hash with the installed dictionary before using the rankings.
 
+## Multiple definitions for one spelling
+
+**Creator proposal** “if we show a word we can show different definitions”.
+
+**AI suggestion** Let the word card reveal the spelling's OEWN meanings as a selectable list. Mark the active meaning and keep its part of speech, ordinal and definition visible. Each meaning stays a separate graph node, so selecting a meaning opens its own neighborhood. This gives a learner access to every OEWN sense without blending their embedding vectors. Decide how the list expands and scrolls in compact terminals during the next TUI review. This is not yet implemented.
+
+Showing the alternate meanings clarifies homographs such as bank. It does not make every suggested neighbor correct. Keep model suggestions distinct from OEWN-confirmed relations and retain the report path. Reluctant and unairworthy are two different entries. Their appearance requires ranking-quality work beyond showing reluctant's other meanings.
+
 ## Try the canvas
 
 Run [preview_canvas.py](../../preview_canvas.py) from the repository root.

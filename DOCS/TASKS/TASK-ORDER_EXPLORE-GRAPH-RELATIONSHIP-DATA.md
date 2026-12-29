@@ -63,15 +63,17 @@ For each meaning with an outgoing hypernym, hyponym, similar, mero_member or als
 |---|---:|---|
 | Definition | 138 | Forest found tree and underbrush. River bank found river and shore, but rejuvenate ranked first. |
 | Definition plus first available plain-text example | 139 | Bank building found savings bank. River bank also found savings bank. |
-| Up to three member spellings, definition and up to two parent names | 229 | Justice found righteous and honest. Thrive found prosperity and success. Bank senses mixed. |
+| Up to three member spellings, definition and up to two parent names | 229 | Invalid comparison. The embedding input includes OEWN member spellings and hypernym names. It supplies some evaluated links directly and can let homographs such as bank influence each other's vectors. |
 
-Parent names supply some of the evaluated links directly. This comparison measures dictionary overlap and cannot establish learner usefulness or unbiased model accuracy.
+The Context input includes member spellings and parent names, so it leaks some evaluated links into the vector text. Its hit count cannot be compared with Definition and Example as model quality. Redo this comparison with inputs that do not inject evaluated relation names. Dictionary overlap alone does not establish learner usefulness or unbiased model accuracy.
 
-**Other reviewed context results** Reverie repeatedly found dream senses. Lattice found framework and wire alongside formative. Rustle found whisper and noise alongside pedunculate. Whisper found talk and gulp. Eager found desire and impatient. Reluctant found unairworthy. Ephemeral found both impermanent and agelong. Quickly found accelerate and speed. Relatedness can include opposites.
+**Other reviewed results** Reverie repeatedly found dream senses. Lattice found framework and wire alongside formative. Rustle found whisper and noise alongside pedunculate. Whisper found talk and gulp. Eager found desire and impatient. Reluctant found unairworthy. Ephemeral found both impermanent and agelong. Quickly found accelerate and speed. Relatedness can include opposites. These examples show why a high cosine rank needs review.
 
 **Layout review** In the 60×16 capture, the ranked forest page included vegetation, tree, grove and underbrush. Shuffling the same pool placed bank, emit and river on that page. The compact and 104×34 walkthroughs are under `build/neighbors/`. The visual comparison is available for learner review.
 
 **OEWN identity check** Verified every one of the 81 hand-placed preview nodes against its specified OEWN synset. Also checked all 1,345 sample meanings and all 322,800 stored neighbor references. Each resolves to an OEWN 2026 synset with at least one member spelling and a definition. The canvas displays the selected synset's own definition and reports its meaning number for that spelling. Bank has 18 senses across parts of speech in this pack. The river and building probes point to separate senses, 09236472-n and 02790795-n, with different OEWN definitions. The builder verifies the archived OEWN SHA-256 and the neighbor preview rejects a sample built from a different dictionary archive.
+
+**Multiple meanings proposal** The creator proposed showing the different definitions when a word is shown. See [Multiple definitions for one spelling](TASK-ORDER_EXPLORE-GRAPH-CANVAS.md#multiple-definitions-for-one-spelling). Keep the meanings as separate sense IDs in ranking and exploration. All-meaning selection UI remains proposed.
 
 This confirms source and sense identity for this sample. It does not confirm that E5's proposed neighbors are semantically useful.
 
