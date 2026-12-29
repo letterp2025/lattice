@@ -53,7 +53,7 @@
           "type": "object", "additionalProperties": false,
           "required": ["kind", "profile_key", "recursive", "extensions", "encoding", "follow_links", "markdown"],
           "properties": {
-            "kind": {"const": "writing-folder"}, "profile_key": {"const": "writing"},
+            "kind": {"const": "writing-folders"}, "profile_key": {"const": "writing"},
             "recursive": {"type": "boolean"}, "follow_links": {"const": false},
             "extensions": {"type": "array", "minItems": 1, "uniqueItems": true, "items": {"enum": [".md", ".txt"]}},
             "encoding": {"const": "utf-8-sig"}, "markdown": {"const": "prose-v1"}

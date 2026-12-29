@@ -4,7 +4,7 @@ import sys
 from uuid import uuid4
 
 from . import english, profile, reports, terminal
-from .writing_scan import TOKENIZERS, folder, observed_usage, scan
+from .writing_scan import TOKENIZERS, folder, folders, observed_usage, scan
 
 
 def latest_writing(root):
@@ -67,35 +67,57 @@ def _select(app, root, activity, profile_id, override):
     policy = activity.spec["input"]
     scope = policy["profile_key"], activity.course["id"], activity.module["id"]
     if override is not None:
-        return folder(override, root)
-    current = profile.data_directory(root, *scope)
+        return folders(override, root)
+    current = profile.data_directory(root, *scope, multiple=True)
     if app is None:
-        if current is None:
-            raise ValueError("No writing folder configured. Supply --root PATH.")
-        return folder(current, root)
+        return folders(current, root)
     title = activity.spec["title"]
+    scope_text = "including subfolders" if policy["recursive"] else "selected folders only"
+    saved = current.copy()
     while True:
-        if current is None:
-            current = terminal.field(title, "Folder containing your own English writing", app.plain)
-            current = current.strip().strip('"')
-        try:
-            current = folder(current, root)
-        except ValueError as error:
-            app.notice(title, str(error))
-            current = None
-            continue
-        scope_text = "including subfolders" if policy["recursive"] else "this folder only"
-        prompt = (f"{current}\n{', '.join(policy['extensions'])} files, {scope_text}.\n"
-                  "Choose your own English writing. Lattice remembers this folder and saves "
-                  "word counts locally. The list may include private names and topics.\n"
-                  "Ctrl+C cancels during scanning.")
-        choice = app.menu(title, prompt, {"start": "Analyze my writing", "change": "Change folder",
-                                          "back": "Back"})
+        listing = "\n".join(f"{i}. {path}" for i, path in enumerate(current, 1))
+        prompt = (f"{listing or 'No folders selected.'}\n{', '.join(policy['extensions'])} files, {scope_text}.\n"
+                  "Analyze saves this folder list and combines the counts. Each path counts once.\n"
+                  "The word list may include private names and topics. Ctrl+C cancels scanning.")
+        choices = {"start": "Analyze my writing"} if current else {}
+        choices["add"] = "Add folder"
+        if current:
+            choices["remove"] = "Remove folder"
+        if current != saved:
+            choices["save"] = "Save folders and go back"
+        choices["back"] = "Discard changes" if current != saved else "Back"
+        choice = app.menu(title, prompt, choices)
         if choice == "back":
             raise terminal.Back
-        if choice == "start":
-            return profile.save_data_directory(root, *scope, current, profile_id=profile_id)
-        current = None
+        if choice == "remove":
+            options = {f"folder-{i}": str(path) for i, path in enumerate(current)}
+            try:
+                key = app.menu(title, "Remove from this list only. Files stay on disk.", dict(options, back="Back"))
+            except terminal.Back:
+                continue
+            if key != "back":
+                current.pop(int(key.removeprefix("folder-")))
+            continue
+        try:
+            if choice == "add":
+                try:
+                    text = terminal.field(title, "Folder containing your own English writing", app.plain)
+                except terminal.Back:
+                    continue
+                path = folder(text.strip().strip('"'), root)
+                if path in current:
+                    app.notice(title, "This folder is already listed.")
+                else:
+                    current.append(path)
+                continue
+            selected = folders(current, root) if current else []
+        except ValueError as error:
+            app.notice(title, str(error))
+            continue
+        profile.save_data_directory(root, *scope, selected, profile_id=profile_id)
+        if choice == "save":
+            raise terminal.Back
+        return selected
 
 
 def _analyze(root, activity, override, app=None):
@@ -106,7 +128,7 @@ def _analyze(root, activity, override, app=None):
     spec = activity.spec
     started = profile.now()
     tokenizer = TOKENIZERS[spec["execution"]["tokenizer"]]
-    _progress(f"Reading {', '.join(spec['input']['extensions'])} locally. "
+    _progress(f"Reading {', '.join(spec['input']['extensions'])} locally from {len(selected)} root folder(s). "
               "The saved word list can include private names and topics. Ctrl+C cancels.")
     result = observed_usage(*scan(selected, root, spec["input"], tokenizer, _progress))
     record = dict(schema=1, id=uuid4().hex, started=started, completed=profile.now(),

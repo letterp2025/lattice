@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "version": 1,
+  "version": 2,
   "course": "english",
   "id": "vocabulary",
   "title": "Vocabulary",
@@ -56,7 +56,7 @@
       "id": "writing",
       "title": "Vocabulary in my writing",
       "input": {
-        "kind": "writing-folder",
+        "kind": "writing-folders",
         "profile_key": "writing",
         "recursive": true,
         "extensions": [

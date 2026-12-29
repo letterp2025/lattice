@@ -44,7 +44,9 @@ Choose **English → Vocabulary → Vocabulary in my writing** or run the follow
 .\.venv\Scripts\lattice.exe english vocabulary writing
 ```
 
-Choose a folder of your own English writing. Lattice remembers it in the active profile. To analyze another folder once, append `--root "D:\Journals"`. The scanner reads UTF-8 `.txt` and `.md` files in subfolders. Markdown headings and link labels count. Code and link destinations are skipped. Press Ctrl+C during scanning to cancel.
+Choose **Add folder** for each folder of your own English writing. **Analyze my writing** saves the list in the active profile and produces one combined report. **Remove folder** only changes the list. Choose **Save folders and go back** to save edits without scanning. To override the list for one scan, append `--root "D:\Journals" --root "D:\Notes"`.
+
+The scanner reads UTF-8 `.txt` and `.md` files in subfolders. Overlapping folders count each path once. Markdown headings and link labels count. Code and link destinations are skipped. Press Ctrl+C during scanning to cancel.
 
 Search the word table to see how often each form appeared and how many files contained it. Each scan saves a separate snapshot in Session history. The saved list can contain private names and topics. Source passages and file paths stay out of the report. Word use in this sample gives partial evidence of vocabulary in writing. Topics, sample size and quotations can change the counts.
 

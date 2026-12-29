@@ -6,10 +6,10 @@
 
 Use `lattice english vocabulary explore` to open English → Vocabulary → Explore Graph directly. Put `--plain` or `--profile PATH` before `english`. Closing the graph returns to the terminal.
 
-Use `lattice english vocabulary writing` for the [writing analysis](FEATURE_COURSE_MANIFESTS.md). It reads UTF-8 text and Markdown recursively. With redirected input or output, supply an existing profile and a saved folder or `--root PATH`. The command writes status to stderr and the complete table to stdout. The override applies to one scan. Use an export for structured JSON.
+Use `lattice english vocabulary writing` for the [writing analysis](FEATURE_COURSE_MANIFESTS.md). It reads UTF-8 text and Markdown recursively. With redirected input or output, supply an existing profile and saved folders or repeat `--root PATH` for each folder. Explicit roots replace the saved selection for one scan. The command writes status to stderr and the complete combined table to stdout. Use an export for structured JSON.
 
 ```text
-lattice --profile PROFILE english vocabulary writing --root JOURNALS
+lattice --profile PROFILE english vocabulary writing --root JOURNALS --root NOTES
 lattice --profile PROFILE results list
 lattice --profile PROFILE results show RUN_ID --details
 lattice --profile PROFILE results export RUN_ID words.json

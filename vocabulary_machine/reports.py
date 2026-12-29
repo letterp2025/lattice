@@ -103,7 +103,7 @@ def summary(record):
     if record["kind"] == "analysis":
         grading = record["grading"]
         lines = [f"{record['title']}  |  {record['completed'][:10]}", analysis_label(record),
-                 f"Files matched {stats['matched']:,} · Files skipped {stats['skipped_files']:,}"]
+                 f"Root folders {stats.get('roots', 1)} · Files matched {stats['matched']:,} · Files skipped {stats['skipped_files']:,}"]
         reasons = {"invalid_utf8": "Invalid UTF-8", "unreadable_file": "Unreadable files",
                    "link": "Links or junctions", "profile": "Profile folders",
                    "inaccessible_entry": "Inaccessible entries", "inaccessible_folder": "Inaccessible folders"}

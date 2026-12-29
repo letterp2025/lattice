@@ -40,6 +40,21 @@ def folder(value, profile_root):
         raise ValueError("Writing folder unavailable. Choose a readable folder.") from None
 
 
+def folders(values, profile_root):
+    """Validate the whole selection before scanning and preserve input order."""
+    if isinstance(values, (str, Path)):
+        values = [values]
+    selected = {}
+    for number, value in enumerate(values, 1):
+        try:
+            selected[folder(value, profile_root)] = None
+        except ValueError as error:
+            raise ValueError(f"Folder {number}: {error}") from None
+    if not selected:
+        raise ValueError("No writing folder configured. Supply --root PATH.")
+    return list(selected)
+
+
 def _markdown_prose(stream, parser):
     # Markdown references and fenced blocks can span multiple lines.
     text = stream.read()
@@ -65,8 +80,10 @@ def _markdown_prose(stream, parser):
         yield "".join(parts)
 
 
-def _paths(root, excluded, policy, skipped, tick):
-    pending = [root]
+def _paths(roots, excluded, policy, skipped, tick):
+    # Each explicitly selected root gets its own turn, even inside another root.
+    pending = list(reversed(roots))
+    selected = set(roots)
     while pending:
         directory = pending.pop()
         try:
@@ -81,19 +98,19 @@ def _paths(root, excluded, policy, skipped, tick):
                         elif stat.S_ISDIR(info.st_mode):
                             if path == excluded or _profile_folder(path):
                                 skipped["profile"] += 1
-                            elif policy["recursive"]:
+                            elif policy["recursive"] and path not in selected:
                                 pending.append(path)
                         elif stat.S_ISREG(info.st_mode) and path.suffix.lower() in policy["extensions"]:
                             yield path
                     except OSError:
                         skipped["inaccessible_entry"] += 1
         except OSError:
-            if directory == root:
-                raise ValueError("Cannot read the writing folder.") from None
+            if directory in selected:
+                raise ValueError(f"Cannot read writing folder {roots.index(directory) + 1}.") from None
             skipped["inaccessible_folder"] += 1
 
 
-def scan(root, profile_root, policy, tokenizer, emit):
+def scan(roots, profile_root, policy, tokenizer, emit):
     """Count each path once. Only merge a file after successful decoding."""
     parser = None
     if ".md" in policy["extensions"]:
@@ -116,7 +133,7 @@ def scan(root, profile_root, policy, tokenizer, emit):
             next_update = now + 1
 
     tick()
-    for path in _paths(root, profile_root.resolve(), policy, skipped, tick):
+    for path in _paths(roots, profile_root.resolve(), policy, skipped, tick):
         matched += 1
         local = Counter()
         try:
@@ -142,7 +159,7 @@ def scan(root, profile_root, policy, tokenizer, emit):
         raise ValueError("No readable UTF-8 files. No analysis saved.")
     if not total:
         raise ValueError("No words found in the readable files. No analysis saved.")
-    return counts, spread, dict(matched=matched, read=read, skipped_files=matched - read,
+    return counts, spread, dict(roots=len(roots), matched=matched, read=read, skipped_files=matched - read,
                                 skipped_by_reason=dict(skipped))
 
 

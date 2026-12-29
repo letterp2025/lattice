@@ -44,7 +44,8 @@ def parser():
                 command = actions.add_parser(name, help=activity.spec["title"])
                 command.set_defaults(shortcut=activity)
                 if "input" in activity.spec:
-                    command.add_argument("--root", help="Analyze this folder once without saving its path.")
+                    command.add_argument("--root", action="append", metavar="PATH",
+                                         help="Repeat for multiple folders. Overrides saved folders for this scan.")
 
     profiles = commands.add_parser("profile", help="Create, switch or locate your profile.")
     actions = profiles.add_subparsers(dest="action", required=True)

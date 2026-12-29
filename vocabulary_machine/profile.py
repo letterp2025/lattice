@@ -179,25 +179,29 @@ def _path_scope(data, category, subject_id, *, create):
     return owner
 
 
-def data_directory(root, category, subject_id, submodule_id):
+def data_directory(root, category, subject_id, submodule_id, *, multiple=False):
     owner = _path_scope(manifest(root), category, subject_id, create=False)
     value = owner.get(submodule_id)
     if value is None:
-        return None
-    if not isinstance(value, str) or not value.strip():
+        return [] if multiple else None
+    paths = value if multiple and isinstance(value, list) else [value]
+    if any(not isinstance(path, str) or not path.strip() for path in paths):
         raise ValueError(f"Invalid {category} directory in profile.json")
-    return Path(value).expanduser()
+    selected = [Path(path).expanduser() for path in paths]
+    return selected if multiple else selected[0]
 
 
 def save_data_directory(root, category, subject_id, submodule_id, path, *, profile_id=None):
-    selected = Path(path).expanduser().resolve()
+    # Writing roots have been checked for links. Never resolve a saved path
+    # again here, as it could have been replaced with a junction.
+    selected = path if isinstance(path, list) else Path(path).expanduser().resolve()
     with lock(root):
         recover(root)
         data = manifest(root)
         if profile_id is not None and profile_id != data["profile_id"]:
             raise ValueError("The active profile changed. Reopen the activity.")
         owner = _path_scope(data, category, subject_id, create=True)
-        owner[submodule_id] = str(selected)
+        owner[submodule_id] = list(map(str, selected)) if isinstance(selected, list) else str(selected)
         write(root / "profile.json", data)
     return selected
 

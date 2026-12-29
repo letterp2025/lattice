@@ -7,7 +7,7 @@ Adopt the [course and submodule manifest standard](../FEATURE_COURSE_MANIFESTS.m
 ## Learner journey
 
 1. Choose the activity from English → Vocabulary or run `lattice english vocabulary writing`.
-2. Select a folder of personal English writing. Include `.txt` and `.md` files recursively. Review what is saved and remember the folder for this profile.
+2. Select one or more folders of personal English writing. Include `.txt` and `.md` files recursively. Review and save the folder list for this profile.
 3. Start the local scan. Show progress and allow cancellation.
 4. Show the sample size, distinct forms, skipped files and a searchable word table. Explain what the writing sample supports and what it misses. Allow the learner to review or delete this snapshot later.
 
@@ -32,6 +32,10 @@ Still open are native mouse review, a standalone wheel installation, malformed m
 The learner reported that articles and conjunctions dominated the first page. Implemented the [reversible English filter](../FEATURE_COURSE_MANIFESTS.md#writing-analysis-v1) in the interactive report and [Explore Graph](TASK-ORDER_EXPLORE-GRAPH-WORD-PANEL.md). Existing results work without a new scan. The profile continues to store all forms. Review the usefulness of the initial word list with the learner, including ambiguous spellings, abbreviations and units.
 
 Verified filtered review, Show all and exact search on an existing snapshot. Both [writing panel tests](../../tests/test_writing_panel.py) passed. The full suite passed 45 of 47 tests. Two existing Learn today expectations in `test_oewn_predefined.py` and `test_study.py` still refer to the previous Explain bank wording and version.
+
+## Multiple writing folders, 2026-12-29
+
+Implemented the [folder list and combined snapshot](../FEATURE_COURSE_MANIFESTS.md#writing-analysis-v1). Three writing tests passed. A temporary profile with a legacy path gained a second root and a nested root. Two files yielded four words with three uses of *forest* across both files. Verified duplicate and reversed nested selections, one-run overrides, missing-folder recovery and removal. The installed CLI also combined two explicit roots into one report. Native interactive review of the folder menu remains open.
 
 ## Execution order
 
