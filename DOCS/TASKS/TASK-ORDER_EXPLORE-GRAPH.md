@@ -1,6 +1,6 @@
 # Explore Graph for English vocabulary
 
-**Status, 2026-12-29:** The profile-backed Explore Graph panels, inline Test mode and tree are implemented. English → Vocabulary → 0. Explore Graph opens the 2D canvas with relationship-JSON-backed E5 neighbors by default and a separate explicit OEWN input. The tree remains available through `preview_graph.py` and contains the legacy AI-authored topic-group lists. A full 107,535-sense relationship pack was generated locally; only three records are tracked and the rest are gitignored. Integrity, connectivity and learner review remain open; see [Explore Graph relationship data](TASK-ORDER_EXPLORE-GRAPH-RELATIONSHIP-DATA.md).
+**Closed for implementation, 2026-12-29.** The main app opens the profile-backed canvas with inline Test and History. The tree and its authored topics remain a legacy comparison. The [pack check](TASK-ORDER_EXPLORE-GRAPH-RELATIONSHIP-DATA.md#local-pack-check-results) validated 107,535 local records and measured connectivity. Overall graph review moved to [learner experience](TASK-ORDER_EXPLORE-GRAPH-LEARNER-EXPERIENCE.md).
 
 **Implemented** [Explore Graph in Test mode](TASK-ORDER_EXPLORE-GRAPH-TEST-MODE.md) replaces the original separate recall screen. The current definition appears during comparison only.
 
@@ -265,7 +265,7 @@ The local dictionary, topic data and lookup indexes still load into memory when 
 - The integrated preview preserves revealed groups on Back through **forest -> camping -> shelter -> architecture**. Details and meaning changes remain in the walkthrough.
 - The recall preview hides the definition during entry, offers an inline **Show definition** action, then reveals it before self-rating. The **forest** button under *chirp* keeps the Seen color. Reopening **forest** shows **Partly** in the status line. The 60 by 16 preview keeps the Test control, search, random, Back and close controls visible.
 
-**Open review.** Check whether the 0.8-second pace feels calm and gives the learner time to notice each group. Review unusual phrases, abstract nouns and long words across more entries. Check whether the latest self-rating colors and separate exposure totals feel clear without implying overall mastery. Native terminal clicks and dictionary relationship quality remain unverified.
+**Archived tree review.** The reveal pace was never evaluated with learners. The default canvas has no timed branch reveal.
 
 ## Possible later browser comparison
 

@@ -86,7 +86,7 @@ Once a builder is accepted, use the same factory in the main app and `preview_ne
 - [x] Verify continuous movement, a shared-sense crossing rule and stable returns in automated routes.
 - [x] Verify access to deeper ranks and incoming links, with exact coverage claims supported by evidence.
 - [ ] Verify progress, profile isolation and restored maps.
-- [ ] Complete the separately tracked learner experience review and agree on learner-facing defaults.
+- [ ] Compare the main app and preview at 60x16, 104x34 and in plain mode. Check the same sense and method against JSON IDs and ranks, including ambiguous spellings, shuffle reset, missing records and explicit OEWN selection.
 - [ ] Confirm equivalent behavior across app, preview and plain mode offline.
 
 ## Decisions still open

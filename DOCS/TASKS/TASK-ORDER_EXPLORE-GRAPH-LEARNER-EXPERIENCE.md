@@ -18,6 +18,11 @@ Relationship JSON remains the source of candidate meanings. Show its suggestions
 6. Record navigation errors, repeated spellings, meanings learners chose to open, unclear transitions and learner comments. Do not treat words merely displayed as opened or learned.
 7. Decide whether the current input method, shared-word count and batch size are suitable for a learner trial. Keep unresolved choices visible.
 
+## Reviews carried forward from the original graph and canvas
+
+- [ ] Observe Search, meaning selection, Test and History. Check whether people distinguish Seen, viewing time and recall ratings.
+- [ ] Compare ranked and shuffled placement for equivalent starting senses. Record whether learners find useful words more easily in either layout. Keep the source lists unchanged.
+
 ## Acceptance checklist
 
 - [ ] Review representative senses and retain the relationship JSON suggestions as emitted.

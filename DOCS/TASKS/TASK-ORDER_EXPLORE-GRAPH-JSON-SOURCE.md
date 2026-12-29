@@ -1,8 +1,8 @@
 # Task Order: Use relationship JSON as the Explore Graph source
 
-**Status, 2026-12-29:** Implemented; runtime review pending. The main Explore Graph and `preview_neighbors.py` use the same relationship-JSON-backed neighbor source. The full local pack was generated with 107,535 source senses and a complete 107,535-sense candidate set for every record. Git retains three full-candidate examples; the remaining generated records are ignored. The generated records are the source of truth for their candidate senses. Show candidates as emitted; do not hand-edit, quality-filter, rerank, or replace them with authored topic links.
+**Closed for implementation, 2026-12-29.** [Vocabulary](../../vocabulary_machine/vocabulary.py#L473) and [preview_neighbors.py](../../preview_neighbors.py#L28) both construct CanvasPanel with RelationshipNeighbors. This code review confirms shared wiring. Runtime parity across entry points, sizes and plain mode remains unverified and moves to [continuous navigation](TASK-ORDER_EXPLORE-GRAPH-CONTINUOUS-NAVIGATION.md). Relationship JSON supplies the original candidate IDs and ranks. Authored topics stay separate.
 
-Only three source-sense records are tracked in the repository. The full pack is present in the current working copy but is not distributed through Git. The 10,008-sense candidate set remains in the separate study and ordinary `--word` / `--sense-id` builder paths; the local full-pack records identify their 107,535-sense candidate universe as complete. The [full local pack passed structural validation](TASK-ORDER_EXPLORE-GRAPH-RELATIONSHIP-DATA.md#local-pack-check-results). Native runtime review remains open.
+Only three source-sense records are tracked in the repository. The full pack is present in the current working copy but is not distributed through Git. The 10,008-sense candidate set remains in the separate study and ordinary `--word` / `--sense-id` builder paths; the local full-pack records identify their 107,535-sense candidate universe as complete. The [full local pack passed structural validation](TASK-ORDER_EXPLORE-GRAPH-RELATIONSHIP-DATA.md#local-pack-check-results).
 
 ## Creator direction
 
@@ -31,7 +31,9 @@ Only three source-sense records are tracked in the repository. The full pack is 
 6. State the distribution boundary accurately: the repository tracks three example source records, while a complete local pack can be generated with `relationship_builder.py --all`. Do not describe the separate 10,008-sense study as the candidate universe of the full pack.
 7. Review both entry points at compact and wide terminal sizes. Confirm the main app and preview show the same JSON candidates for the same sense and input method.
 
-## Acceptance criteria
+## Original acceptance criteria
+
+The closure above identifies checks carried forward to other orders.
 
 - The main Explore Graph and `preview_neighbors.py` use one shared JSON-backed neighbor-source implementation.
 - For a sense with a relationship record, every valid candidate from the selected JSON method is available in the canvas with its exact OEWN sense ID. Candidate order is retained; no relevance-based filtering or reranking is applied.

@@ -1,6 +1,6 @@
 # Task Order: Explore Graph Canvas
 
-**Status, 2026-12-29:** The canvas is integrated into English → Vocabulary → Explore Graph and shares the official Explore Graph word, progress, Test and History panels. The all-meanings OEWN picker is implemented. The main canvas and `preview_neighbors.py` share the relationship-JSON-backed neighbor source. The full local pack passed structural validation, with connectivity reported in the [relationship-data order](TASK-ORDER_EXPLORE-GRAPH-RELATIONSHIP-DATA.md#local-pack-check-results). Only three full-candidate records are tracked; the rest of the generated pack is gitignored. Learner-facing quality review and continuous route behavior remain pending. The legacy tree comparison still has manually assembled topic groups with AI-authored member lists; these are not merged into E5 candidates.
+**Closed for implementation, 2026-12-29.** The finite canvas and shared panels are implemented. Simulated captures covered compact and wide layouts. Dynamic routes belong to [continuous navigation](TASK-ORDER_EXPLORE-GRAPH-CONTINUOUS-NAVIGATION.md). Native controls and comparison with random placement moved to [learner experience](TASK-ORDER_EXPLORE-GRAPH-LEARNER-EXPERIENCE.md).
 
 For an explanation of embeddings and the proposed journey direction, see [Embeddings for Exploratory Learning](../FEATURE_EMBEDDING-EXPLORATION.md).
 
@@ -54,7 +54,7 @@ At 104×34 the words are staggered. At 60×16 the preview uses three compact row
 
 ## Goal
 
-Let a learner explore words visually, open a word to learn its meaning, and keep moving through dictionary links or to another area of the dictionary. The integrated canvas is the main-app layout. The tree remains a comparison, and both views share profile progress and Test mode. The E5 neighbor source stays optional until its suggestions pass the quality review.
+Let a learner explore words visually, open a word to learn its meaning, and keep moving through dictionary links or to another area of the dictionary. The integrated canvas is the main-app layout. The tree remains a comparison, and both views share profile progress and Test mode. The canvas defaults to E5 with explicit OEWN relations available separately.
 
 ## Accepted direction
 
@@ -102,7 +102,7 @@ The [relationship-data task order](TASK-ORDER_EXPLORE-GRAPH-RELATIONSHIP-DATA.md
 - [`canvas_panel.py`](../../vocabulary_machine/canvas_panel.py) renders and navigates the 2D canvas.
 - [`graph_ui.py`](../../vocabulary_machine/graph_ui.py) holds shared styles, clipping, framing and wrapping.
 
-`explore.py` coordinates these panels and the profile store. `preview_graph.py`, `preview_canvas.py` and `preview_neighbors.py` use that same screen, so their word and status panels use the selected OEWN sense and saved exposure totals. The main Vocabulary route opens the canvas; `preview_graph.py` remains the tree comparison. E5 remains optional preview data, not a dependency of the main app.
+`explore.py` coordinates these panels and the profile store. `preview_graph.py`, `preview_canvas.py` and `preview_neighbors.py` use that same screen, so their word and status panels use the selected OEWN sense and saved exposure totals. The main Vocabulary route opens the canvas; `preview_graph.py` remains the tree comparison. The app reads prepared JSON offline.
 
 **Reviewed captures** were regenerated under ignored `build/review-shared-tree/`, `build/review-shared-canvas/` and `build/review-shared-e5/` at 104×34 and 60×16. The bank walkthrough displays the selected river meaning (7/18), scrolls through all meanings, and opens the financial institution meaning (4/18) by its OEWN ID. The compact layout also marks repeated spellings such as `bank n4/18` and `bank v15/18` separately.
 
@@ -113,7 +113,7 @@ The [relationship-data task order](TASK-ORDER_EXPLORE-GRAPH-RELATIONSHIP-DATA.md
 3. **Done for an initial broader study; not accepted for learner use.** The [new quality findings](TASK-ORDER_EXPLORE-GRAPH-RELATIONSHIP-DATA.md#larger-withheld-link-study) compare a 10,008-sense candidate pool, 906 queries and a lexical-overlap baseline. Results remain uneven and polysemy needs sense-aware labels.
 4. **Available for learner review.** Ranked, shuffled, dictionary, gloss, example and headword-input pages share the official Explore Graph UI.
 5. Generate and version the full neighbor data with the official relationship builder after the quality gate is met. Measure output size, generation time, runtime lookup and coverage.
-6. **Implemented for the current JSON sample.** Integrate the canvas with the shared relationship source, search, profile progress, Test, history, Back and exact OEWN meaning selection. Full-pack coverage and continuous routes remain pending.
+6. **Implemented.** Integrate the canvas with the shared relationship source, search, profile progress, Test, history, Back and exact OEWN meaning selection. The local pack passed validation. Continuous routes are tracked separately.
 7. **Done for simulated terminal captures.** Capture and review tree, fixed canvas and E5 preview at 60×16 and 104×34. Native terminal mouse review remains open.
 8. Verify offline packaging, coverage and missing-neighbor fallback after a full pack exists. Record its licence, rebuild instructions and limitations. Preserve `preview_graph.py` as the tree comparison.
 
@@ -131,7 +131,9 @@ Use a configurable shared model directory outside the checkout. The [encoder](..
 
 The builder writes `<OEWN sense ID>.json` files with English/Vocabulary scope metadata. `--word` and `--sense-id` retain the 10,008-sense study candidate pool; `--all` builds records against the complete OEWN 2026 sense set, reusing vectors under ignored `build/canvas/` and resuming from completed records. The local full output is not committed as 107,535 individual files. A future distribution method for that pack remains open.
 
-## Acceptance criteria
+## Original acceptance criteria
+
+The closure above identifies checks carried forward to other orders.
 
 - A learner can open any dictionary spelling, whether or not it has authored topic-group membership or a dictionary relation.
 - The canvas uses prepared similarity data to place nearby meanings, and clearly distinguishes model-suggested proximity from explicit dictionary or authored relations.
@@ -142,7 +144,7 @@ The builder writes `<OEWN sense ID>.json` files with English/Vocabulary scope me
 - The preview includes reviewed evidence that similarity-based placement is more useful than arbitrary random placement. Misleading neighbor results are visible in the evaluation record.
 - Coverage reports distinguish dictionary inventory, learner exploration and relationship data; they do not claim that every possible semantic relationship has been mapped.
 
-## Not decided
+## Original design questions (historical)
 
 - Exact canvas projection, layout algorithm, and collision strategy.
 - Number of visible nodes and what information appears on a node before it is opened.
