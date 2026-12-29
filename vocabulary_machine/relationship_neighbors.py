@@ -9,7 +9,7 @@ from pathlib import Path
 from random import Random
 
 from . import packs, profile
-from .canvas_panel import arrange
+from .canvas_panel import arrange, dictionary_links
 from .navigation_map import MapSettings, build_map
 from .relationship_pack import DEFAULT_RELATIONSHIP_DIR, LANGUAGE_ID, SUBJECT_ID, SUBMODULE_ID
 from .word_tree import Link
@@ -129,17 +129,7 @@ class RelationshipNeighbors:
     def links(self, tree):
         """Return the exact selected candidates, preserving JSON order by default."""
         if self.method == "dictionary":
-            seen = {(tree.pos.word.casefold(), tree.pos.sense)}
-            links = []
-            for branch in tree.branches:
-                if branch.is_topic:
-                    continue
-                for link in branch.links:
-                    key = link.word.casefold(), link.sense
-                    if key not in seen:
-                        seen.add(key)
-                        links.append(link)
-            return links
+            return [link for link, _ in dictionary_links(tree)]
 
         return self.links_for(tree.records, Link(tree.pos.word, tree.pos.sense))
 
@@ -182,9 +172,10 @@ class RelationshipNeighbors:
 
     def act(self, action, tree):
         if action == "g":
-            self.settings = replace(self.settings, overlap=self.settings.overlap % 3 + 1)
+            self.settings = replace(self.settings,
+                                    overlap=MapSettings.next_overlap(self.settings.overlap))
         elif action == "b":
-            self.settings = replace(self.settings, batch=self.settings.batch % 8 + 1)
+            self.settings = replace(self.settings, batch=MapSettings.next_batch(self.settings.batch))
         elif action == "z":
             return True
         elif action == "l" and self.method != "dictionary":

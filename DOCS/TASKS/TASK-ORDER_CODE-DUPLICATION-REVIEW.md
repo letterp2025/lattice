@@ -1,28 +1,30 @@
 # Task Order: Code Duplication Review
 
-**Open.** The static review is complete. Fixes and consolidation remain pending.
+**Fixes implemented. Runtime verification remains open.**
 
-Static review, 2026-12-29. Scanned all 48 tracked Python files (8,843 lines) at `7db012d` for repeated blocks and definitions. Reviewed matching code and related callers. No runtime checks or pack inspection were performed. These are proposed changes.
+The static review scanned all 48 tracked Python files (8,843 lines) at `7db012d` on 2026-12-29. This pass applied the findings below and inspected the changed modules and callers. No application or pack runtime checks were run.
 
-## Fix behavior first
+## Behavior fixes
 
-1. **Selected meaning.** [Details](../../vocabulary_machine/explore.py#L557) reads the active tree branch even when the canvas is visible. Tab changes [canvas selection](../../vocabulary_machine/canvas_panel.py#L201) independently. D can therefore describe an unrelated word or authored topic. Give CanvasPanel one selected-link accessor for opening, inspection and Details. Keep definitions hidden in Test mode.
-2. **Back history.** [Plain mode](../../vocabulary_machine/explore.py#L458) offers the current node and opens it unconditionally at line 543. [CanvasPanel](../../vocabulary_machine/canvas_panel.py#L204) skips the current word and sense. Choosing forest on its starting page in plain mode can push forest onto its own Back history. Route both through one open operation and reuse the sense label formatter currently duplicated at explore.py:417 and canvas_panel.py:301.
-3. **Resuming generation.** [complete_record](../../relationship_builder.py#L182) accepts 32 known IDs even with duplicates or a self link. [validate](../../check_relationships.py#L21) rejects those and checks builder metadata. A resume can keep a record that fails the subsequent audit. Move full-record validation into relationship_pack.py and use it for both paths. Retain separate requirements for partial packs at runtime. This finding describes a code path, not evidence of damaged local data.
-4. **Question method names.** [CLI migration messages](../../vocabulary_machine/cli.py#L205) still use Generated and Predefined. Use the [report labels](../../vocabulary_machine/reports.py#L10) in help, migration messages and [settings](../../vocabulary_machine/vocabulary.py#L166). Preserve stored IDs.
+1. **Selected meaning.** [CanvasPanel](../../vocabulary_machine/canvas_panel.py) now exposes one selected-link accessor used by canvas opening, map inspection and Details. Details follows the visible canvas selection. Test mode still hides definitions.
+2. **Back history.** Canvas opening now goes through one operation that skips the current word/sense. Plain neighbor selection uses that operation too, so selecting the starting sense does not add a self-entry to Back history. Canvas labels share one formatter between plain and graphical views.
+3. **Resuming generation.** [relationship_pack.py](../../vocabulary_machine/relationship_pack.py) owns complete-record validation. Both generation resume and the pack checker use it, including exact metadata, candidate membership, count, duplicate and self-link checks. Partial runtime packs retain their separate availability behavior.
+4. **Question method names.** CLI help and migration messages use the labels from [reports.py](../../vocabulary_machine/reports.py). Vocabulary settings and loading messages use the same learner-facing wording. Stored source IDs are unchanged.
 
-## Consolidate next
+## Consolidated owners
 
-| Area | Repeated responsibility | Proposed owner |
-|---|---|---|
-| OEWN links | [dictionary_pages and oewn_pages](../../vocabulary_machine/canvas_panel.py#L31) and [RelationshipNeighbors.links](../../vocabulary_machine/relationship_neighbors.py#L129) deduplicate branch links. No tracked caller uses oewn_pages. | One link iterator with explicit topic inclusion only for the legacy comparison. Remove the unused wrapper. |
-| Settings | [MapSettings](../../vocabulary_machine/navigation_map.py#L24), [launcher](../../navigation_dashboard.py#L18) and [key handling](../../vocabulary_machine/relationship_neighbors.py#L185) each define the ranges. | MapSettings supplies choices and cycling. |
-| Pack checks | [Index build](../../build_navigation_index.py#L8) and [stress study](../../stress_navigation.py#L149) repeat complete-pack setup, scan options and acceptance checks. | One validated graph loader with configurable worker count and status interval. |
-| Profile paths | [Read and save](../../vocabulary_machine/profile.py#L169) walk and validate the same nested keys. | One helper with explicit create-on-write behavior. |
-| Sessions | [Vocabulary planning](../../vocabulary_machine/vocabulary.py#L244) repeats follow-up creation, available counts and summary text at line 287. | One round planner after source-specific filtering. Keep daily scheduling separate. |
+| Area | Owner and callers |
+|---|---|
+| OEWN relationship links | `dictionary_links` in [canvas_panel.py](../../vocabulary_machine/canvas_panel.py) handles deduplication and optional topic inclusion. `dictionary_pages` and [RelationshipNeighbors](../../vocabulary_machine/relationship_neighbors.py) call it. The unused `oewn_pages` wrapper was removed. |
+| Map settings | [MapSettings](../../vocabulary_machine/navigation_map.py) owns valid choices and cycling. The dashboard, relationship controls and stress study read those choices. |
+| Complete pack setup | `load_validated_relationship_graphs` in [check_relationships.py](../../check_relationships.py) owns dictionary loading, scan configuration and complete-pack acceptance. Index building and navigation stress study call it. The audit CLI retains its report-on-failure path. |
+| Profile relationship paths | [profile.py](../../vocabulary_machine/profile.py) uses one nested-path helper. Reading is non-creating; saving opts into creation. |
+| Non-scheduled rounds | `plan_round` in [vocabulary.py](../../vocabulary_machine/vocabulary.py) owns follow-up creation, available counts and amount text after each source filters eligible items. Daily scheduling stays separate. |
 
-## Existing comparisons
+## Retained comparison tools
 
-[preview_graph.py](../../preview_graph.py#L357) uses the shared screen normally. Its --layouts and --compare flags still invoke an independent Explorer with dictionary indexing, input handling and rendering. Retiring it would remove those commands. [preview_canvas.py](../../preview_canvas.py#L59) still provides capture support to the dashboard. Keep that helper available if retiring fixed scenes.
+[preview_graph.py](../../preview_graph.py) keeps its explicit `--layouts` and `--compare` historical layout-study commands. They are separate studies, not callers of the live continuous map. Its normal run and `--capture` use the shared Explore screen. [preview_canvas.py](../../preview_canvas.py) remains the fixed-scene capture helper used by the dashboard. These commands were kept because they still have explicit purposes and callers.
 
-The app and dashboard already share [NavigationMap](../../vocabulary_machine/navigation_map.py#L47). The stress study injects in-memory data into that builder. It does not implement a second page algorithm.
+## Verification state
+
+Code and caller consolidation is complete by source inspection. Runtime behavior, native terminal interaction and full relationship-pack resume/audit behavior still need their relevant task-order reviews. No test suite was added or run in this pass.

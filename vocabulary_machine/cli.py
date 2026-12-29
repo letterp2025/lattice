@@ -84,7 +84,7 @@ def parser():
     test.add_argument("action", nargs="?", choices=("start", "submit", "rate"))
     test.add_argument("--mode", choices=("explain", "choose"))
     test.add_argument("--method", choices=("saved", "one-by-one"),
-                      help="Use the saved bank or the static OEWN reference bank.")
+                      help="Use the saved question bank or the static OEWN question bank.")
     test.add_argument("--continue", dest="previous", metavar="RUN_ID",
                       help=argparse.SUPPRESS)
     test.add_argument("--interface", choices=("json",))
@@ -92,7 +92,9 @@ def parser():
     test.add_argument("--session", help="Original public question file for submit or rate.")
     test.add_argument("--answers", help="JSON answer or self-rating file.")
     test.add_argument("--output", help="Write a new public question file on start.")
-    practice = commands.add_parser("practice", description="Moved to Vocabulary settings under Generated.")
+    practice = commands.add_parser(
+        "practice", help="Open Vocabulary settings for the matched meaning builder.",
+        description=f"Moved to Vocabulary settings under {reports.SOURCES['generated']}.")
     practice.add_argument("--count", type=positive, default=5, help="Questions to practise, up to 20.")
     practice.add_argument("--seed", type=int, help="Repeat the same question selection.")
     practice.add_argument("--plain", action="store_true", help="Use simple text prompts.")
@@ -202,7 +204,9 @@ def run(args, automated):
         from .app import App
         return App(args, plain).run()
     if args.command == "practice" or (args.command == "test" and not automated):
-        source = "Generated" if args.command == "practice" else "Predefined"
+        source_id = ("generated" if args.command == "practice" else
+                     "oewn_predefined" if args.method == "one-by-one" else "predefined")
+        source = reports.SOURCES[source_id]
         print("Open lattice and select English -> Vocabulary. "
               f"In Settings choose {source}, save, then select Learn today. "
               "Open History to plan fresh questions from a saved series.")

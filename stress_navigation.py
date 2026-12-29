@@ -7,11 +7,10 @@ from pathlib import Path
 from random import Random
 from statistics import mean
 
-from check_relationships import component_sizes, scan
+from check_relationships import component_sizes, load_validated_relationship_graphs
 from vocabulary_machine.navigation_index import Incoming
 from vocabulary_machine.navigation_map import DIRECTIONS, IncomingReader, MapSettings, NavigationMap
 from vocabulary_machine.relationship_neighbors import RelationshipNeighbors
-from vocabulary_machine.relationship_pack import DEFAULT_RELATIONSHIP_DIR, dictionary_records
 from vocabulary_machine.word_tree import Link, representative_link
 
 STARTS = """08455525-n 09236472-n 02790795-n 04857348-n 05777468-n 07755101-n
@@ -135,8 +134,8 @@ def study(records, keys, graph, method):
     if method == "headword":
         result["long"] = walk(starts[0], neighbors, MapSettings(), ["right"] * 10000, incoming=incoming)
         result["settings"] = {}
-        for overlap in range(1, 4):
-            for batch in range(1, 9):
+        for overlap in MapSettings.OVERLAP_CHOICES:
+            for batch in MapSettings.BATCH_CHOICES:
                 settings = MapSettings(overlap, batch)
                 trials = [walk(start, neighbors, settings, path, incoming=incoming)
                           for _, path in paths(100) for start in starts]
@@ -147,11 +146,7 @@ def study(records, keys, graph, method):
 
 
 def main():
-    records = dictionary_records()
-    keys = sorted(records)
-    graphs, audit = scan(DEFAULT_RELATIONSHIP_DIR, records, keys, 5, 32)
-    if audit["valid"] != len(keys) or audit["unexpected"]:
-        raise ValueError("Study requires a complete validated pack")
+    records, keys, graphs, audit = load_validated_relationship_graphs(workers=32)
     report = {"candidate_set": audit["candidate_set_id"]}
     for method, graph in graphs.items():
         report[method] = study(records, keys, graph, method)

@@ -29,33 +29,21 @@ def page_positions():
 
 
 def dictionary_pages(tree):
-    """Use only explicit OEWN links and keep authored topics identifiable."""
-    seen = {(tree.pos.word.casefold(), tree.pos.sense)}
-    items = []
-    for branch in tree.branches:
-        for link in branch.links:
-            key = link.word.casefold(), link.sense
-            if key in seen:
-                continue
-            seen.add(key)
-            items.append((link, branch.is_topic))
-    return arrange(tree, items), "OEWN"
+    """Show deduplicated dictionary and authored topic links, keeping topics identifiable."""
+    return arrange(tree, list(dictionary_links(tree, include_topics=True))), "OEWN"
 
 
-def oewn_pages(tree):
-    """Show only explicit dictionary relations, excluding authored topic groups."""
+def dictionary_links(tree, *, include_topics=False):
+    """Yield each sense once, optionally retaining authored topic links."""
     seen = {(tree.pos.word.casefold(), tree.pos.sense)}
-    items = []
     for branch in tree.branches:
-        if branch.is_topic:
+        if branch.is_topic and not include_topics:
             continue
         for link in branch.links:
             key = link.word.casefold(), link.sense
-            if key in seen:
-                continue
-            seen.add(key)
-            items.append((link, False))
-    return arrange(tree, items), "OEWN"
+            if key not in seen:
+                seen.add(key)
+                yield link, branch.is_topic
 
 
 def arrange(tree, items):
@@ -138,13 +126,34 @@ class CanvasPanel:
         return action == "enter" or (isinstance(action, tuple) and action[0] == "node"
                                      and (not self.route or self.selected == action[1]))
 
+    def selected_link(self, tree):
+        """Return the sense selected on the visible canvas."""
+        self.sync(tree)
+        return self.pages[self.page][self.selected][0]
+
+    def link_label(self, tree, link):
+        """Format one spelling and its sense position consistently in all canvas views."""
+        senses = tree.senses.get(link.word, ())
+        if len(senses) > 1 and link.sense in senses:
+            pos = {"n": "n", "v": "v", "a": "a", "s": "a", "r": "r"}[link.sense[-1]]
+            return f"{link.word} {pos}{senses.index(link.sense) + 1}/{len(senses)}"
+        return link.word
+
+    def open_link(self, tree, link):
+        """Open a canvas sense once, without adding the current sense to Back history."""
+        self.sync(tree)
+        if (link.word, link.sense) == self.current:
+            return False
+        tree.open(link)
+        return True
+
     def can_move(self, direction):
         return self.route is not None or self.adjacent(direction) in self.pages
 
     def map_details(self, tree):
         route = self.route
         page = route.page
-        node = page.nodes[self.selected]
+        node = self.selected_link(tree)
         if self.selected in page.sources:
             parent, rank = page.sources[self.selected]
             if self.source.shuffle:
@@ -203,9 +212,7 @@ class CanvasPanel:
         elif self.opens_node(action):
             if action != "enter":
                 self.selected = action[1]
-            link, _ = self.pages[self.page][self.selected]
-            if (link.word, link.sense) != self.current:
-                tree.open(link)
+            self.open_link(tree, self.selected_link(tree))
         elif isinstance(action, tuple) and action[0] == "node":
             self.selected = action[1]
         elif action == "r":
@@ -295,12 +302,7 @@ class CanvasPanel:
                 continue
             start = max(4, width * col // 3 + 1)
             end = min(width - 4, width * (col + 1) // 3 - 1)
-            senses = tree.senses.get(link.word, ())
-            suffix = ""
-            if len(senses) > 1 and link.sense in senses:
-                pos = {"n": "n", "v": "v", "a": "a", "s": "a", "r": "r"}[link.sense[-1]]
-                suffix = f" {pos}{senses.index(link.sense) + 1}/{len(senses)}"
-            label = " " + clip(("*" if topic else "") + link.word + suffix, end - start - 4) + " "
+            label = " " + clip(("*" if topic else "") + self.link_label(tree, link), end - start - 4) + " "
             cells = get_cwidth(label)
             left = rng.randint(start + 1, end - cells - 1)
             if i == 4 and self.page == CENTER:

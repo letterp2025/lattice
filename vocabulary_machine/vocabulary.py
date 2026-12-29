@@ -168,7 +168,7 @@ def edit(app, settings, pack, previous):
                 if built_in:
                     options.update(dictionary="Dictionary example cards  /  OEWN definitions and examples")
                     options.update(oewn_predefined=(
-                        "METHOD-JUST-CREATE-IT-ONE-BY-ONE  /  Predefined data for all OEWN words"))
+                        "METHOD-JUST-CREATE-IT-ONE-BY-ONE  /  OEWN data for all words"))
                 options.update(info="Explain these methods", back="Back")
                 selected = app.menu(title, "Choose a method for today's vocabulary session.", options)
                 if selected == "info":
@@ -209,6 +209,24 @@ def edit(app, settings, pack, previous):
             app.notice(title, str(error))
 
 
+def plan_round(session_pack, items, settings, previous, fresh):
+    """Create one non-scheduled round after the source has filtered eligible items."""
+    if previous:
+        available = len(fresh)
+        run = session.follow_up(session_pack, previous, fresh, settings.count) if fresh else None
+        note = f"Fresh questions from the series saved {previous['completed'][:10]}."
+    else:
+        selection = [item for item in items if not settings.band or item["band"] == settings.band]
+        available = len(selection)
+        questions = packs.sample(selection, settings.count, None)
+        run = (session.create(session_pack, questions, settings.mode, "human",
+                              settings.response_language if settings.mode == "explain" else None)
+               if questions else None)
+        note = None
+    amount = f"{min(available, settings.count)} questions  /  {available} available"
+    return run, amount, note, available
+
+
 def prepare(pack, settings, state, extra, previous, fresh, prepared):
     """Build the preview and its exact questions from the same profile snapshot."""
     today = date.today().isoformat()
@@ -231,7 +249,7 @@ def prepare(pack, settings, state, extra, previous, fresh, prepared):
             notes.append(f"Fixed selection seed {seed}")
     elif settings.source == "oewn_predefined":
         if not isinstance(prepared, tuple) or len(prepared) != 2:
-            raise ValueError("The predefined OEWN question bank is not loaded.")
+            raise ValueError("The saved OEWN question bank is not loaded.")
         session_pack, _ = prepared
         items = list(session_pack["items"])
         if settings.mode == "choose":
@@ -240,20 +258,10 @@ def prepare(pack, settings, state, extra, previous, fresh, prepared):
                      and len(item["distractors"]) == 2]
             notes.append(f"Multiple-choice-ready words: {len(items):,}.")
         else:
-            notes.append("Predefined Explain data covers all OEWN word/POS records.")
-        if previous:
-            available = len(fresh)
-            if fresh:
-                run = session.follow_up(session_pack, previous, fresh, settings.count)
-            notes.append(f"Fresh questions from the series saved {previous['completed'][:10]}.")
-        else:
-            selection = [item for item in items if not settings.band or item["band"] == settings.band]
-            available = len(selection)
-            questions = packs.sample(selection, settings.count, None)
-            if questions:
-                run = session.create(session_pack, questions, settings.mode, "human",
-                                     settings.response_language if settings.mode == "explain" else None)
-        amount = f"{min(available, settings.count)} questions  /  {available} available"
+            notes.append("The saved OEWN Explain bank covers all OEWN word/POS records.")
+        run, amount, note, available = plan_round(session_pack, items, settings, previous, fresh)
+        if note:
+            notes.append(note)
         if not available and settings.mode == "choose":
             notes.append("This band has no prepared multiple-choice items yet. Choose Explain to reach its words.")
     elif settings.scheduled:
@@ -284,18 +292,9 @@ def prepare(pack, settings, state, extra, previous, fresh, prepared):
             if upcoming:
                 notes.append(f"Next review   {min(upcoming)}")
     else:
-        if previous:
-            available = len(fresh)
-            if fresh:
-                run = session.follow_up(pack, previous, fresh, settings.count)
-            notes.append(f"Fresh questions from the series saved {previous['completed'][:10]}.")
-        else:
-            available = sum(not settings.band or i["band"] == settings.band for i in items)
-            questions = packs.sample(items, settings.count, settings.band)
-            if questions:
-                run = session.create(session_pack, questions, settings.mode, "human",
-                                     settings.response_language if settings.mode == "explain" else None)
-        amount = f"{min(available, settings.count)} questions  /  {available} available"
+        run, amount, note, _ = plan_round(session_pack, items, settings, previous, fresh)
+        if note:
+            notes.append(note)
     if run:
         run["question_source"] = settings.source
         if settings.source != "generated" and settings.band:
@@ -412,7 +411,7 @@ def open_module(app, language, previous=None):
     while True:
         active = settings.for_series(previous) if previous else settings
         if active.source == "oewn_predefined" and oewn_bank is None:
-            print("Loading the predefined OEWN question bank...", flush=True)
+            print("Loading the saved OEWN question bank...", flush=True)
             oewn_bank = packs.load_oewn_predefined()
         session_pack = oewn_bank[0] if active.source == "oewn_predefined" else pack
         day = date.today()

@@ -49,7 +49,11 @@ Ask until the creator accepts them. Always git commit at every turn
 
 ## Working in this repository
 
-- Implement each behavior once in a reusable, callable module. Check for existing code before adding anything. Extend or extract shared functions and classes so the main app, previews, dashboards and scripts call the same implementation. Keep only interface-specific controls and configuration in each caller. Never copy or independently reimplement shared behavior.
+- Before changing behavior, search the whole repository for existing implementations, callers, settings, validation and user-facing labels. Read the owner and its callers before adding code.
+- Give each behavior one reusable, callable owner. Route the main app, previews, dashboards, builders, audits and CLI through it. Keep only interface-specific input, display and explicitly supplied configuration in callers.
+- Do not copy or independently reimplement business rules, validation, option limits, candidate selection, path traversal, or display labels. Put shared choices and validation in the owning module, then use that API everywhere.
+- When replacing an implementation, search all references and remove the obsolete code and commands if they have no intended caller. Keep an older implementation only when it serves a documented, callable comparison or study; keep it out of the live app path and label its purpose.
+- After changing an owner, search again for the old implementation, constants and user-facing wording. Review the complete touched modules and every caller for drift, then update the active task order with what changed and what still needs runtime review.
 
 - Keep durable plans, decisions, and task orders in Markdown under `DOCS/`.
 - Name every task order under `DOCS/TASKS/` with the `TASK-ORDER_` prefix, and keep the task index named `TASK-ORDER_INDEX.md`.

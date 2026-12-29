@@ -166,18 +166,40 @@ def active_root():
     return root if (root / "profile.json").is_file() else None
 
 
+def _relationship_subject(data, subject_id, *, create):
+    """Locate one nested relationship path, creating missing dictionaries only on write."""
+    paths = data.get("data_paths")
+    if paths is None and "data_paths" not in data and create:
+        paths = data["data_paths"] = {}
+    elif paths is None and "data_paths" not in data:
+        paths = {}
+    if not isinstance(paths, dict):
+        raise ValueError("Invalid relationship directory structure in profile.json")
+
+    relationships = paths.get("relationships")
+    if relationships is None and "relationships" not in paths and create:
+        relationships = paths["relationships"] = {}
+    elif relationships is None and "relationships" not in paths:
+        return None
+    if not isinstance(relationships, dict):
+        raise ValueError("Invalid relationship directory structure in profile.json")
+
+    subject = relationships.get(subject_id)
+    if subject is None and subject_id not in relationships and create:
+        subject = relationships[subject_id] = {}
+    elif subject is None and subject_id not in relationships:
+        return None
+    if not isinstance(subject, dict):
+        raise ValueError("Invalid relationship directory structure in profile.json")
+    return subject
+
+
 def relationship_directory(root, subject_id, submodule_id):
     """Return a profile-specific relationship folder, if configured."""
     data = manifest(root)
-    paths = data.get("data_paths", {})
-    if not isinstance(paths, dict):
-        raise ValueError("Invalid relationship directory structure in profile.json")
-    relationships = paths.get("relationships", {})
-    if not isinstance(relationships, dict):
-        raise ValueError("Invalid relationship directory structure in profile.json")
-    subject = relationships.get(subject_id, {})
-    if not isinstance(subject, dict):
-        raise ValueError("Invalid relationship directory structure in profile.json")
+    subject = _relationship_subject(data, subject_id, create=False)
+    if subject is None:
+        return None
     value = subject.get(submodule_id)
     if value is None:
         return None
@@ -191,15 +213,7 @@ def save_relationship_directory(root, subject_id, submodule_id, path):
     selected = Path(path).expanduser().resolve()
     with lock(root):
         data = manifest(root)
-        paths = data.setdefault("data_paths", {})
-        if not isinstance(paths, dict):
-            raise ValueError("Invalid relationship directory structure in profile.json")
-        relationships = paths.setdefault("relationships", {})
-        if not isinstance(relationships, dict):
-            raise ValueError("Invalid relationship directory structure in profile.json")
-        subject = relationships.setdefault(subject_id, {})
-        if not isinstance(subject, dict):
-            raise ValueError("Invalid relationship directory structure in profile.json")
+        subject = _relationship_subject(data, subject_id, create=True)
         subject[submodule_id] = str(selected)
         write(root / "profile.json", data)
     return selected

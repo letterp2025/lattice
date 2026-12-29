@@ -65,3 +65,46 @@ def relationship_record(key, record, methods, candidate_id, candidate_size, *, c
         },
         "methods": methods,
     }
+
+
+def validate_full_record(data, expected, candidate_ids):
+    """Validate one complete relationship record for both resume and pack audit paths."""
+    errors = []
+    unresolved = {method: 0 for method in INPUT_METHODS}
+    if not isinstance(data, dict):
+        return ["record"], unresolved
+    if data.keys() != expected.keys():
+        errors.append("record fields")
+    for field, value in expected.items():
+        if field != "methods" and data.get(field) != value:
+            errors.append(field)
+    methods = data.get("methods")
+    if not isinstance(methods, dict):
+        return errors + ["methods"], unresolved
+    if methods.keys() != set(INPUT_METHODS):
+        errors.append("method names")
+
+    source = expected["source"]["sense_id"]
+    for method in INPUT_METHODS:
+        ids = methods.get(method)
+        if not isinstance(ids, list):
+            errors.append(f"{method} missing or invalid list")
+            continue
+        if len(ids) != NEIGHBOR_COUNT:
+            errors.append(f"{method} count")
+        seen = set()
+        duplicate = False
+        for key in ids:
+            if not isinstance(key, str) or key not in candidate_ids:
+                unresolved[method] += 1
+            if isinstance(key, str):
+                if key in seen:
+                    duplicate = True
+                seen.add(key)
+        if unresolved[method]:
+            errors.append(f"{method} unknown ID")
+        if duplicate:
+            errors.append(f"{method} duplicate")
+        if source in ids:
+            errors.append(f"{method} self link")
+    return errors, unresolved

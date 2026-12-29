@@ -411,11 +411,7 @@ def text_canvas_menu(tree, progress, canvas):
                  if route else source.links(tree))
         options = {}
         for index, link in enumerate(links):
-            senses = tree.senses.get(link.word, ())
-            label = link.word
-            if len(senses) > 1 and link.sense in senses:
-                pos = {"n": "n", "v": "v", "a": "a", "s": "a", "r": "r"}[link.sense[-1]]
-                label += f" {pos}{senses.index(link.sense) + 1}/{len(senses)}"
+            label = canvas.link_label(tree, link)
             state, _ = progress.status(link.word, link.sense)
             options[f"neighbor-{index}"] = f"{label}  ·  {STATUS_LABELS[state]}"
 
@@ -438,7 +434,8 @@ def text_canvas_menu(tree, progress, canvas):
             options["explain"] = "Try again" if record["test_count"] else "Explain this meaning"
         if record["word_checks"]:
             options["history"] = "Answer history"
-        options.update(test="Switch to Explore" if tree.testing else "Switch to Test",
+        options.update(d="Selected meaning details",
+                       test="Switch to Explore" if tree.testing else "Switch to Test",
                        random="Random meaning", search="Search", close="Close graph", back="Back")
 
         explored, percentage = progress.coverage(len(tree.senses))
@@ -472,6 +469,8 @@ def text_canvas_menu(tree, progress, canvas):
         elif action == "search":
             return "/"
         elif action in ("explain", "history"):
+            return action
+        elif action == "d":
             return action
         elif action == "close":
             return "q"
@@ -540,7 +539,10 @@ def explore(plain=False, start="forest", root=None, *, canvas=None):
                 lines = wrap_entries(history_entries(tree, progress), max(30, w - 2))
                 terminal.menu("Answer history", "\n".join(lines), {"back": "Back"}, True)
             elif isinstance(action, tuple) and action[0] == "neighbor":
-                tree.open(action[1])
+                if canvas:
+                    canvas.open_link(tree, action[1])
+                else:
+                    tree.open(action[1])
             elif (isinstance(action, tuple) or action == "all") and tree.branches:
                 mode, row = action if isinstance(action, tuple) else ("all", tree.pos.row)
                 branch = tree.branches[row]
@@ -555,16 +557,30 @@ def explore(plain=False, start="forest", root=None, *, canvas=None):
                     tree.pos = replace(tree.pos, row=row, column=index)
                     tree.open(branch.links[index])
             elif action == "d":
-                details = [f"{tree.pos.word}  {tree.info}"]
-                if not tree.testing:
-                    details.append(tree.definition)
-                details.append(status_line(progress, tree.pos.word, tree.pos.sense))
-                if tree.branches:
-                    link = tree.branch.links[tree.pos.column]
-                    source = "Lattice topic" if tree.branch.is_topic else "Open English Wordnet"
-                    details.extend(["", heading(tree.branch), f"{source}  ·  {tree.branch.label}", link.word])
+                if canvas:
+                    link = canvas.selected_link(tree)
+                    details = [f"{canvas.link_label(tree, link)}  ·  {link.sense}",
+                               status_line(progress, link.word, link.sense)]
                     if not tree.testing:
-                        details.append(tree.records[link.sense]["definition"][0])
-                    if link.example:
-                        details.append(link.example)
+                        details.append(" ".join(tree.records[link.sense]["definition"]))
+                        examples = tree.records[link.sense].get("example", [])
+                        if examples:
+                            example = examples[0]
+                            details.append(example if isinstance(example, str) else example.get("text", ""))
+                    if canvas.route:
+                        relation = canvas.map_details(tree)[2]
+                        details.extend(["", "".join(text for _, text, _ in relation)])
+                else:
+                    details = [f"{tree.pos.word}  {tree.info}"]
+                    if not tree.testing:
+                        details.append(tree.definition)
+                    details.append(status_line(progress, tree.pos.word, tree.pos.sense))
+                    if tree.branches:
+                        link = tree.branch.links[tree.pos.column]
+                        source = "Lattice topic" if tree.branch.is_topic else "Open English Wordnet"
+                        details.extend(["", heading(tree.branch), f"{source}  ·  {tree.branch.label}", link.word])
+                        if not tree.testing:
+                            details.append(tree.records[link.sense]["definition"][0])
+                        if link.example:
+                            details.append(link.example)
                 terminal.menu("Explore Graph", "\n".join(details), {"back": "Back"}, use_text)

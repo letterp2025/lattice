@@ -13,7 +13,8 @@ from build_canvas_sample import PROBES, encode
 from vocabulary_machine import packs, profile
 from vocabulary_machine.relationship_pack import (
     DEFAULT_RELATIONSHIP_DIR, INPUT_METHODS, MODEL, NEIGHBOR_COUNT, OEWN_SHA256,
-    REVISION, SUBJECT_ID, SUBMODULE_ID, candidate_set_id, dictionary_records, relationship_record,
+    REVISION, SUBJECT_ID, SUBMODULE_ID, candidate_set_id, dictionary_records,
+    relationship_record, validate_full_record,
 )
 
 RELATIONS = ("hypernym", "similar", "also", "mero_member", "attribute", "entails", "causes")
@@ -179,20 +180,13 @@ def stable_top(scores, count=NEIGHBOR_COUNT):
     return result
 
 
-def complete_record(path, sense_id, candidate_id, candidate_size, candidate_ids):
+def complete_record(path, sense_id, record, candidate_id, candidate_size, candidate_ids):
     try:
         data = json.loads(path.read_text(encoding="utf-8"))
-        source = data.get("source", {})
-        candidate_set = data.get("candidate_set", {})
-        methods = data.get("methods", {})
-        return (source.get("sense_id") == sense_id
-                and source.get("dictionary_sha256") == OEWN_SHA256
-                and candidate_set == {"id": candidate_id, "size": candidate_size, "complete": True}
-                and all(isinstance(methods.get(method), list)
-                        and len(methods[method]) == NEIGHBOR_COUNT
-                        and all(value in candidate_ids for value in methods[method])
-                        for method in INPUT_METHODS))
-    except (OSError, ValueError, AttributeError):
+        expected = relationship_record(sense_id, record, {}, candidate_id, candidate_size, complete=True)
+        errors, _ = validate_full_record(data, expected, candidate_ids)
+        return not errors
+    except (OSError, ValueError, TypeError, AttributeError):
         return False
 
 
@@ -212,7 +206,7 @@ def build_all_relationships(model_root, output_dir=None):
     output_dir = output_dir or DEFAULT_RELATIONSHIP_DIR
     output_dir.mkdir(parents=True, exist_ok=True)
     targets = [key for key in keys if not complete_record(
-        output_dir / f"{key}.json", key, candidate_id, len(keys), candidate_ids)]
+        output_dir / f"{key}.json", key, records[key], candidate_id, len(keys), candidate_ids)]
     print(f"{len(keys) - len(targets)} complete records already present; {len(targets)} to build",
           flush=True)
     if not targets:

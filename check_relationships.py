@@ -10,41 +10,12 @@ from time import perf_counter
 
 from vocabulary_machine.relationship_pack import (
     DEFAULT_RELATIONSHIP_DIR, INPUT_METHODS, NEIGHBOR_COUNT, candidate_set_id,
-    dictionary_records, relationship_record,
+    dictionary_records, relationship_record, validate_full_record,
 )
 
 
 def status(message):
     print(message, flush=True)
-
-
-def validate(data, expected, indices, unresolved):
-    errors = []
-    for field, value in expected.items():
-        if field != "methods" and data.get(field) != value:
-            errors.append(field)
-    methods = data.get("methods")
-    if not isinstance(methods, dict):
-        return errors + ["methods"]
-    if methods.keys() != set(INPUT_METHODS):
-        errors.append("method names")
-    source = expected["source"]["sense_id"]
-    for method in INPUT_METHODS:
-        ids = methods.get(method)
-        if not isinstance(ids, list):
-            errors.append(f"{method} missing or invalid list")
-            continue
-        if len(ids) != NEIGHBOR_COUNT:
-            errors.append(f"{method} count")
-        unknown = sum(not isinstance(key, str) or key not in indices for key in ids)
-        if unknown:
-            unresolved[method] += unknown
-            errors.append(f"{method} unknown ID")
-        elif len(set(ids)) != len(ids):
-            errors.append(f"{method} duplicate")
-        if source in ids:
-            errors.append(f"{method} self link")
-    return errors
 
 
 def read_record(path):
@@ -94,7 +65,8 @@ def scan(directory, records, keys, interval, workers):
         else:
             expected = relationship_record(key, records[key], {}, candidate_id, len(keys),
                                            complete=True)
-            errors = validate(data, expected, indices, unresolved)
+            errors, unknown = validate_full_record(data, expected, indices)
+            unresolved.update(unknown)
             complete += data.get("candidate_set") == expected["candidate_set"]
             if not errors:
                 for method, graph in graphs.items():
@@ -122,6 +94,21 @@ def scan(directory, records, keys, interval, workers):
         "candidate_set_id": candidate_id, "matching_candidate_sets": complete,
         "unresolved_ids": unresolved, "neighbors_per_method": NEIGHBOR_COUNT,
     }
+
+
+def load_validated_relationship_graphs(directory=DEFAULT_RELATIONSHIP_DIR, *, interval=5, workers=16):
+    """Load the OEWN inventory and graph rows only after the whole pack passes its audit."""
+    directory = Path(directory)
+    if interval < 1 or workers < 1 or not directory.is_dir():
+        raise ValueError("Expected positive scan settings and an existing relationship directory")
+    status("Verifying OEWN 2026 archive and loading sense IDs")
+    records = dictionary_records()
+    keys = sorted(records)
+    status(f"Expected {len(keys):,} records, {NEIGHBOR_COUNT} links per method")
+    graphs, audit = scan(directory, records, keys, interval, workers)
+    if audit["valid"] != len(keys) or audit["unexpected"]:
+        raise ValueError("Requires a complete, valid relationship pack")
+    return records, keys, graphs, audit
 
 
 def finish_order(graph):

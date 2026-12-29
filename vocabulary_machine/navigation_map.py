@@ -3,6 +3,7 @@
 from collections import OrderedDict
 from dataclasses import dataclass, field
 from itertools import chain, cycle, islice
+from typing import ClassVar
 
 from .navigation_index import load_index
 from .word_tree import Link
@@ -22,12 +23,25 @@ EDGES = {
 
 @dataclass(frozen=True)
 class MapSettings:
+    OVERLAP_CHOICES: ClassVar[tuple[int, ...]] = (1, 2, 3)
+    BATCH_CHOICES: ClassVar[tuple[int, ...]] = tuple(range(1, 9))
+
     overlap: int = 2
     batch: int = 1
 
     def __post_init__(self):
-        if self.overlap not in (1, 2, 3) or self.batch not in range(1, 9):
+        if self.overlap not in self.OVERLAP_CHOICES or self.batch not in self.BATCH_CHOICES:
             raise ValueError("Choose 1–3 shared words and 1–8 candidates per turn.")
+
+    @classmethod
+    def next_overlap(cls, current):
+        index = cls.OVERLAP_CHOICES.index(current)
+        return cls.OVERLAP_CHOICES[(index + 1) % len(cls.OVERLAP_CHOICES)]
+
+    @classmethod
+    def next_batch(cls, current):
+        index = cls.BATCH_CHOICES.index(current)
+        return cls.BATCH_CHOICES[(index + 1) % len(cls.BATCH_CHOICES)]
 
 
 @dataclass
