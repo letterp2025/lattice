@@ -93,6 +93,7 @@ class CanvasPanel:
             self.replay = ()
         self.current = key
         self.map_start = key
+        self.remembered = None
         if self.map_factory and self.source.method != "dictionary" and not self.source.list_view:
             self.route = self.map_factory(tree)
             for direction in self.replay:
@@ -113,25 +114,25 @@ class CanvasPanel:
     def _contents(self, point):
         return [[i, node.word, node.sense] for i, (node, _) in sorted(self.pages[point].items())]
 
-    def _save_opening(self, word, sense, point, slot):
-        location = dict(version=1, start=self.map_start, config=self.source.map_config(),
-                        point=point, slot=slot, contents=self._contents(point),
-                        moves=self.route.moves if self.route else [])
-        self.progress.save_opening(word, sense, location)
-        self.remembered = word, sense
-
     def remember(self, tree):
-        """Search, Random, Back and the meaning picker open a new map at its origin."""
-        key = tree.pos.word, tree.pos.sense
-        if self.progress and key != self.remembered:
-            self.sync(tree)
-            self._save_opening(*key, self.origin, self.origin_slot)
+        """Save the visible map independently of the meaning in the word panel."""
+        if not self.progress:
+            return
+        self.sync(tree)
+        cursor = self.page, self.selected
+        if cursor == self.remembered:
+            return
+        location = dict(version=1, start=self.map_start, config=self.source.map_config(),
+                        point=self.page, slot=self.selected, contents=self._contents(self.page),
+                        moves=self.route.moves if self.route else [])
+        self.progress.save_graph_view(*self.current, location)
+        self.remembered = cursor
 
     def resume(self, tree, progress):
         if not hasattr(self.source, "map_config"):
             return
         self.progress = progress
-        saved = progress.last_opening()
+        saved = progress.graph_view()
         if not saved:
             return
         word, sense, location = saved
@@ -152,12 +153,13 @@ class CanvasPanel:
             if (any(type(value) is not int for value in point)
                     or (self.route and point != self.page) or type(slot) is not int
                     or self._contents(point) != location["contents"]
-                    or self.pages[point][slot][0] != Link(word, sense)):
+                    or slot not in self.pages[point]):
                 raise ValueError("Saved page changed")
             self.page, self.selected = point, slot
             if self.route:
                 self.route.page.selected = slot
-            self.current = self.remembered = word, sense
+            self.current = word, sense
+            self.remembered = point, slot
         except (KeyError, TypeError, ValueError, OSError):
             # A missing or changed pack must not lose a valid dictionary meaning.
             self.source.restore_config(defaults)
@@ -212,13 +214,6 @@ class CanvasPanel:
     def open_link(self, tree, link):
         """Open a canvas sense once, without adding the current sense to Back history."""
         self.sync(tree)
-        if self.progress:
-            # Plain mode can open any stored candidate, even on another fixed page.
-            for point, slots in self.pages.items():
-                slot = next((i for i, (node, _) in slots.items() if node == link), None)
-                if slot is not None:
-                    self._save_opening(link.word, link.sense, point, slot)
-                    break
         if (link.word, link.sense) == self.current:
             return False
         tree.open(link)

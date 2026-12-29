@@ -98,12 +98,12 @@ class Store:
         except sqlite3.Error as error:
             raise ValueError(f"Cannot save Explore Graph progress: {error}") from error
 
-    def save_opening(self, word, sense, location):
+    def save_graph_view(self, word, sense, location):
         payload = json.dumps(location, separators=(",", ":"))
         self._write(lambda: self.db.execute(
             "INSERT OR REPLACE INTO graph_resume VALUES (1, ?, ?, ?)", (word, sense, payload)))
 
-    def last_opening(self):
+    def graph_view(self):
         try:
             row = self.db.execute(
                 "SELECT spelling, sense_id, location FROM graph_resume WHERE id=1").fetchone()

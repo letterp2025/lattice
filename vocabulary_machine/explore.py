@@ -407,6 +407,7 @@ def text_canvas_menu(tree, progress, canvas):
     source = canvas.source
     while True:
         canvas.sync(tree)
+        canvas.remember(tree)
         route = canvas.route
         links = ([link for _, link in sorted(route.page.nodes.items())]
                  if route else source.links(tree))
@@ -465,7 +466,6 @@ def text_canvas_menu(tree, progress, canvas):
         elif action in controls:
             canvas.act(controls[action], tree)
             if action in ("probe", "random"):
-                canvas.remember(tree)
                 progress.show(tree.pos)
         elif action == "test":
             tree.testing = not tree.testing

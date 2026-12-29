@@ -69,7 +69,7 @@ The dashboard tracks displayed senses for the current pass. It reads no learner 
 
 ### 6. Preserve map state
 
-**Implemented for the last opening, runtime review pending.** See [profile resume](../FEATURE_NAVIGATION.md#what-the-learner-profile-already-remembers) for the versioned replay log and fallback. Verify reopening, switching profiles and restoration after a pack change.
+**Implemented for the open meaning, visible page and cursor. Runtime review pending.** See [profile resume](../FEATURE_NAVIGATION.md#what-the-learner-profile-already-remembers) for the versioned replay log and fallback. Verify reopening, switching profiles and restoration after a pack change.
 
 ### 7. Measure algorithm behavior
 

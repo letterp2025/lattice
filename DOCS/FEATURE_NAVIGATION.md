@@ -6,7 +6,7 @@
 
 ## What happens when you press Right?
 
-From the center of the *forest* Word map, Right selects *wooded*. Right again crosses to (1, 0). Forest stays open above the map. Esc restores the previous page and selection. Opening a new word starts its own map and saves the position where you found it.
+From the center of the *forest* Word map, Right selects *wooded*. Right again crosses to (1, 0). Forest stays open above the map. Esc restores the previous page and selection. Opening a new word starts its own map. Quit with *forest* still open and another word highlighted on (1, 0). Reopening Explore restores *forest* above that page with the cursor on the highlighted word.
 
 The [current algorithm](FEATURE_NAVIGATION_ALGORITHM.md) remembers which meanings have already appeared. It carries words across page edges, uses deeper ranks from their saved lists, follows verified incoming references and resumes an earlier branch if local choices run out. When a new page meets an existing one, both pages share at least one meaning.
 
@@ -57,7 +57,7 @@ Explore stores progress in `<profile>/learning/explore-en-oewn-2026.sqlite3`. [E
 | Which specific meaning did they check? | [Store.rate](../vocabulary_machine/explore_progress.py#L137) updates `meanings` by spelling and sense ID and saves each explanation and rating in `attempts`. [Store.history](../vocabulary_machine/explore_progress.py#L157) reads them back. |
 | How many words have they opened? | [Store.coverage](../vocabulary_machine/explore_progress.py#L170) counts distinct spellings in `words`. It cannot tell which of the three forest meanings were viewed individually. |
 
-The `graph_resume` row stores the last opened spelling and sense separately from visits and ratings. [CanvasPanel](../vocabulary_machine/canvas_panel.py) saves the starting sense, source settings, page coordinates, contents and slot. [NavigationMap](../vocabulary_machine/navigation_map.py) replays moves and Back steps with their departure selections, including side trips. Explore checks the reconstructed page before restoring the highlight. If it changed, Explore starts a fresh map for the saved meaning. If the meaning is gone, Explore uses its normal start. Browsing alone leaves the saved opening intact.
+The `graph_resume` row stores the last opened spelling and sense separately from visits and ratings. [CanvasPanel](../vocabulary_machine/canvas_panel.py) saves the map origin, source settings, visible page coordinates, contents and selected slot whenever the cursor or page changes. The open meaning can be absent from the visible page. [NavigationMap](../vocabulary_machine/navigation_map.py) replays moves and Back steps with their departure selections, including side trips. Explore checks the reconstructed page before restoring the highlight. If it changed, Explore starts a fresh map for the saved meaning. If the meaning is gone, Explore uses its normal start. Browsing updates the saved view without recording a visit to the highlighted word.
 
 A word appearing on screen must not count as an opening. [Explore dispatch](../vocabulary_machine/explore.py#L189) calls `show` when the opened position changes. Page movement now pauses the timer. Verification of profile counts and elapsed time remains open.
 
