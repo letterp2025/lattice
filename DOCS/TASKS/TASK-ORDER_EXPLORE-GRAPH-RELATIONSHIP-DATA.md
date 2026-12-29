@@ -1,6 +1,6 @@
 # Task Order: Explore Graph Relationship Data
 
-**Status, 2026-12-29** — `relationship_builder.py --all` generated 107,535 local source files against all 107,535 OEWN 2026 senses. The [standalone checker](#check-the-local-pack) is implemented and the first full scan has started. Final integrity and connectivity results and learner review remain open.
+**Status, 2026-12-29** — All 107,535 local OEWN 2026 records passed the [pack check](#local-pack-check-results). Connectivity was measured for all three methods. Learner review remains open.
 
 See [Embeddings for Exploratory Learning](../FEATURE_EMBEDDING-EXPLORATION.md) for a plain-language explanation of the method, its current limits and the creator's direction for cross-sector exploration.
 
@@ -138,7 +138,7 @@ The scan prints progress, valid, missing and invalid counts, throughput, elapsed
 - Check the archive hash, exact filenames, source metadata, learning scope, builder revision, full candidate-set ID and size, and 32 unique, resolved, non-self IDs per method. The builder and checker share the [record format](../../vocabulary_machine/relationship_pack.py). The checker recomputes the expected candidate-set identity from the archive. It does not recompute similarity scores or verify ranking quality.
 - For each input, include the entire sense inventory as nodes. Use outgoing edges only from valid files. Report isolated senses, missing incoming or outgoing links, and the number and largest size of weak components (ignore direction) and strong components (mutual reachability). Count distinct senses reachable along stored links from forest n1/3, including itself. Use `--start SENSE_ID` to choose another origin. The count considers all 32 links at each step. A four-arrow route may reach fewer.
 
-### Local pack check results, 2026-12-29
+### Local pack check results
 
 **Structural validation passed.** The checker read all 107,535 expected files. All 107,535 declare candidate set `oewn-2026-ff929b69627ea097`; there were no missing, invalid, unexpected or unresolved files or IDs. Every input has 3,441,120 directed edges, 32 per source sense. The report is local at `build/canvas/relationship-check.json` and is ignored by Git.
 
@@ -148,7 +148,7 @@ The scan prints progress, valid, missing and invalid counts, throughput, elapsed
 | Example | 423 | 1 | 477 | 106,916 | 107,035 / 107,535 |
 | Headword | 220 | 1 | 237 | 107,290 | 107,290 / 107,535 |
 
-All three are weakly connected and have no isolated senses. These measures use every saved candidate link. They do not mean every four-arrow canvas route reaches every sense. They establish structural connectivity only. The independent learner-facing review of neighbor usefulness remains open.
+Each method has one weakly connected component and no isolated senses. **Allowing traversal in both directions along every saved link makes all 107,535 senses reachable from any starting sense** in each method independently. Following outgoing Word links alone from forest leaves 245 senses unreachable. These counts measure OEWN meanings, not distinct spellings. Canvas reachability still depends on which links the page layout makes available. Learner review remains open.
 
 ### Pack build and report requirements
 
@@ -161,7 +161,7 @@ All three are weakly connected and have no isolated senses. These measures use e
 - Review samples across common and rare meanings, parts of speech, concrete and abstract concepts, ambiguous spellings and potential cross-sector steps. Complete coverage does not mean every candidate is useful.
 - Keep a reachable inventory fallback for senses with no acceptable model or dictionary continuation. Do not fabricate an edge to make connectivity statistics look complete.
 
-The [continuous navigation order](TASK-ORDER_EXPLORE-GRAPH-CONTINUOUS-NAVIGATION.md#proposed-first-route) owns gateway and page-state rules. Keep all navigation state outside the relationship records.
+The [continuous navigation order](TASK-ORDER_EXPLORE-GRAPH-CONTINUOUS-NAVIGATION.md#navigation-contract) owns gateway and page-state rules. Keep all navigation state outside the relationship records.
 
 ### Quality gate
 

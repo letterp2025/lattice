@@ -27,6 +27,10 @@ In the creator's forest screenshot, “Page 3/4” is one finite page in the cur
 
 The precise rule for choosing page contents, placing gateways, and deciding what each arrow targets remains open. In particular, do not infer that an arrow should choose the visible neighbor in that direction as the new active word. First define how the page route connects relationship lists while retaining separate page movement and word opening.
 
+### Proposed reverse lookup
+
+The [pack check](TASK-ORDER_EXPLORE-GRAPH-RELATIONSHIP-DATA.md#local-pack-check-results) shows that every sense is reachable if every link can be followed in either direction. One option is to build a separate index for each input method. When A lists B, the index lets a page for B find A as an incoming link. Preserve the original JSON rankings and identify incoming links separately. This proposal leaves the arrow controls and page layout open. Full coverage through the canvas still needs verification.
+
 ### Implementation sequence
 
 1. Define the page data contract: page identity, coordinate, seed, source sense IDs, selected JSON method and data versions. Specify how adjacent pages receive distinct words and retain gateway continuity without changing the active word.
@@ -90,7 +94,7 @@ Authored topic groups belong to the legacy tree comparison. The proposed E5 map 
 3. **Pass the sample quality gate.** Review common/rare, concrete/abstract, ambiguous and varied-part-of-speech meanings. Record close, useful-loose and misleading results. Choose the learner-facing input method and neighbor count, and decide how a farther candidate may be considered as a bridge. Do not infer a universal “weak” cutoff from cosine scores alone. Do not use a full pack as learner-facing data until this review supports the selected method.
 4. **Completed locally, 2026-12-29.** `relationship_builder.py --all` encoded and ranked against the full OEWN 2026 sense set, reused a vector cache, and wrote 107,535 per-sense records. The full output is gitignored except for the three tracked examples.
 5. **Checker implemented.** Review the [pack report](TASK-ORDER_EXPLORE-GRAPH-RELATIONSHIP-DATA.md#check-the-local-pack) for missing records, unresolved IDs and directed reachability. Keep learner exposure and semantic quality separate.
-6. **Proposed for review.** The [first route](#proposed-first-route) defines gateway rules, page contents, session state, return behavior and inventory fallback.
+6. **Open for discussion.** Consider the [reverse lookup](#proposed-reverse-lookup) when defining page contents, gateways, return behavior and fallback.
 7. **Implement deterministic on-demand pages.** Use the accepted source-selection rules to create all four adjacent pages, maintain continuity, avoid immediate repeats and use the inventory continuation where no acceptable semantic route exists.
 8. **Integrate without regressing Explore Graph.** Preserve word opening, search, Random, Back, New/Seen colors, accumulated viewing time, definitions, Test mode and History. Page movement alone must not increment word opens or the timer.
 9. **Walk routes and measure the experience.** Navigate all four directions from forest, bank, abstract meanings, low-link meanings and other distinct areas. Measure unique senses/spellings, repeated nodes, sector transitions and the source used for each transition. Review whether the route feels connected and whether farther steps are understandable.
