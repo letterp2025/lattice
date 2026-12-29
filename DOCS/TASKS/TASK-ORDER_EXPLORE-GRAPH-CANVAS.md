@@ -2,6 +2,8 @@
 
 **Status** The canvas is integrated into English → Vocabulary → Explore Graph and shares the official Explore Graph word, progress, Test and History panels. The all-meanings OEWN picker is implemented. The default canvas uses explicit OEWN and authored topic links. E5 remains an evaluation preview: its broader results are not reliable enough for a learner-facing full neighbor pack. Full E5 generation is pending.
 
+For an explanation of embeddings and the proposed journey direction, see [Embeddings for Exploratory Learning](../FEATURE_EMBEDDING-EXPLORATION.md).
+
 ## Try the similarity preview
 
 Run study_canvas.py in the embedding-builder environment to create `build/canvas/study.json`, then run `preview_neighbors.py` in the app environment. The preview reads saved ranks and uses the profile-backed Explore Graph screen. Click a word or use Tab and Enter to rebuild the local map around that meaning. Esc retraces your steps. Arrows change pages. T hides the definition.

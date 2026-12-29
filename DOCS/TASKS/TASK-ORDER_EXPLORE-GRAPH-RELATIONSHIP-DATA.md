@@ -2,6 +2,8 @@
 
 **Status: Offline, precomputed meaning-neighbor approach accepted for evaluation. A broader E5 study is complete; neighbor quality is still too uneven for learner-facing use, so full generation remains pending.** Mapping every relationship among all dictionary words would be a large, ongoing effort. Explore Graph should remain useful as its relationship data grows.
 
+See [Embeddings for Exploratory Learning](../FEATURE_EMBEDDING-EXPLORATION.md) for a plain-language explanation of the method, its current limits and the creator's direction for cross-sector exploration.
+
 > It would be challenging to map the entire words relationships.
 
 ## What the current graph contains
