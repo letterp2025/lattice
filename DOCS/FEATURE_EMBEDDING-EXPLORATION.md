@@ -108,6 +108,26 @@ The latest comparison used 10,008 candidate senses and 906 query senses. First-m
 
 The scores show that adding a headword can help retrieve dictionary links in this sample. They do not establish that the neighbors are all useful. River-bank queries can retrieve financial-bank senses; the spelling itself can pull both senses together. The current UI keeps those senses identifiable, but that does not resolve a bad recommendation. See the full [embedding and relationship study](TASKS/TASK-ORDER_EXPLORE-GRAPH-RELATIONSHIP-DATA.md#larger-withheld-link-study).
 
+## Can we reach every meaning?
+
+**Yes, if every saved link can be followed in either direction.** In the full local OEWN 2026 pack, all 107,535 meanings belong to one connected network under each input method independently. The count refers to distinct OEWN senses. A spelling such as *forest* can have several senses.
+
+Each JSON list points outward. If A lists B among its 32 neighbors, B may omit A from its own list. Starting from the first noun meaning of *forest* (`08455525-n`), the [pack check](TASKS/TASK-ORDER_EXPLORE-GRAPH-RELATIONSHIP-DATA.md#local-pack-check-results) measured how many meanings can be reached by repeatedly following those outgoing links, including the starting meaning.
+
+| Input method | Reachable from forest using outgoing links | Unreachable from forest | Reachable from any start using both directions |
+|---|---:|---:|---:|
+| Gloss (definition) | 107,286 | 249 | 107,535 |
+| Example (definition plus example) | 107,035 | 500 | 107,535 |
+| Word (headword plus definition) | 107,290 | 245 | 107,535 |
+
+The [checker](../check_relationships.py) found one weakly connected component per method. This means that allowing travel in both directions connects every pair of senses using existing links alone. Whether the canvas makes all those paths available depends on how it builds adjacent pages.
+
+### Proposed reverse lookup for continuous pages
+
+For each input method, build an index of the senses that point to each destination. When A lists B, looking up B in the index would also reveal A as an incoming link. The original JSON remains the source of truth. Its 32 ranked neighbors keep their exact IDs and order, and incoming links stay identifiable separately.
+
+The [navigation proposal](TASKS/TASK-ORDER_EXPLORE-GRAPH-CONTINUOUS-NAVIGATION.md#proposed-reverse-lookup) would let the app use those connections to populate adjacent pages. Pressing an arrow would show a different page of words while the upper panel keeps the current meaning open. The reverse index and page construction rules are still under discussion.
+
 ## Potential problems
 
 1. **Similar does not name the relationship.** Two entries can score similarly because they share a topic or appear in similar contexts. They might be related ideas, opposites, or a poor match. The vector does not tell the app “synonym,” “part of,” “causes,” or “next step.”
