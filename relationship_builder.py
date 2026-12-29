@@ -10,11 +10,18 @@ from time import perf_counter
 import numpy as np
 
 from build_canvas_sample import MODEL, OEWN_SHA256, PROBES, REVISION, encode
-from vocabulary_machine import packs
+from vocabulary_machine import packs, profile
 
 RELATIONS = ("hypernym", "similar", "also", "mero_member", "attribute", "entails", "causes")
 CASES = list(dict.fromkeys([*PROBES, "08437235-n", "02095459-a", "01297005-s", "02577165-s"]))
 OUT = Path("build/canvas")
+ROOT = Path(__file__).resolve().parent
+DEFAULT_RELATIONSHIP_DIR = ROOT / "DATA/languages/en/vocabulary/relationships/oewn-2026"
+SUBJECT_ID = "english"
+SUBMODULE_ID = "vocabulary"
+LANGUAGE_ID = "en"
+EMBEDDING_METHOD_ID = "e5-cosine-neighbors-v1"
+INPUT_METHODS = ("definition", "example", "headword")
 
 
 def links(record):
@@ -44,12 +51,14 @@ def variants(record):
     return [gloss, (gloss + " " + example).strip(), record["members"][0] + ". " + gloss]
 
 
-def study(model_root):
-    start = perf_counter()
+def dictionary_records():
     with (packs.dictionary_dir() / "english-wordnet-2026-json.zip").open("rb") as f:
         if hashlib.file_digest(f, "sha256").hexdigest() != OEWN_SHA256:
             raise ValueError("Expected OEWN 2026")
-    records = dict(packs.synsets())
+    return dict(packs.synsets())
+
+
+def candidate_vectors(records, model_root):
     keys, queries = select(records)
     text = [variants(records[k]) for k in keys]
     unique = list(dict.fromkeys(t for group in text for t in group))
@@ -60,6 +69,118 @@ def study(model_root):
     if not cache.exists():
         np.save(cache, encode(["query: " + t for t in unique], model_root / MODEL))
     vec = dict(zip(unique, np.load(cache), strict=True))
+    return keys, queries, text, vec
+
+
+def target_senses(records, word=None, sense_id=None):
+    if sense_id:
+        if sense_id not in records:
+            raise ValueError(f"Unknown OEWN sense ID: {sense_id}")
+        return [sense_id]
+    folded = word.casefold()
+    matches = [key for key, record in records.items()
+               if any(member.casefold() == folded for member in record["members"])]
+    if not matches:
+        raise ValueError(f"OEWN has no exact spelling {word!r}.")
+    return sorted(matches)
+
+
+def active_profile(explicit):
+    return profile.select(explicit) if explicit else profile.active_root()
+
+
+def relationship_output(explicit_dir, explicit_profile):
+    root = active_profile(explicit_profile)
+    saved = profile.relationship_directory(root, SUBJECT_ID, SUBMODULE_ID) if root else None
+    if explicit_dir:
+        if root is None:
+            raise ValueError("A custom relationship folder requires an active profile or --profile PATH.")
+        return explicit_dir.expanduser().resolve(), root, True
+    if saved:
+        return saved.resolve(), root, False
+    return DEFAULT_RELATIONSHIP_DIR, root, False
+
+
+def build_relationships(model_root, word=None, sense_id=None, output_dir=None, profile_root=None,
+                        save_override=False):
+    started = perf_counter()
+    records = dictionary_records()
+    targets = target_senses(records, word=word, sense_id=sense_id)
+    keys, _, text, vec = candidate_vectors(records, model_root)
+    target_text = {key: variants(records[key]) for key in targets}
+    missing = list(dict.fromkeys(t for group in target_text.values() for t in group if t not in vec))
+    target_vec = {}
+    if missing:
+        digest = hashlib.sha256(json.dumps([REVISION, missing]).encode()).hexdigest()
+        cache = OUT / "queries" / f"{digest}.npy"
+        cache.parent.mkdir(exist_ok=True, parents=True)
+        if not cache.exists():
+            np.save(cache, encode(["query: " + t for t in missing], model_root / MODEL))
+        target_vec = dict(zip(missing, np.load(cache), strict=True))
+
+    matrices = {method: np.stack([vec[group[index]] for group in text])
+                for index, method in enumerate(INPUT_METHODS)}
+    key_index = {key: index for index, key in enumerate(keys)}
+    candidate_digest = hashlib.sha256("\n".join(keys).encode()).hexdigest()
+    output_dir.mkdir(parents=True, exist_ok=True)
+    written = []
+    for key in targets:
+        methods = {}
+        for column, method in enumerate(INPUT_METHODS):
+            query_text = target_text[key][column]
+            query_vector = vec.get(query_text, target_vec.get(query_text))
+            scores = matrices[method] @ query_vector
+            if key in key_index:
+                scores[key_index[key]] = -np.inf
+            order = np.argsort(-scores, kind="stable")[:32]
+            methods[method] = [keys[index] for index in order]
+        record = records[key]
+        data = {
+            "schema": 1,
+            "learning_scope": {
+                "subject_id": SUBJECT_ID,
+                "submodule_id": SUBMODULE_ID,
+                "language_id": LANGUAGE_ID,
+            },
+            "source": {
+                "dictionary_id": "oewn",
+                "dictionary_version": "2026",
+                "dictionary_sha256": OEWN_SHA256,
+                "source_url": "https://en-word.net/",
+                "release_url": "https://github.com/globalwordnet/english-wordnet/releases/tag/2026-edition",
+                "attribution": "Open English Wordnet 2026 core, by the Open English Wordnet team, derived from Princeton University WordNet.",
+                "license": "CC BY 4.0; underlying Princeton University WordNet licence terms apply.",
+                "sense_id": key,
+                "members": record["members"],
+                "pos": packs.POS[key[-1]],
+                "definition": record["definition"],
+            },
+            "builder": {
+                "method_id": EMBEDDING_METHOD_ID,
+                "model": MODEL,
+                "revision": REVISION,
+                "similarity": "cosine",
+            },
+            "candidate_set": {
+                "id": f"oewn-2026-{candidate_digest[:16]}",
+                "size": len(keys),
+                "complete": False,
+            },
+            "methods": methods,
+        }
+        path = output_dir / f"{key}.json"
+        path.write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+        written.append(path)
+        print(path)
+    if save_override and profile_root:
+        profile.save_relationship_directory(profile_root, SUBJECT_ID, SUBMODULE_ID, output_dir)
+    print(f"Wrote {len(written)} sense files in {perf_counter() - started:.1f}s")
+
+
+def evaluate(model_root):
+    start = perf_counter()
+    records = dictionary_records()
+    keys, queries, text, vec = candidate_vectors(records, model_root)
     indices = {k: i for i, k in enumerate(keys)}
     ids = [indices[k] for k in queries + CASES]
     targets = [{indices[j] for j in links(records[k]) if j in indices} for k in queries]
@@ -72,22 +193,12 @@ def study(model_root):
     lengths = np.sqrt([max(1, len(words)) for words in tokens])
     report = dict(model=MODEL, revision=REVISION, dictionary_sha256=OEWN_SHA256,
                   candidates=len(keys), queries=queries, methods={})
-    preview = dict(model=MODEL, revision=REVISION, dictionary_sha256=OEWN_SHA256,
-                   probes=CASES, methods={})
     members = [{w.casefold() for w in records[k]["members"]} for k in keys]
     different = [{j for j in group if members[i].isdisjoint(members[j])}
                  for i, group in zip(ids, targets)]
     for column, method in enumerate(("definition", "example", "headword", "overlap")):
         if method != "overlap":
             matrix = np.stack([vec[t[column]] for t in text])
-            neighbors = {}
-            for offset in range(0, len(keys), 128):
-                block = matrix[offset:offset + 128] @ matrix.T
-                for i, values in enumerate(block, offset):
-                    values[i] = -np.inf
-                    best = np.argpartition(-values, 32)[:32]
-                    neighbors[keys[i]] = [keys[j] for j in sorted(best, key=lambda j: (-values[j], j))]
-            preview["methods"][method] = neighbors
         ranks = []
         filtered = []
         details = {}
@@ -130,11 +241,28 @@ def study(model_root):
         print(method, sum(bool(r) for r in ranks), ranks.count(1), by_pos, sum(filtered), len(filtered), flush=True)
     report["seconds"] = round(perf_counter() - start, 1)
     (OUT / "evaluation.json").write_text(json.dumps(report, indent=2), encoding="utf-8")
-    (OUT / "study.json").write_text(json.dumps(preview, separators=(",", ":")), encoding="utf-8")
     print(report["seconds"], "seconds")
 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--model-root", type=Path, required=True)
-    study(parser.parse_args().model_root)
+    mode = parser.add_mutually_exclusive_group(required=True)
+    mode.add_argument("--word", help="Build files for every OEWN meaning of this exact spelling.")
+    mode.add_argument("--sense-id", help="Build one OEWN synset, such as 08455525-n.")
+    mode.add_argument("--evaluate", action="store_true", help="Run the broader quality study.")
+    parser.add_argument("--relationship-dir", type=Path,
+                        help="Override the relationship folder and save it to the selected profile.")
+    parser.add_argument("--profile", type=Path, help="Profile whose English/Vocabulary data path is used.")
+    args = parser.parse_args()
+    if args.evaluate:
+        if args.relationship_dir or args.profile:
+            parser.error("--evaluate does not use a profile-specific relationship folder.")
+        evaluate(args.model_root)
+    else:
+        try:
+            output_dir, root, custom = relationship_output(args.relationship_dir, args.profile)
+            build_relationships(args.model_root, word=args.word, sense_id=args.sense_id,
+                                output_dir=output_dir, profile_root=root, save_override=custom)
+        except (OSError, ValueError) as error:
+            parser.error(str(error))

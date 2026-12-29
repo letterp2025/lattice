@@ -41,7 +41,7 @@ The current graph is therefore a combination of dictionary-provided relationship
 
 ## Accepted approach: use embeddings to propose meaning neighbors
 
-**Accepted for a quality prototype.** Precompute a vector for each dictionary meaning from its headword, part of speech, definition and, when available, example. For each meaning, retrieve a small number of nearby meaning vectors and expose them on the canvas under a general label such as **Related meanings**. Keep the OEWN's named relations and authored topic groups as separately identified connections.
+**Official relationship builder.** Use multilingual E5 to rank OEWN meanings by cosine similarity. The builder currently compares the definition, definition plus first available example, and first member spelling plus definition. It writes one JSON relationship record per OEWN sense. Keep the OEWN's named relations and authored topic groups as separately identified connections.
 
 Use a meaning or synset as the node, rather than one vector for a spelling. A single spelling can have unrelated meanings, and a spelling-level vector can blend them. A 2018 WordNet study describes using sense embeddings with dictionary glosses and context, which supports evaluating sense-level representations rather than treating each word spelling as one concept.[^sense-embeddings]
 
@@ -96,9 +96,23 @@ The no-shared-spelling column filters retrieval candidates that share a spelling
 
 **Reviewed failure cases.** The headword-plus-gloss results for *reluctant* included *undesirable*, *undesired* and a separate *reluctant* sense near the top. Results for the *unairworthy* probe included unrelated-looking entries such as *stay-at-home*, *silent* and *undesired*. The earlier small sample also returned *unairworthy* near *reluctant*. These cases show that cosine rank is not enough to label a branch as a synonym, category or useful teaching path.
 
-**Measured runtime.** The initial local encode and evaluation took about 90.5 seconds. A subsequent run reusing cached vectors took 8.8 seconds. The model and generated `study.json`, `evaluation.json` and `.npy` cache remain local under ignored `build/canvas/`; none is committed.
+**Measured runtime.** The initial local encode and evaluation took about 90.5 seconds. A subsequent run reusing cached vectors took 8.8 seconds. These timings describe the earlier batch study. The `.npy` vector cache and `evaluation.json` remain local under ignored `build/canvas/`; individual relationship records are saved in the repository's English/Vocabulary data folder.
 
-**Current decision.** Use `relationship_builder.py` as the official offline source for embedding-based candidate-neighbor data. Keep model-suggested proximity distinct from OEWN relations and authored topic groups, and do not label a similarity candidate as a verified relationship. The current main canvas uses OEWN relations and authored topic links, which require no model at learner runtime. Before producing a full neighbor pack for the learner-facing canvas, improve sense disambiguation, broaden manual review and decide how to show weak or context-only associations without overstating them.
+## Per-sense relationship records
+
+The official builder writes one file per OEWN sense at `DATA/languages/en/vocabulary/relationships/oewn-2026/<sense-id>.json`. A spelling with multiple OEWN meanings gets one file for each sense ID. The file includes:
+
+- stable learning scope IDs: `subject_id: english`, `submodule_id: vocabulary`, and `language_id: en`;
+- OEWN source edition, archive hash, source URL, attribution, licence, and exact sense ID;
+- builder method ID, model ID and revision;
+- candidate-set ID and count, so a partial candidate pool is not mistaken for complete relationship coverage;
+- ordered candidate sense IDs under the three embedding input variants.
+
+`preview_neighbors.py` looks for the current OEWN sense ID's file and resolves its neighbors back through OEWN. If no file exists for a meaning, the preview uses the dictionary relationship canvas. The embedding model is not loaded by the preview.
+
+The builder defaults to the repository data folder. A custom `--relationship-dir PATH` can be used instead; the selected profile stores that folder at `data_paths.relationships.english.vocabulary`. `--profile PATH` selects which profile owns the override. The record itself retains its `English/Vocabulary` scope even when the folder is stored elsewhere.
+
+**Current decision.** Use `relationship_builder.py` as the official offline source for embedding-based candidate-neighbor data. Keep model-suggested proximity distinct from OEWN relations and authored topic groups, and do not label a similarity candidate as a verified relationship. The current main canvas uses OEWN relations and authored topic links, which require no model at learner runtime. Before producing the complete learner-facing neighbor pack, improve sense disambiguation, broaden manual review and decide how to show weak or context-only associations without overstating them.
 
 ### Quality gate
 

@@ -62,7 +62,8 @@ def folder(value):
 def manifest(root):
     data = read(root / "profile.json")
     if (data.get("schema") != 1 or not isinstance(data.get("runs"), list)
-            or not isinstance(data.get("settings"), dict)):
+            or not isinstance(data.get("settings"), dict)
+            or not isinstance(data.get("data_paths", {}), dict)):
         raise ValueError("Unsupported or damaged profile.json")
     identifier(data.get("profile_id"))
     return data
@@ -78,7 +79,8 @@ def activate(value, create=False):
             (root / name).mkdir()
         write(root / "profile.json", {
             "schema": 1, "profile_id": uuid4().hex, "created": now(),
-            "settings": {"test_count": 10, "daily_new": 3}, "runs": [],
+            "settings": {"test_count": 10, "daily_new": 3},
+            "data_paths": {}, "runs": [],
         })
     data = manifest(root)
     path = registry()
@@ -150,6 +152,57 @@ def scope(record):
 def progress(root, language):
     path = root / "learning" / f"{language}.json"
     return read(path) if path.exists() else {}
+
+
+def active_root():
+    """Return the active profile folder when the registry points to an existing profile."""
+    path = registry()
+    if not path.exists():
+        return None
+    active = read(path).get("active")
+    if not active:
+        return None
+    root = folder(active)
+    return root if (root / "profile.json").is_file() else None
+
+
+def relationship_directory(root, subject_id, submodule_id):
+    """Return a profile-specific relationship folder, if configured."""
+    data = manifest(root)
+    paths = data.get("data_paths", {})
+    if not isinstance(paths, dict):
+        raise ValueError("Invalid relationship directory structure in profile.json")
+    relationships = paths.get("relationships", {})
+    if not isinstance(relationships, dict):
+        raise ValueError("Invalid relationship directory structure in profile.json")
+    subject = relationships.get(subject_id, {})
+    if not isinstance(subject, dict):
+        raise ValueError("Invalid relationship directory structure in profile.json")
+    value = subject.get(submodule_id)
+    if value is None:
+        return None
+    if not isinstance(value, str) or not value.strip():
+        raise ValueError("Invalid relationship directory in profile.json")
+    return Path(value).expanduser()
+
+
+def save_relationship_directory(root, subject_id, submodule_id, path):
+    """Persist the relationship folder for one learning subject and submodule."""
+    selected = Path(path).expanduser().resolve()
+    with lock(root):
+        data = manifest(root)
+        paths = data.setdefault("data_paths", {})
+        if not isinstance(paths, dict):
+            raise ValueError("Invalid relationship directory structure in profile.json")
+        relationships = paths.setdefault("relationships", {})
+        if not isinstance(relationships, dict):
+            raise ValueError("Invalid relationship directory structure in profile.json")
+        subject = relationships.setdefault(subject_id, {})
+        if not isinstance(subject, dict):
+            raise ValueError("Invalid relationship directory structure in profile.json")
+        subject[submodule_id] = str(selected)
+        write(root / "profile.json", data)
+    return selected
 
 
 # A pending edit is replayable. It only refers to files within this profile.

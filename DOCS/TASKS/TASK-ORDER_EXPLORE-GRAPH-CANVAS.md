@@ -8,7 +8,7 @@ The finite-page boundary and no-dead-end goal are recorded in [Continuous Explor
 
 ## Try the similarity preview
 
-Run `relationship_builder.py` in the embedding-builder environment to create `build/canvas/study.json`, then run `preview_neighbors.py` in the app environment. The preview reads saved ranks and uses the profile-backed Explore Graph screen. Click a word or use Tab and Enter to rebuild the local map around that meaning. Esc retraces your steps. Arrows change pages. T hides the definition.
+Run `relationship_builder.py --word forest` in the embedding-builder environment to create one JSON file for each OEWN sense of that spelling under `DATA/languages/en/vocabulary/relationships/oewn-2026/`, then run `preview_neighbors.py` in the app environment. Use `--sense-id ID` to build one meaning. The preview reads saved per-sense ranks from the repository default or the active profile's custom English/Vocabulary relationship folder. Click a word or use Tab and Enter to rebuild the local map around that meaning. Esc retraces your steps. Arrows change pages. T hides the definition.
 
 - **P Next** cycles through 13 probes beginning with forest, river bank and bank building.
 - **X Input** switches between Gloss, Example, Word and OEWN. Each starts on the central page.
@@ -122,11 +122,14 @@ The [relationship-data task order](TASK-ORDER_EXPLORE-GRAPH-RELATIONSHIP-DATA.md
 Use a configurable shared model directory outside the checkout. The [encoder](../../build_canvas_sample.py) checks `intfloat/multilingual-e5-small/onnx/model.onnx` and `intfloat/multilingual-e5-small/tokenizer.json` under the supplied root against revision `614241f622f53c4eeff9890bdc4f31cfecc418b3`. Set the local model root in the shell. The following commands use a separate builder environment with Python 3.12.7, numpy 2.5.5, onnxruntime 1.32.0 and tokenizers 1.0.1.
 
 ```powershell
-.\build\embedding-prototype-venv\Scripts\python.exe relationship_builder.py --model-root $env:LATTICE_MODEL_ROOT
+.\build\embedding-prototype-venv\Scripts\python.exe relationship_builder.py --word forest --model-root $env:LATTICE_MODEL_ROOT
+.\build\embedding-prototype-venv\Scripts\python.exe relationship_builder.py --sense-id 08455525-n --model-root $env:LATTICE_MODEL_ROOT
+.\build\embedding-prototype-venv\Scripts\python.exe relationship_builder.py --word forest --relationship-dir $env:LATTICE_RELATIONSHIP_DIR --profile $env:LATTICE_PROFILE --model-root $env:LATTICE_MODEL_ROOT
+.\.venv\Scripts\python.exe relationship_builder.py --evaluate --model-root $env:LATTICE_MODEL_ROOT
 .\.venv\Scripts\python.exe preview_neighbors.py --capture build\neighbors
 ```
 
-The builder computes the complete sample score matrix in memory. For a full release, use bounded batches or a search index.
+The builder writes `<OEWN sense ID>.json` files with English/Vocabulary scope metadata. A custom `--relationship-dir` is saved to `profile.json` at `data_paths.relationships.english.vocabulary`; `--profile` selects which profile owns that override. The embedding vectors and evaluation report stay under ignored `build/canvas/`. The current neighbor candidate pool is a 10,008-sense sample, not all OEWN meanings. For a full release, use bounded batches or a search index and report candidate-set coverage.
 
 ## Acceptance criteria
 

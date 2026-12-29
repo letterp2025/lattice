@@ -14,7 +14,7 @@ An embedding is not itself a graph, a relationship label, or a journey plan. A g
 
 ## What Lattice has tried
 
-The official offline relationship builder uses multilingual E5 small at the recorded revision in [`relationship_builder.py`](../relationship_builder.py). It creates vectors from OEWN 2026 senses, ranks candidate senses, and saves local neighbor data. The model runs while preparing the data. The current main canvas still uses OEWN links and authored topic links; `preview_neighbors.py` reads the saved embedding neighbors. Full neighbor-pack generation and main-canvas integration remain tracked in the Explore Graph task orders.
+The official offline relationship builder uses multilingual E5 small at the recorded revision in [`relationship_builder.py`](../relationship_builder.py). It creates vectors from OEWN 2026 senses, ranks candidate senses, and saves relationship records in the repository under `DATA/languages/en/vocabulary/relationships/oewn-2026/`. The model runs while preparing the data. The current main canvas still uses OEWN links and authored topic links; `preview_neighbors.py` reads the saved embedding neighbors. Full neighbor-pack generation and main-canvas integration remain tracked in the Explore Graph task orders.
 
 ## Data flow in the official relationship builder
 
@@ -44,52 +44,46 @@ The script prefixes each input with `query: ` and sends the text to `intfloat/mu
 
 ### 3. The relationship builder ranks candidate sense IDs
 
-The current build selects about 10,000 OEWN senses as its candidate set. For each sense and each of the three text methods, Python compares its vector with the candidate vectors using a dot product. Because the vectors are normalized, this is cosine similarity. It excludes the sense itself, sorts the other candidates from highest score to lowest, and keeps the first 32 IDs.
+The current build selects about 10,000 OEWN senses as its candidate set. For each requested sense and each of the three text methods, Python compares its vector with the candidate vectors using a dot product. Because the vectors are normalized, this is cosine similarity. It excludes the sense itself, sorts the other candidates from highest score to lowest, and keeps the first 32 IDs.
 
-The score is used to order the IDs, but `study.json` does not save the scores. It also does not copy candidate definitions into the file.
+The score is used to order the IDs, but relationship files do not save the scores. Candidate definitions are read from OEWN when displayed.
 
-### 4. `study.json` stores the ranked IDs
+### 4. One relationship JSON file stores each OEWN sense
 
-The generated `build/canvas/study.json` contains model and OEWN version metadata, a list of preview probe IDs, and a `methods` object. Under each method, every studied source sense ID maps to an ordered array of neighboring OEWN sense IDs. This is a shortened excerpt from the current forest entry; the full arrays contain 32 IDs each:
+The builder writes one file named `<OEWN sense ID>.json` per requested meaning. A spelling can have several meanings, so `--word forest` can write several files. Targeting `--sense-id 08455525-n` writes exactly that sense's file. The repository default is `DATA/languages/en/vocabulary/relationships/oewn-2026/08455525-n.json`.
+
+Each file identifies its learning scope using stable IDs (`english`, `vocabulary`, and `en`), records the OEWN version and hash, records the builder and model version, and stores the candidate-set identity. Its `methods` object maps each input variant to an ordered list of OEWN sense IDs. This excerpt shows four neighbors per method; the generated arrays contain up to 32:
 
 ```json
 {
+  "schema": 1,
+  "learning_scope": {
+    "subject_id": "english",
+    "submodule_id": "vocabulary",
+    "language_id": "en"
+  },
+  "source": {
+    "dictionary_id": "oewn",
+    "dictionary_version": "2026",
+    "sense_id": "08455525-n"
+  },
   "methods": {
-    "definition": {
-      "08455525-n": [
-        "15124679-n",
-        "01619197-v",
-        "08456468-n",
-        "13186625-n"
-      ]
-    },
-    "example": {
-      "08455525-n": [
-        "15124679-n",
-        "08456468-n",
-        "13186625-n",
-        "09306921-n"
-      ]
-    },
-    "headword": {
-      "08455525-n": [
-        "09306921-n",
-        "92418615-n",
-        "01261392-v",
-        "13124818-n"
-      ]
-    }
+    "definition": ["15124679-n", "01619197-v", "08456468-n", "13186625-n"],
+    "example": ["15124679-n", "08456468-n", "13186625-n", "09306921-n"],
+    "headword": ["09306921-n", "92418615-n", "01261392-v", "13124818-n"]
   }
 }
 ```
 
-The first array item is the highest-ranked candidate for that method; later items have lower similarity scores. The listed IDs are still OEWN meanings, not generated labels. Their suffixes identify parts of speech, for example `-n` for a noun and `-v` for a verb.
+The first array item is the highest-ranked candidate for that method; later items have lower similarity scores. The listed IDs are still OEWN meanings, not generated labels. Their suffixes identify parts of speech, for example `-n` for a noun and `-v` for a verb. The file name is the source sense ID, so meanings of the same spelling stay separate.
+
+The builder's default folder is in the repository. `--relationship-dir PATH` can place relationship files elsewhere. When that option is used, the builder saves the path in the selected profile at `data_paths.relationships.english.vocabulary`; the preview reads that profile setting. `--profile PATH` selects the profile explicitly. Without an override, the repository folder remains the default and no user-specific path is stored.
 
 ### 5. `preview_neighbors.py` resolves the IDs for display
 
-The preview loads `build/canvas/study.json` and the local OEWN records. It checks that the study file's recorded OEWN archive hash matches the local archive. When a word meaning is open, the preview uses that meaning's synset ID to retrieve its neighbor array under the current method. It then looks up each neighbor ID in OEWN, obtains a member spelling, and passes the resulting word-and-sense links to the shared canvas renderer. The renderer can show the selected sense's OEWN definition.
+The preview chooses the relationship folder from the active profile or the repository default. When a word meaning is open, it uses that meaning's OEWN synset ID to open the matching JSON file. It verifies the file's OEWN archive hash and learning scope, then looks up each neighbor ID in OEWN, obtains a member spelling, and passes the resulting word-and-sense links to the shared canvas renderer. The renderer shows the selected sense's OEWN definition.
 
-The preview does not call the embedding model. It only reads the saved ID rankings and OEWN data. If the current ID has no saved neighbor array, the preview falls back to the existing dictionary-link canvas. Cycling to the `OEWN` input also uses those dictionary links. [`evaluation.json`](../../build/canvas/evaluation.json) is a separate evaluation report; the preview does not use it.
+The preview does not call the embedding model. It only reads the saved per-sense ID rankings and OEWN data. If a sense has no relationship file, the preview falls back to the existing dictionary-link canvas. Cycling to the `OEWN` input also uses those dictionary links. The model's `.npy` vectors and the separate `evaluation.json` report remain local under ignored `build/canvas/`; they are not the relationship records.
 
 In short:
 
@@ -98,7 +92,7 @@ OEWN meaning record
   → prepared text
   → embedding vector
   → Python similarity ranking
-  → ordered OEWN sense IDs in study.json
+  → ranked OEWN sense IDs in one file named for the source sense ID
   → preview resolves those IDs through OEWN and displays them
 ```
 

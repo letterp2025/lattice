@@ -7,36 +7,70 @@ from pathlib import Path
 from random import Random
 
 from preview_canvas import capture
-from vocabulary_machine import packs
+from vocabulary_machine import packs, profile
 from vocabulary_machine.canvas_panel import CanvasPanel, arrange, dictionary_pages
 from vocabulary_machine.explore import explore
 from vocabulary_machine.word_tree import Link
 
-SAMPLE = Path("build/canvas/study.json")
+ROOT = Path(__file__).resolve().parent
+DEFAULT_RELATIONSHIP_DIR = ROOT / "DATA/languages/en/vocabulary/relationships/oewn-2026"
+SUBJECT_ID = "english"
+SUBMODULE_ID = "vocabulary"
 METHODS = {"definition": "Gloss", "example": "Example", "headword": "Word", "dictionary": "OEWN"}
+
+
+def relationship_dir():
+    root = profile.active_root()
+    if root:
+        saved = profile.relationship_directory(root, SUBJECT_ID, SUBMODULE_ID)
+        if saved:
+            return saved.resolve()
+    return DEFAULT_RELATIONSHIP_DIR
 
 
 class Neighbors:
     extra_keys = ("v", "p", "x")
 
     def __init__(self):
-        self.data = json.loads(SAMPLE.read_text(encoding="utf-8"))
+        self.directory = relationship_dir()
+        self.data = {}
         source = packs.dictionary_dir() / "english-wordnet-2026-json.zip"
         with source.open("rb") as stream:
-            if self.data["dictionary_sha256"] != hashlib.file_digest(stream, "sha256").hexdigest():
-                raise ValueError("The neighbor sample requires a matching OEWN archive.")
+            self.dictionary_sha256 = hashlib.file_digest(stream, "sha256").hexdigest()
         self.method = "headword"
         self.shuffle = False
         self.probe = 0
+        self.probes = sorted(path.stem for path in self.directory.glob("*.json"))
+
+    def sense_data(self, sense_id):
+        if sense_id not in self.data:
+            path = self.directory / f"{sense_id}.json"
+            if not path.is_file():
+                self.data[sense_id] = None
+            else:
+                data = json.loads(path.read_text(encoding="utf-8"))
+                source = data.get("source", {})
+                scope = data.get("learning_scope", {})
+                if (source.get("dictionary_sha256") != self.dictionary_sha256
+                        or source.get("sense_id") != sense_id
+                        or scope != {"subject_id": SUBJECT_ID, "submodule_id": SUBMODULE_ID,
+                                     "language_id": "en"}):
+                    raise ValueError(f"Relationship file does not match this English/Vocabulary OEWN pack: {path}")
+                self.data[sense_id] = data
+        return self.data[sense_id]
 
     def toolbar(self, tree):
-        controls = [(29, "X Input", "x"), (39, "P Next", "p")]
-        if tree.pos.sense in self.data["methods"].get(self.method, {}):
+        controls = [(29, "X Input", "x")]
+        if self.probes:
+            controls.append((39, "P Next", "p"))
+        data = self.sense_data(tree.pos.sense)
+        if data and data.get("methods", {}).get(self.method):
             controls.append((17, "V Shuffle" if not self.shuffle else "V Rank", "v"))
         return controls
 
     def __call__(self, tree):
-        keys = self.data["methods"].get(self.method, {}).get(tree.pos.sense)
+        data = self.sense_data(tree.pos.sense)
+        keys = data.get("methods", {}).get(self.method) if data else None
         if not keys:
             return dictionary_pages(tree)
         links = []
@@ -60,9 +94,10 @@ class Neighbors:
             methods = list(METHODS)
             self.method = methods[(methods.index(self.method) + 1) % len(methods)]
         elif action == "p":
-            probes = self.data["probes"]
-            self.probe = (self.probe + 1) % len(probes)
-            key = probes[self.probe]
+            if not self.probes:
+                return False
+            self.probe = (self.probe + 1) % len(self.probes)
+            key = self.probes[self.probe]
             names = tree.records[key]["members"]
             tree.open(Link("bank" if "bank" in names else names[0], key))
         else:
@@ -75,8 +110,6 @@ if __name__ == "__main__":
     parser.add_argument("--capture", type=Path)
     parser.add_argument("--word", default="forest", help="Exact OEWN spelling")
     args = parser.parse_args()
-    if not SAMPLE.exists():
-        parser.error("Run relationship_builder.py --model-root PATH in the builder environment first.")
     if args.capture:
         capture(args.capture, Neighbors, [
             ("ranked", "v"), ("shuffled", "v"), ("restored", "x"),

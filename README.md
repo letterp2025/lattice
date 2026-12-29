@@ -53,7 +53,7 @@ Press **T** or click **T Start test** to keep exploring with definitions hidden.
 
 Total viewing time and opening count persist in the active profile across meanings and restarts. Search, typing, details and self-rating pause the timer. These are exposure records, not measures of mastery. Recall checks are stored per OEWN meaning and do not change New/Seen node colors or Learn today results.
 
-`preview_graph.py` still opens the tree comparison directly. `preview_canvas.py` captures the fixed nine-page layout review; `preview_neighbors.py` compares E5 rankings. Both use the same Explore Graph word, profile, Test and History panels as the main app. See the [Explore Graph Canvas task order](DOCS/TASKS/TASK-ORDER_EXPLORE-GRAPH-CANVAS.md) for the module list, capture paths and remaining E5 quality work.
+`preview_graph.py` still opens the tree comparison directly. `preview_canvas.py` captures the fixed nine-page layout review; `preview_neighbors.py` reads the official relationship builder's per-sense E5 neighbor files. Both use the same Explore Graph word, profile, Test and History panels as the main app. The repository default data location is `DATA/languages/en/vocabulary/relationships/oewn-2026/`. A custom folder is saved on the active profile for English/Vocabulary. See the [Explore Graph Canvas task order](DOCS/TASKS/TASK-ORDER_EXPLORE-GRAPH-CANVAS.md) for the module list, build commands and remaining quality work.
 
 ## Controls
 
@@ -113,7 +113,7 @@ Use the 32-character ID printed after a run or returned by `results list`. Expor
 
 The [registry locations](DOCS/TASKS/TASK-ORDER_VOCABULARY_LIBRARY_AND_CLI_SELF_TEST.md#user-profile-and-run-records) hold paths only. The profile contains the following files.
 
-- `profile.json` stores the profile ID, initial counts, saved Vocabulary settings by language and the run index.
+- `profile.json` stores the profile ID, saved Vocabulary settings, the run index and optional learning-data folder overrides such as `data_paths.relationships.english.vocabulary`.
 - `results/<id>.json` stores a snapshot of the questions, answers, data versions, hints, feedback and results.
 - `learning/<language>.json` stores daily review dates and progress.
 - `sessions/<id>.json` holds private, unfinished automation sessions, including scoring information. Only send the public questions to the respondent.
