@@ -65,6 +65,8 @@ def arrange(tree, items):
 
 
 class CanvasPanel:
+    panel_name = "Word"
+
     def __init__(self, source=dictionary_pages):
         self.source = source
         self.map_factory = getattr(source, "map_factory", None)

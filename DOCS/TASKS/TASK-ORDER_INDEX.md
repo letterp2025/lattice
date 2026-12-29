@@ -2,7 +2,7 @@
 
 | Task order | Status | Purpose |
 |---|---|---|
-| [Explore Graph word panel](TASK-ORDER_EXPLORE-GRAPH-WORD-PANEL.md) | Layout implemented · Second panel and runtime review pending | Keep the word panel compact and place panel tabs in the graph header. |
+| [Explore Graph word panel](TASK-ORDER_EXPLORE-GRAPH-WORD-PANEL.md) | Implemented · Runtime review open | Toggle the lower panel between Word and User Record with one button. |
 | [0. Explore Graph](TASK-ORDER_EXPLORE-GRAPH.md) | Closed for implementation | Explore dictionary relationships, track spelling coverage and time in the active profile, and run self-rated recall checks. |
 | [Explore Graph Canvas](TASK-ORDER_EXPLORE-GRAPH-CANVAS.md) | Closed for implementation | Use the official Explore Graph panels with precomputed relationship JSON and retain distinct OEWN controls. |
 | [Explore Graph JSON source](TASK-ORDER_EXPLORE-GRAPH-JSON-SOURCE.md) | Closed for implementation | Use relationship JSON for main-app and preview neighbors through one shared implementation. |

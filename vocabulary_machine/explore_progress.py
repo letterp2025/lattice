@@ -8,6 +8,8 @@ from . import profile
 
 LANGUAGE = "en"
 DICTIONARY = "oewn:2026"
+WORD_CHECKS = """(SELECT COALESCE(SUM(test_count), 0) FROM meanings
+                  WHERE spelling=w.spelling) AS word_checks"""
 RATING_COLUMNS = {
     "missed": "missed_count",
     "not_sure": "not_sure_count",
@@ -84,6 +86,8 @@ class Store:
                         ON DELETE CASCADE
                 )""")
                 self.db.execute("CREATE INDEX IF NOT EXISTS attempts_by_word ON attempts(spelling, id)")
+                self.db.execute("""CREATE INDEX IF NOT EXISTS words_by_visit
+                                   ON words(last_opened DESC, spelling)""")
                 self.db.execute("""CREATE TABLE IF NOT EXISTS graph_resume (
                     id INTEGER PRIMARY KEY CHECK (id = 1),
                     spelling TEXT NOT NULL, sense_id TEXT NOT NULL, location TEXT NOT NULL
@@ -190,11 +194,24 @@ class Store:
         except sqlite3.Error as error:
             raise ValueError(f"Cannot read Explore Graph history: {error}") from error
 
-    def coverage(self, total):
+    def word_count(self):
         try:
-            explored = self.db.execute("SELECT COUNT(*) FROM words").fetchone()[0]
+            return self.db.execute("SELECT COUNT(*) FROM words").fetchone()[0]
         except sqlite3.Error as error:
             raise ValueError(f"Cannot read Explore Graph progress: {error}") from error
+
+    def word_records(self, offset, limit):
+        """Read one window of opened spellings, combining checks across meanings."""
+        try:
+            return self.db.execute(f"""
+                SELECT w.*, {WORD_CHECKS} FROM words AS w
+                ORDER BY w.last_opened DESC, w.spelling LIMIT ? OFFSET ?
+            """, (limit, offset)).fetchall()
+        except sqlite3.Error as error:
+            raise ValueError(f"Cannot read Explore Graph word records: {error}") from error
+
+    def coverage(self, total):
+        explored = self.word_count()
         return explored, explored * 100 / total if total else 0.0
 
     def exposure_status(self, spelling):
@@ -209,10 +226,8 @@ class Store:
 
     def status(self, spelling, sense):
         try:
-            row = self.db.execute("""
-                SELECT w.open_count, w.seconds_viewed, m.test_count, m.last_rating,
-                       (SELECT COALESCE(SUM(test_count), 0) FROM meanings
-                        WHERE spelling=w.spelling) AS word_checks
+            row = self.db.execute(f"""
+                SELECT w.open_count, w.seconds_viewed, m.test_count, m.last_rating, {WORD_CHECKS}
                 FROM words AS w LEFT JOIN meanings AS m
                   ON w.spelling=m.spelling AND m.sense_id=?
                 WHERE w.spelling=?""", (sense, spelling)).fetchone()

@@ -2,13 +2,13 @@
 
 from prompt_toolkit.utils import get_cwidth
 
-from .graph_ui import FOCUS, HEADER_ROWS, LABEL, MUTED, NODE, clip
+from .graph_ui import FOCUS, HEADER_ROWS, LABEL, MUTED, clip
 from .word_panel import word_content
 
 
 def graph_header(tree, width, progress, height=HEADER_ROWS, *, shortcuts=False, canvas=None):
     if canvas:
-        title = [(FOCUS, " Word ", None), ("", " ", None), (NODE, " … ", None)]
+        title = [(FOCUS, f" {canvas.panel_name}  ⇄ U ", "u")]
         if tree.testing:
             title.append((LABEL, "  /  Test", None))
     else:
@@ -56,6 +56,8 @@ def navigation_rows(tree, canvas=None):
                (LABEL, "Esc Back", "escape"), gap, (LABEL, "Q Close", "q")]
     if canvas is not None:
         row_one = canvas.navigation()
+        if hasattr(canvas, "shortcuts"):
+            row_two = canvas.shortcuts()
     elif not tree.visible_count:
         row_one = [(MUTED, "No links. Try Search or Random.", None)]
     return [row_one, row_two]

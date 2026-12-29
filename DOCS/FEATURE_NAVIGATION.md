@@ -20,6 +20,7 @@ Run from the checkout in a terminal at least 60 columns wide and 16 rows tall. F
 
 | Control | Effect |
 |---|---|
+| U or click the Word / User Record button | Switch between the map and the active profile's opened words |
 | Arrow key | Select a word in that direction, crossing one page at the edge |
 | Click an edge arrow | Move one page immediately |
 | Tab / Shift+Tab | Inspect the next or previous word and its source |
@@ -47,6 +48,8 @@ canvas = CanvasPanel(RelationshipNeighbors(settings=MapSettings(overlap=2, batch
 - [CanvasPanel](../vocabulary_machine/canvas_panel.py#L80) uses the source map factory and handles comparison controls for the menu and shortcut.
 
 ## What the learner profile already remembers
+
+**User Record** lists opened spellings by most recent visit. The [record panel](../vocabulary_machine/user_record_panel.py) shows opens, viewing time, total checks and the last visit date. Wider screens also show the first visit date. Scroll with the wheel or arrow keys, page with PgUp and PgDn, or jump with Home and End. Press U or Esc to return to the map. Looking through the list pauses the word timer.
 
 Explore stores progress in `<profile>/learning/explore-en-oewn-2026.sqlite3`. [Explore opens the store](../vocabulary_machine/explore.py#L494) for that profile. The [database path](../vocabulary_machine/explore_progress.py#L18) and [table definitions](../vocabulary_machine/explore_progress.py#L42) are in `explore_progress.py`.
 

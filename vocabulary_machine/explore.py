@@ -28,6 +28,7 @@ from .graph_ui import (COMPARISON_ROWS, CONTROL_ROWS, FOCUS, GROUP, HEADER_ROWS,
 from .history_panel import history_entries, history_rows
 from .recall_panel import comparison_rows, control_rows
 from .tree_panel import body_rows, heading, tree_panel
+from .user_record_panel import UserRecordPanel
 from .word_panel import graph_definition, header_height, status_line, word_panel, word_panel_height
 
 
@@ -59,6 +60,7 @@ def graph_rows(region, tree, progress, columns, height, controls_height, browsin
 
 def screen(tree, progress, canvas=None):
     keys = KeyBindings()
+    records = None
     definitions = Definitions()
     reveal_task = None
     phase = "browse"
@@ -117,9 +119,17 @@ def screen(tree, progress, canvas=None):
         app.invalidate()
 
     def dispatch(action):
-        nonlocal phase, page, message, history
+        nonlocal phase, page, message, history, records
         if action == "q":
             app.exit(result="q")
+            return
+        leave_records = records and action == "escape" and not definitions.expanded
+        if canvas and phase == "browse" and (action == "u" or leave_records):
+            if records:
+                records.close(tree)
+                records = None
+            else:
+                records = UserRecordPanel(progress)
             return
         if phase == "browse" and action in ("meanings", "m") and not tree.testing:
             stop_auto_reveal()
@@ -139,7 +149,8 @@ def screen(tree, progress, canvas=None):
             if phase == "browse" and not tree.testing:
                 stop_auto_reveal()
                 definitions.select(tree, action[1])
-                progress.show(tree.pos)
+                if not records:
+                    progress.show(tree.pos)
                 start_auto_reveal()
             return
         if phase != "browse":
@@ -166,7 +177,8 @@ def screen(tree, progress, canvas=None):
             history = []
             editor.text = ""
             app.layout.focus(body)
-            progress.show(tree.pos)
+            if not records:
+                progress.show(tree.pos)
             if not navigate:
                 return
         if action == "test":
@@ -184,6 +196,9 @@ def screen(tree, progress, canvas=None):
             progress.pause()
             phase, message = "edit", ""
             app.layout.focus(editor)
+            return
+        if records:
+            records.move(action)
             return
         previous = (tree.pos.word, tree.pos.sense)
         stop_auto_reveal()
@@ -226,7 +241,8 @@ def screen(tree, progress, canvas=None):
 
     def click(action):
         def handle(event):
-            if definitions.expanded and event.event_type in (MouseEventType.SCROLL_UP, MouseEventType.SCROLL_DOWN):
+            if (definitions.expanded or records and phase == "browse") and event.event_type in (
+                    MouseEventType.SCROLL_UP, MouseEventType.SCROLL_DOWN):
                 choose("up" if event.event_type == MouseEventType.SCROLL_UP else "down")
             elif action and event.event_type == MouseEventType.MOUSE_UP:
                 choose(action)
@@ -240,10 +256,10 @@ def screen(tree, progress, canvas=None):
     for key in ("up", "down", "left", "right", "tab", "enter", "escape", "m", "n", "r", "q", "/", "d"):
         bind(key, key, browsing)
     if canvas:
-        for key in ("s-tab", *getattr(canvas.source, "extra_keys", ())):
+        for key in ("u", "s-tab", *getattr(canvas.source, "extra_keys", ())):
             bind(key, key, browsing)
     for key in ("pageup", "pagedown", "home", "end"):
-        bind(key, key, browsing & Condition(lambda: definitions.expanded))
+        bind(key, key, browsing & Condition(lambda: definitions.expanded or records is not None))
     bind("t", "test", browsing)
     bind("h", "history", browsing)
     bind("+", "all", browsing)
@@ -273,7 +289,7 @@ def screen(tree, progress, canvas=None):
         if region in ("header", "body"):
             width = min(columns, 80)
             rows = graph_rows(region, tree, progress, columns, height, controls_height(), browsing(),
-                              canvas=canvas, definitions=definitions)
+                              canvas=records or canvas, definitions=definitions)
         elif region == "prompt":
             rows = [[(GROUP, clip(f"Explain {tree.pos.word} in your own words", width), None)]]
         elif region == "actions":
@@ -293,7 +309,8 @@ def screen(tree, progress, canvas=None):
             if index:
                 fragments.append(("", "\n" + margin))
             for style, text, action in row:
-                fragments.append((style, text, click(action)) if action or definitions.expanded else (style, text))
+                mouse = action or definitions.expanded or (records and region == "body")
+                fragments.append((style, text, click(action)) if mouse else (style, text))
         return fragments
 
     def window(region, rows, weight=0):
@@ -417,6 +434,7 @@ def text_canvas_menu(tree, progress, canvas):
             state, _ = progress.status(link.word, link.sense)
             options[f"neighbor-{index}"] = f"{label}  ·  {STATUS_LABELS[state]}"
 
+        options["records"] = UserRecordPanel.panel_name
         options["input"] = f"Input method  {METHODS[source.method]}"
         if source.method != "dictionary" and links:
             options["shuffle"] = "Restore ranked order" if source.shuffle else "Shuffle placement"
@@ -453,6 +471,11 @@ def text_canvas_menu(tree, progress, canvas):
         if hint and (route or not links):
             prompt += "\n" + hint
         action = terminal.menu("Explore Graph", prompt, options, True)
+        if action == "records":
+            records = UserRecordPanel(progress)
+            records.plain(canvas.panel_name)
+            records.close(tree)
+            continue
         if action.startswith("neighbor-"):
             return "neighbor", links[int(action.removeprefix("neighbor-"))]
         controls = {"input": "x", "shuffle": "v", "probe": "p", "list": "l", "random": "r"}
