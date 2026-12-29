@@ -5,12 +5,11 @@ from random import Random, choice
 from prompt_toolkit.utils import get_cwidth
 
 from .graph_ui import GROUP, LABEL, MUTED, PANEL, STATUS_STYLES, clip
+from .navigation_map import CENTER, DIRECTIONS, FIRST_SLOTS
 from .word_tree import Link
 
-DIRECTIONS = {"left": (-1, 0), "right": (1, 0), "up": (0, -1), "down": (0, 1)}
 ARROW = "bold bg:#203448 #60d9c7"
 OPEN = "bold bg:#ffcc87 #102334"
-CENTER = (0, 0)
 
 
 def page_positions():
@@ -66,7 +65,7 @@ def arrange(tree, items):
         slots = {}
         if point == CENTER:
             slots[4] = (Link(tree.pos.word, tree.pos.sense), False)
-        for slot in (1, 3, 5, 7, 0, 2, 6, 8) if point == CENTER else range(9):
+        for slot in FIRST_SLOTS if point == CENTER else range(9):
             item = next(remaining, None)
             if item is None:
                 break
@@ -78,8 +77,10 @@ def arrange(tree, items):
 
 
 class CanvasPanel:
-    def __init__(self, source=dictionary_pages):
+    def __init__(self, source=dictionary_pages, *, map_factory=None):
         self.source = source
+        self.map_factory = map_factory
+        self.route = None
         self.current = None
         self.pages = {}
         self.page = CENTER
@@ -98,6 +99,12 @@ class CanvasPanel:
         if self.current and not reset:
             self.saved[self.current] = self.page, self.selected
         self.current = key
+        if self.map_factory and self.source.method != "dictionary":
+            self.route = self.map_factory(tree, self.source)
+            self.origin, self.origin_slot = CENTER, 4
+            self._show_page()
+            return
+        self.route = None
         self.pages, self.title = self.source(tree)
         self.origin, self.origin_slot = next(
             (point, i) for point, slots in self.pages.items()
@@ -111,8 +118,25 @@ class CanvasPanel:
         dx, dy = DIRECTIONS[direction]
         return x + dx, y + dy
 
+    def _show_page(self):
+        page = self.route.page
+        self.page, self.selected = self.route.point, page.selected
+        self.pages = {self.page: {i: (node, False) for i, node in page.nodes.items()}}
+        self.title = "New area" if page.notice.startswith("New area") else "Explore"
+
+    def can_move(self, direction):
+        return self.route is not None or self.adjacent(direction) in self.pages
+
     def act(self, action, tree):
         self.sync(tree)
+        if self.route and (action in DIRECTIONS or action == "escape" and self.route.trail):
+            self.route.page.selected = self.selected
+            if action == "escape":
+                self.route.back()
+            else:
+                self.route.move(action)
+            self._show_page()
+            return True
         if action in DIRECTIONS:
             target = self.adjacent(action)
             if target in self.pages:
@@ -151,7 +175,7 @@ class CanvasPanel:
             rows[y].append((x, text, style, action))
 
         def edge(y, left, right, direction, arrow):
-            if self.adjacent(direction) in self.pages:
+            if self.can_move(direction):
                 start = (width - 3) // 2
                 put(y, 0, left + "─" * (start - 1), PANEL)
                 put(y, start, arrow, ARROW, direction)
@@ -164,12 +188,15 @@ class CanvasPanel:
         middle = height // 2
         for y in range(1, height - 1):
             for x, direction, arrow in ((0, "left", " ← "), (width - 3, "right", " → ")):
-                if y == middle and self.adjacent(direction) in self.pages:
+                if y == middle and self.can_move(direction):
                     put(y, x, arrow, ARROW, direction)
                 else:
                     put(y, width - 1 if x else 0, "│", PANEL)
-        pages = sorted(self.pages, key=lambda p: (p[1], p[0]))
-        caption = f"Page {pages.index(self.page)+1}/{len(pages)}"
+        if self.route:
+            caption = f"({self.page[0]}, {self.page[1]})"
+        else:
+            pages = sorted(self.pages, key=lambda p: (p[1], p[0]))
+            caption = f"Page {pages.index(self.page)+1}/{len(pages)}"
         if any(topic for _, topic in slots.values()):
             title += "  ·  * Topic"
         if len(self.pages) == 1 and len(slots) == 1 and not hasattr(self.source, "toolbar"):

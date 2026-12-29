@@ -110,9 +110,11 @@ The scores show that adding a headword can help retrieve dictionary links in thi
 
 ## Can we reach every meaning?
 
-**Yes, if every saved link can be followed in either direction.** In the full local OEWN 2026 pack, all 107,535 meanings belong to one connected network under each input method independently. The count refers to distinct OEWN senses. A spelling such as *forest* can have several senses.
+**Starting at forest n1/3 in Word mode, 245 meanings are unreachable by following saved suggestions alone.** Even if you could try every possible path through all 32 suggestions at every step, you would reach 107,290 of the 107,535 OEWN meanings, including the starting meaning. A spelling such as *forest* can have several meanings.
 
-Each JSON list points outward. If A lists B among its 32 neighbors, B may omit A from its own list. Starting from the first noun meaning of *forest* (`08455525-n`), the [pack check](TASKS/TASK-ORDER_EXPLORE-GRAPH-RELATIONSHIP-DATA.md#local-pack-check-results) measured how many meanings can be reached by repeatedly following those outgoing links, including the starting meaning.
+The files show why direction matters. *Wooded* (`02583261-a`) lists *boughed* (`01417325-s`) sixth in Word mode. Boughed's own list omits wooded. You can go directly from wooded to boughed. Getting back by following suggestions would require another path. This illustrates one link's direction. Both meanings are reachable from forest.
+
+The [pack check](TASKS/TASK-ORDER_EXPLORE-GRAPH-RELATIONSHIP-DATA.md#local-pack-check-results) measured each method separately from the same starting sense (`08455525-n`).
 
 | Input method | Reachable from forest using outgoing links | Unreachable from forest | Reachable from any start using both directions |
 |---|---:|---:|---:|
@@ -120,7 +122,7 @@ Each JSON list points outward. If A lists B among its 32 neighbors, B may omit A
 | Example (definition plus example) | 107,035 | 500 | 107,535 |
 | Word (headword plus definition) | 107,290 | 245 | 107,535 |
 
-The [checker](../check_relationships.py) found one weakly connected component per method. This means that allowing travel in both directions connects every pair of senses using existing links alone. Whether the canvas makes all those paths available depends on how it builds adjacent pages.
+If we also let a learner follow a link backwards, the link above would allow travel from boughed back to wooded. Applying that rule to every link connects **all 107,535 meanings from any starting meaning**. The [checker](../check_relationships.py) confirmed this for each method. The [navigation dashboard](FEATURE_NAVIGATION.md) currently samples outgoing links for each page. How many meanings its four arrows can reach remains unmeasured.
 
 ### Proposed reverse lookup for continuous pages
 

@@ -2,6 +2,7 @@
 
 import hashlib
 import json
+from functools import cached_property
 from pathlib import Path
 from random import Random
 
@@ -41,7 +42,14 @@ class RelationshipNeighbors:
         self.method = "headword"
         self.shuffle = False
         self.probe = 0
-        self.probes = sorted(path.stem for path in self.directory.glob("*.json"))
+
+    @cached_property
+    def probes(self):
+        return sorted(path.stem for path in self.directory.glob("*.json"))
+
+    @cached_property
+    def has_probes(self):
+        return next(self.directory.glob("*.json"), None) is not None
 
     def sense_data(self, sense_id):
         if sense_id not in self.data:
@@ -72,7 +80,7 @@ class RelationshipNeighbors:
 
     def toolbar(self, tree):
         controls = [(29, "X Input", "x")]
-        if self.probes:
+        if self.has_probes:
             controls.append((39, "P Next", "p"))
         data = self.sense_data(tree.pos.sense)
         if (self.method != "dictionary" and data
@@ -109,29 +117,33 @@ class RelationshipNeighbors:
                         links.append(link)
             return links
 
-        data = self.sense_data(tree.pos.sense)
+        return self.links_for(tree.records, Link(tree.pos.word, tree.pos.sense))
+
+    def links_for(self, records, origin):
+        """Resolve one JSON list without opening its source in the word panel."""
+        data = self.sense_data(origin.sense)
         candidates = data.get("methods", {}).get(self.method) if data else None
         if candidates is None:
             return []
         if not isinstance(candidates, list):
             raise ValueError(
-                f"Relationship list {self.method!r} is not an array for {tree.pos.sense}."
+                f"Relationship list {self.method!r} is not an array for {origin.sense}."
             )
 
         links = []
         for sense_id in candidates:
-            record = tree.records.get(sense_id)
+            record = records.get(sense_id)
             if record is None:
                 raise ValueError(
-                    f"Relationship record for {tree.pos.sense} contains unknown OEWN sense {sense_id!r}."
+                    f"Relationship record for {origin.sense} contains unknown OEWN sense {sense_id!r}."
                 )
             members = record.get("members", [])
-            word = tree.pos.word if tree.pos.word in members else next(iter(members), None)
+            word = origin.word if origin.word in members else next(iter(members), None)
             if not word:
                 raise ValueError(f"OEWN sense {sense_id!r} has no display spelling.")
             links.append(Link(word, sense_id))
         if self.shuffle:
-            Random(tree.pos.sense).shuffle(links)
+            Random(origin.sense).shuffle(links)
         return links
 
     def empty_hint(self, tree):

@@ -1,6 +1,6 @@
 # Task Order: Continuous Explore Graph Navigation
 
-**Status, 2026-12-29** — The full local pack passed structural validation. Its directed connectivity report is in the [relationship-data order](TASK-ORDER_EXPLORE-GRAPH-RELATIONSHIP-DATA.md#local-pack-check-results). Page navigation is still unimplemented.
+**Status, 2026-12-29** — Generate pages during exploration. The [navigation feature guide](../FEATURE_NAVIGATION.md) covers the configurable builder, dashboard and existing profile records. The prototype is available for review. Runtime evaluation and learner integration remain open. See the [pack check](TASK-ORDER_EXPLORE-GRAPH-RELATIONSHIP-DATA.md#local-pack-check-results) for connectivity.
 
 This order defines how complete sense-neighbor data and the canvas route work together. The [relationship-data task order](TASK-ORDER_EXPLORE-GRAPH-RELATIONSHIP-DATA.md) owns the embedding build and its coverage/quality report. This order owns page generation, gateways, transitions, repeats and fallback behavior.
 
@@ -95,7 +95,7 @@ Authored topic groups belong to the legacy tree comparison. The proposed E5 map 
 4. **Completed locally, 2026-12-29.** `relationship_builder.py --all` encoded and ranked against the full OEWN 2026 sense set, reused a vector cache, and wrote 107,535 per-sense records. The full output is gitignored except for the three tracked examples.
 5. **Checker implemented.** Review the [pack report](TASK-ORDER_EXPLORE-GRAPH-RELATIONSHIP-DATA.md#check-the-local-pack) for missing records, unresolved IDs and directed reachability. Keep learner exposure and semantic quality separate.
 6. **Open for discussion.** Consider the [reverse lookup](#proposed-reverse-lookup) when defining page contents, gateways, return behavior and fallback.
-7. **Implement deterministic on-demand pages.** Use the accepted source-selection rules to create all four adjacent pages, maintain continuity, avoid immediate repeats and use the inventory continuation where no acceptable semantic route exists.
+7. **Prototype available.** Compare the [on-demand page settings](../FEATURE_NAVIGATION.md#try-and-adjust-the-builder) before choosing defaults. Review repeated words, routes that meet from different directions, missing records and inventory continuation.
 8. **Integrate without regressing Explore Graph.** Preserve word opening, search, Random, Back, New/Seen colors, accumulated viewing time, definitions, Test mode and History. Page movement alone must not increment word opens or the timer.
 9. **Walk routes and measure the experience.** Navigate all four directions from forest, bank, abstract meanings, low-link meanings and other distinct areas. Measure unique senses/spellings, repeated nodes, sector transitions and the source used for each transition. Review whether the route feels connected and whether farther steps are understandable.
 10. **Review compact and wide TUI layouts.** Check mouse and keyboard navigation, gateways, labels, fallback notices and progress behavior at 60x16 and 104x34. Save reviewed captures and update the README after the implementation is accepted.
