@@ -47,6 +47,14 @@ OPEN = "bold bg:#ffcc87 #102334"
 
 
 class CanvasPreview:
+    extra_keys = ()
+
+    def page_title(self):
+        return PAGES[self.page][0]
+
+    def toolbar(self):
+        return []
+
     def __init__(self, store):
         self.store = store
         self.pages = [
@@ -121,14 +129,15 @@ class CanvasPreview:
         for label, action, offset in (("Tab Select", "tab", 31), ("Enter Open", "enter", 19), ("Q Quit", "q", 7)):
             put(0, width - offset, label, explore.LABEL, action)
         node = self.current
+        pos = packs.POS[self.records[node.sense]["partOfSpeech"]]
         status = explore.status_line(self.store, node.word, node.sense)
         definition = self.records[node.sense]["definition"][0]
         lines = explore.wrap_entries([("", definition)], width - 4)
         if compact:
             word = [[(explore.STATUS_STYLES["explored"], f" {node.word} ", None),
-                     (explore.MUTED, "  noun  ·  " + status.split(" · ")[0], None)]]
+                     (explore.MUTED, "  " + pos + "  ·  " + status.split(" · ")[0], None)]]
         else:
-            word = explore.word_rows(node.word, "noun", status, explore.STATUS_STYLES["explored"], width - 4)
+            word = explore.word_rows(node.word, pos, status, explore.STATUS_STYLES["explored"], width - 4)
             word = [[], *word, []]
         for i in range(2):
             text = lines[i] if i < len(lines) else ""
@@ -155,7 +164,9 @@ class CanvasPreview:
                     put(y, x, label, ARROW, direction)
                 else:
                     put(y, x if not x else width - 1, "│", explore.PANEL)
-        put(top + 1, 2, PAGES[self.page][0], explore.GROUP)
+        put(top + 1, 2, self.page_title(), explore.GROUP)
+        for offset, label, action in self.toolbar():
+            put(top + 1, offset, label, explore.LABEL, action)
         put(top + 1, width - 10, f"Page {self.page + 1}/9", explore.MUTED)
 
         # Seed by page so revisits, timer redraws and focus changes stay still.
@@ -199,7 +210,7 @@ class CanvasPreview:
         return rows
 
 
-def run():
+def run(factory=CanvasPreview):
     keys = KeyBindings()
 
     def choose(action):
@@ -215,7 +226,7 @@ def run():
                 choose(action)
         return handle
 
-    for key in (*DIRECTIONS, "tab", "s-tab", "enter", "escape", "q", "t", "r"):
+    for key in (*DIRECTIONS, *factory.extra_keys, "tab", "s-tab", "enter", "escape", "q", "t", "r"):
         keys.add(key, eager=True)(lambda event, k=key: choose(k))
     keys.add("c-c")(lambda event: choose("q"))
 
@@ -236,7 +247,7 @@ def run():
         return fragments
 
     with TemporaryDirectory() as temp, closing(explore_progress.Store(Path(temp))) as store:
-        preview = CanvasPreview(store)
+        preview = factory(store)
         window = Window(FormattedTextControl(content, show_cursor=False), wrap_lines=False)
         app = Application(layout=Layout(window), key_bindings=keys, mouse_support=True,
                           full_screen=True, refresh_interval=1)

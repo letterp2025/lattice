@@ -53,6 +53,26 @@ The model produces one vector per meaning. Comparing those vectors produces a ra
 - **fastText crawl vectors** are a simpler word-vector baseline: 300-dimensional vectors for 157 languages, with character n-grams. They represent a spelling rather than a dictionary meaning, so they may mix senses. The published downloads use CC BY-SA 3.0 and need a licence and attribution review before redistribution.[^fasttext]
 - For neighbor retrieval, first benchmark an exact cosine-similarity scan on the actual dictionary. If it is too slow, compare an index such as FAISS or SQLite's vector extension. FAISS is designed for dense-vector similarity search; `sqlite-vec` runs on Windows but describes itself as pre-v1, so it has an API-stability risk.[^faiss][^sqlite-vec]
 
+## First offline sample
+
+**Tested 2026-12-29.** The [canvas comparison](TASK-ORDER_EXPLORE-GRAPH-CANVAS.md#try-the-similarity-preview) used 1,345 OEWN meanings drawn from 13 probes, themed words, selected relations and 1,000 seeded random entries. The sample favors woodland and banking vocabulary. The E5 CPU build took 23.1 seconds including file verification and produced a 22,226,572-byte local file at `build/canvas/sample.json`. It encoded 3,224 distinct texts with the same query prefix, masked mean pooling, normalization and exact cosine ranking. The sample stores the top 240 IDs and scores for each input variant.
+
+For each meaning with an outgoing hypernym, hyponym, similar, mero_member or also link inside the sample, count whether any linked target appears in the first eight raw results before display filtering.
+
+| Input | Meanings with a hit out of 289 | Observations |
+|---|---:|---|
+| Definition | 138 | Forest found tree and underbrush. River bank found river and shore, but rejuvenate ranked first. |
+| Definition plus first available plain-text example | 139 | Bank building found savings bank. River bank also found savings bank. |
+| Up to three member spellings, definition and up to two parent names | 229 | Justice found righteous and honest. Thrive found prosperity and success. Bank senses mixed. |
+
+Parent names supply some of the evaluated links directly. This comparison measures dictionary overlap and cannot establish learner usefulness or unbiased model accuracy.
+
+**Other reviewed context results** Reverie repeatedly found dream senses. Lattice found framework and wire alongside formative. Rustle found whisper and noise alongside pedunculate. Whisper found talk and gulp. Eager found desire and impatient. Reluctant found unairworthy. Ephemeral found both impermanent and agelong. Quickly found accelerate and speed. Relatedness can include opposites.
+
+**Layout review** In the 60×16 capture, the ranked forest page included vegetation, tree, grove and underbrush. Shuffling the same pool placed bank, emit and river on that page. The compact and 104×34 walkthroughs are under `build/neighbors/`. The visual comparison is available for learner review.
+
+**Proposed next step** Compare a larger candidate sample against dictionary neighbors alone. Score on held-out links and review ambiguous and weak cases by hand. Evaluate showing fewer suggestions when quality falls off. Keep similarity optional until the weak cases improve.
+
 ### Quality gate
 
 Similarity is not a guaranteed semantic relation. Neighbors may be associated by context, share a topic, or even be opposites that appear in similar contexts. Before using the branch in the learner-facing graph:

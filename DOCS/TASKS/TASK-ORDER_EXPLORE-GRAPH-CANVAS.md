@@ -1,6 +1,16 @@
 # Task Order: Explore Graph Canvas
 
-**Status** The creator accepted the canvas direction. The standalone preview now varies the layout by page. Similarity placement and app integration are pending. The tree remains available in Lattice and in [preview_graph.py](../../preview_graph.py).
+**Status** Canvas direction accepted. The offline sample and ranked layout were reviewed. Neighbor quality is uneven. Full generation and integration are pending. The tree remains available in Lattice and in [preview_graph.py](../../preview_graph.py).
+
+## Try the similarity preview
+
+Run `.\.venv\Scripts\python.exe preview_neighbors.py` after building the sample once. It reads saved ranks using the normal app environment and temporary progress. Click a word or use Tab and Enter to rebuild the local map around that meaning. Esc retraces your steps. Arrows change pages. T hides the definition.
+
+- **P Next** cycles through 13 probes beginning with forest, river bank and bank building.
+- **X Input** switches between Context, Definition and Example. Each starts on the central page.
+- **V Shuffle** places the same 80 neighbors at repeatable random positions. **V Rank** restores the closest suggestions to the inner grid cells. The exact label spacing varies for readability. Distance from the current word approximates rank. Distance between two other words has no assigned meaning.
+
+The sample shows the first distinct ASCII spellings up to 11 characters from 240 candidates, using the first member of each synset. This makes the compact comparison possible but excludes valid words and alternate spellings. A production version needs full label support. The original hand-placed preview below remains available.
 
 ## Try the canvas
 
@@ -62,9 +72,9 @@ The [relationship-data task order](TASK-ORDER_EXPLORE-GRAPH-RELATIONSHIP-DATA.md
 ## Execution order
 
 1. **Done for layout review.** Build a separate TUI canvas preview using a sample of dictionary meanings. Review label density, word focus and page navigation. Vary positions across pages and keep them stable on return.
-2. Generate sense embeddings offline with a recorded model. The initial candidate is `intfloat/multilingual-e5-small`; compare its output against a simpler word-vector option if the sample quality warrants it. Do not bundle the model into the app.
-3. Review nearest-meaning examples across common and rare words, parts of speech, concrete and abstract concepts, and ambiguous spellings. Record useful, weak and misleading results. Do not build the full neighbor pack until the sample is useful.
-4. Compare random placement with embedding-based placement using the same meanings. Choose a two-dimensional layout and page strategy from the comparison.
+2. **Sample complete.** Generated three input variants with multilingual E5 small.
+3. **Reviewed, improvements needed.** See the [sample findings](TASK-ORDER_EXPLORE-GRAPH-RELATIONSHIP-DATA.md#first-offline-sample). Compare a larger, less biased candidate pool and a dictionary baseline before choosing a model or building the full pack.
+4. **Comparison available.** Review ranked and shuffled placement with the learner before settling on a layout and page strategy.
 5. Generate and version the full neighbor data for the chosen dictionary release. Measure the output size, generation time, runtime lookup and coverage.
 6. Integrate the canvas with Explore Graph search, profile progress, Test mode, history, Back and word-details behavior.
 7. Capture and review the TUI at compact and wide terminal sizes. Check keyboard and mouse page navigation, node selection, open, search, Back and Test mode.
@@ -72,7 +82,14 @@ The [relationship-data task order](TASK-ORDER_EXPLORE-GRAPH-RELATIONSHIP-DATA.md
 
 ## Model storage for the proposed offline build
 
-Use a configurable shared model directory outside the checkout. The proposed builder will accept a model root and look for `intfloat/multilingual-e5-small/onnx/model.onnx` and `intfloat/multilingual-e5-small/tokenizer.json` under it. Keep machine-specific paths local. The existing ONNX and tokenizer files were copied to shared storage and verified against the download metadata for revision `614241f622f53c4eeff9890bdc4f31cfecc418b3`. Running the encoder and reviewing its output are still pending.
+Use a configurable shared model directory outside the checkout. The [builder](../../build_canvas_sample.py) checks `intfloat/multilingual-e5-small/onnx/model.onnx` and `intfloat/multilingual-e5-small/tokenizer.json` under the supplied root against revision `614241f622f53c4eeff9890bdc4f31cfecc418b3`. Set the local model root in the shell. The following commands use a separate builder environment with Python 3.12.7, numpy 2.5.5, onnxruntime 1.32.0 and tokenizers 1.0.1.
+
+```powershell
+.\build\embedding-prototype-venv\Scripts\python.exe build_canvas_sample.py --model-root $env:LATTICE_MODEL_ROOT
+.\.venv\Scripts\python.exe preview_neighbors.py --capture build\neighbors
+```
+
+The builder computes the complete sample score matrix in memory. For a full release, use bounded batches or a search index.
 
 ## Acceptance criteria
 
