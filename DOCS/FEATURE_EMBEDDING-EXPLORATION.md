@@ -14,7 +14,7 @@ An embedding is not itself a graph, a relationship label, or a journey plan. A g
 
 ## What Lattice has tried
 
-The official offline relationship builder uses multilingual E5 small at the recorded revision in [`relationship_builder.py`](../relationship_builder.py). It creates vectors from OEWN 2026 senses, ranks candidate senses, and saves relationship records in the repository under `DATA/languages/en/vocabulary/relationships/oewn-2026/`. The model runs while preparing the data. The current main canvas still uses OEWN links and authored topic links; `preview_neighbors.py` reads the saved embedding neighbors. Full neighbor-pack generation and main-canvas integration remain tracked in the Explore Graph task orders.
+The official offline relationship builder uses multilingual E5 small at the recorded revision in [`relationship_builder.py`](../relationship_builder.py). It creates vectors from OEWN 2026 senses, ranks candidate senses, and saves relationship records in the repository under `DATA/languages/en/vocabulary/relationships/oewn-2026/`. The model runs while preparing the data. The main canvas and `preview_neighbors.py` now use the same shared reader to display the saved embedding neighbors. The current three source records use a partial candidate set; full neighbor-pack generation and continuous route behavior remain tracked in the Explore Graph task orders.
 
 ## Data flow in the official relationship builder
 

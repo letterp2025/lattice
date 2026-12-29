@@ -43,6 +43,22 @@ def dictionary_pages(tree):
     return arrange(tree, items), "OEWN"
 
 
+def oewn_pages(tree):
+    """Show only explicit dictionary relations, excluding authored topic groups."""
+    seen = {(tree.pos.word.casefold(), tree.pos.sense)}
+    items = []
+    for branch in tree.branches:
+        if branch.is_topic:
+            continue
+        for link in branch.links:
+            key = link.word.casefold(), link.sense
+            if key in seen:
+                continue
+            seen.add(key)
+            items.append((link, False))
+    return arrange(tree, items), "OEWN"
+
+
 def arrange(tree, items):
     pages = {}
     remaining = iter(items)
@@ -207,6 +223,10 @@ class CanvasPanel:
                 for x in range(5, width - 4, 8):
                     if all(x < start - 1 or x > start + get_cwidth(text) for start, text, *_ in rows[y]):
                         put(y, x, "·", "#304458")
+        if len(self.pages) == 1 and len(slots) == 1 and hasattr(self.source, "empty_hint") and height >= 10:
+            hint = self.source.empty_hint(tree)
+            if hint:
+                put(height - 2, 2, clip(hint, width - 4), MUTED)
         result = []
         for row in rows:
             line, cursor = [], 0

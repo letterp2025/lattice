@@ -1,6 +1,6 @@
 # Explore Graph for English vocabulary
 
-**Status** The profile-backed Explore Graph panels, inline Test mode and tree are implemented. English → Vocabulary → 0. Explore Graph opens the 2D canvas with OEWN and authored topic links. The tree remains available through `preview_graph.py`. Learner review is open; an E5 neighbor map is still an optional quality preview.
+**Status** The profile-backed Explore Graph panels, inline Test mode and tree are implemented. English → Vocabulary → 0. Explore Graph opens the 2D canvas with relationship-JSON-backed E5 neighbors by default and a separate explicit OEWN input. The tree remains available through `preview_graph.py` and contains the legacy AI-authored topic-group lists. Relationship JSON is partial; see [Explore Graph JSON source](TASK-ORDER_EXPLORE-GRAPH-JSON-SOURCE.md).
 
 **Implemented** [Explore Graph in Test mode](TASK-ORDER_EXPLORE-GRAPH-TEST-MODE.md) replaces the original separate recall screen. The current definition appears during comparison only.
 
@@ -51,7 +51,7 @@ Progress is private to the active profile and scoped to `oewn:2026`. Opening a w
 - [x] Pin the word panel and controls above the scrollable branch panel.
 - [x] Color graph word buttons from spelling-wide New/Seen profile records and show the four rating buttons only during comparison. For details, see the [status records task order](TASK-ORDER_EXPLORE-STATUS-RECORDS.md).
 
-Eight [starter topic groups](../../vocabulary_machine/packs/en-topics.json) use stable IDs under `en.topic.`. Each member gives a spelling, a specific OEWN synset and a Lattice-authored example. The tree marks authored invitations with **· topic**. Details names the source. The separate [learning ways proposal](TASK-ORDER_AI-GUIDED-VOCABULARY-LEARNING.md#selectable-learning-ways) still covers future topic selection in Learn today.
+Eight [starter topic groups](../../vocabulary_machine/packs/en-topics.json) use stable IDs under `en.topic.`. **Creator clarification, 2026-12-29:** Lattice manually assembled the group branches and AI authored their member lists. Each member identifies a spelling and specific OEWN synset; examples and prompt wording are stored with the group. The tree marks these legacy invitations with **· topic**. Details names the source. The separate [learning ways proposal](TASK-ORDER_AI-GUIDED-VOCABULARY-LEARNING.md#selectable-learning-ways) still covers future topic selection in Learn today.
 
 **Previewed.** From the repository root, run the commands below separately to open Tree directly or capture the automatic reveal walkthrough with an isolated profile.
 
@@ -199,7 +199,7 @@ Reviewed the 72-column color comparison and a simulated 60 × 16 terminal. Switc
 
 ## Branches that speak to the learner
 
-**Implemented for review.** The creator chose Tree and asked for conversational branch names. The exact English phrases are AI suggestions now available for learner review. The [English prompt catalog](../../vocabulary_machine/packs/en-branch-prompts.json) holds the wording. The [topic pack](../../vocabulary_machine/packs/en-topics.json) holds group membership, examples and prompt choices.
+**Implemented for review.** The creator chose Tree and asked for conversational branch names. The exact English phrases are AI suggestions now available for learner review. The [English prompt catalog](../../vocabulary_machine/packs/en-branch-prompts.json) holds the wording. The [topic pack](../../vocabulary_machine/packs/en-topics.json) holds the AI-authored group member lists, examples and prompt choices.
 
 | Dictionary relationship | Example heading | Choices from the dictionary |
 |---|---|---|

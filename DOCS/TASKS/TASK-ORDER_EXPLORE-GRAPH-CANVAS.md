@@ -1,6 +1,6 @@
 # Task Order: Explore Graph Canvas
 
-**Status** The canvas is integrated into English → Vocabulary → Explore Graph and shares the official Explore Graph word, progress, Test and History panels. The all-meanings OEWN picker is implemented. `relationship_builder.py` is the official offline builder for embedding-based OEWN sense neighbors. The current candidate set is incomplete and its quality is uneven. The main canvas still uses explicit OEWN and authored topic links; the E5 preview remains separate today. **Creator direction accepted 2026-12-29:** use relationship JSON as the source for main-app E5 neighbors, present its candidates as emitted, and share one implementation with `preview_neighbors.py`. The implementation is pending in [Explore Graph JSON source](TASK-ORDER_EXPLORE-GRAPH-JSON-SOURCE.md). The current three files and 10,008-sense candidate pool are not a complete pack.
+**Status** The canvas is integrated into English → Vocabulary → Explore Graph and shares the official Explore Graph word, progress, Test and History panels. The all-meanings OEWN picker is implemented. The main canvas and `preview_neighbors.py` now share the relationship-JSON-backed neighbor source. The current three source records use an incomplete 10,008-sense candidate pool. The legacy tree comparison still has manually assembled topic groups with AI-authored member lists; these are not merged into E5 candidates. Full-pack generation and continuous route behavior remain pending.
 
 For an explanation of embeddings and the proposed journey direction, see [Embeddings for Exploratory Learning](../FEATURE_EMBEDDING-EXPLORATION.md).
 
@@ -14,7 +14,7 @@ Run `relationship_builder.py --word forest` in the embedding-builder environment
 - **X Input** switches between Gloss, Example, Word and OEWN. Each starts on the central page.
 - **V Shuffle** places the same 32 ranked senses at repeatable random positions. **V Rank** restores the closest suggestions to the inner grid cells. Distance from the current word approximates rank. Distance between two other words has no assigned meaning.
 
-The E5 preview reads up to 32 ranked OEWN synset IDs for the current meaning and displays a member spelling from each. Long labels are clipped to the available canvas cell. Alternate meanings that share a spelling remain separate and receive a compact sense label. The fixed-page layout review below remains available.
+The shared E5 source reads up to 32 ranked OEWN synset IDs for the current meaning and displays a member spelling from each. Long labels are clipped to the available canvas cell. Alternate meanings that share a spelling remain separate and receive a compact sense label. The fixed-page layout review below remains available.
 
 ## Word and definition source
 
@@ -63,7 +63,7 @@ Let a learner explore words visually, open a word to learn its meaning, and keep
 - Use a dictionary meaning as the node identity, with the word spelling and part of speech as the visible label. OEWN currently supplies 107,535 synsets and 128,063 distinct spellings; report these as different counts where relevant.
 - Let the learner move the visible canvas page with up, down, left and right controls. Provide matching keyboard and clickable controls. Opening a word focuses it and shows its definition and details.
 - Keep direct Search so a learner can jump to any spelling. Provide a way to reach unopened dictionary words without requiring a semantic edge.
-- Keep similarity-based neighbors as suggestions. Retain OEWN's explicit relations and Lattice-authored topic groups as separately identified data. Topic groups remain optional named records with associated properties and members; they are not the full-coverage mechanism.
+- Use relationship JSON as the source of E5 neighbor candidates and present those candidates as stored. Keep explicit OEWN relations as a separate source. Legacy AI-authored topic-group lists remain in the tree comparison and do not replace or mix with relationship JSON.
 - Use concise, fixed prompt text where a prompt is needed, such as **Related meanings**. Embeddings do not write conversational copy. No generative model or network service is needed while learners use the app.
 - Reuse the existing profile records for New/Seen color, time viewed and recall checks. Preserve Test mode and its definition-hiding behavior when transitioning to the canvas.
 
@@ -113,7 +113,7 @@ The [relationship-data task order](TASK-ORDER_EXPLORE-GRAPH-RELATIONSHIP-DATA.md
 3. **Done for an initial broader study; not accepted for learner use.** The [new quality findings](TASK-ORDER_EXPLORE-GRAPH-RELATIONSHIP-DATA.md#larger-withheld-link-study) compare a 10,008-sense candidate pool, 906 queries and a lexical-overlap baseline. Results remain uneven and polysemy needs sense-aware labels.
 4. **Available for learner review.** Ranked, shuffled, dictionary, gloss, example and headword-input pages share the official Explore Graph UI.
 5. Generate and version the full neighbor data with the official relationship builder after the quality gate is met. Measure output size, generation time, runtime lookup and coverage.
-6. **Done for the dictionary-backed canvas.** Integrate the canvas with search, profile progress, Test, history, Back and OEWN meaning selection. E5 data is still a separate preview source.
+6. **Implemented for the current JSON sample.** Integrate the canvas with the shared relationship source, search, profile progress, Test, history, Back and exact OEWN meaning selection. Full-pack coverage and continuous routes remain pending.
 7. **Done for simulated terminal captures.** Capture and review tree, fixed canvas and E5 preview at 60×16 and 104×34. Native terminal mouse review remains open.
 8. Verify offline packaging, coverage and missing-neighbor fallback after a full pack exists. Record its licence, rebuild instructions and limitations. Preserve `preview_graph.py` as the tree comparison.
 

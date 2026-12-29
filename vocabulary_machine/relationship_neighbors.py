@@ -1,0 +1,172 @@
+"""Shared canvas source for precomputed OEWN sense-neighbor records."""
+
+import hashlib
+import json
+from pathlib import Path
+from random import Random
+
+from . import packs, profile
+from .canvas_panel import arrange, oewn_pages
+from .word_tree import Link
+
+ROOT = Path(__file__).resolve().parents[1]
+DEFAULT_RELATIONSHIP_DIR = ROOT / "DATA/languages/en/vocabulary/relationships/oewn-2026"
+SUBJECT_ID = "english"
+SUBMODULE_ID = "vocabulary"
+LANGUAGE_ID = "en"
+
+METHODS = {
+    "definition": "Gloss",
+    "example": "Example",
+    "headword": "Word",
+    "dictionary": "OEWN",
+}
+
+
+def relationship_directory(root=None):
+    active = Path(root) if root else profile.active_root()
+    if active:
+        saved = profile.relationship_directory(active, SUBJECT_ID, SUBMODULE_ID)
+        if saved:
+            return saved.resolve()
+    return DEFAULT_RELATIONSHIP_DIR
+
+
+class RelationshipNeighbors:
+    """Read ranked sense IDs from relationship JSON and render them on the canvas."""
+
+    extra_keys = ("v", "p", "x")
+
+    def __init__(self, root=None):
+        self.directory = relationship_directory(root)
+        self.data = {}
+        source = packs.dictionary_dir() / "english-wordnet-2026-json.zip"
+        with source.open("rb") as stream:
+            self.dictionary_sha256 = hashlib.file_digest(stream, "sha256").hexdigest()
+        self.method = "headword"
+        self.shuffle = False
+        self.probe = 0
+        self.probes = sorted(path.stem for path in self.directory.glob("*.json"))
+
+    def sense_data(self, sense_id):
+        if sense_id not in self.data:
+            path = self.directory / f"{sense_id}.json"
+            if not path.is_file():
+                self.data[sense_id] = None
+            else:
+                data = json.loads(path.read_text(encoding="utf-8"))
+                if not isinstance(data, dict):
+                    raise ValueError(f"Relationship file must contain a JSON object: {path}")
+                source = data.get("source", {})
+                scope = data.get("learning_scope", {})
+                methods = data.get("methods", {})
+                expected_scope = {
+                    "subject_id": SUBJECT_ID,
+                    "submodule_id": SUBMODULE_ID,
+                    "language_id": LANGUAGE_ID,
+                }
+                if (not isinstance(source, dict) or not isinstance(scope, dict)
+                        or not isinstance(methods, dict)
+                        or source.get("dictionary_sha256") != self.dictionary_sha256
+                        or source.get("sense_id") != sense_id or scope != expected_scope):
+                    raise ValueError(
+                        f"Relationship file does not match this English/Vocabulary OEWN pack: {path}"
+                    )
+                self.data[sense_id] = data
+        return self.data[sense_id]
+
+    def toolbar(self, tree):
+        controls = [(29, "X Input", "x")]
+        if self.probes:
+            controls.append((39, "P Next", "p"))
+        data = self.sense_data(tree.pos.sense)
+        if (self.method != "dictionary" and data
+                and isinstance(data.get("methods", {}).get(self.method), list)):
+            controls.append((17, "V Shuffle" if not self.shuffle else "V Rank", "v"))
+        return controls
+
+    def __call__(self, tree):
+        links = self.links(tree)
+        if self.method == "dictionary":
+            title = "OEWN" if links else "OEWN · no links"
+        else:
+            data = self.sense_data(tree.pos.sense)
+            if data is None:
+                title = "E5 · no record"
+            elif not data.get("methods", {}).get(self.method):
+                title = "E5 · no candidates"
+            else:
+                title = "E5 · " + METHODS[self.method]
+        return arrange(tree, [(link, False) for link in links]), title
+
+    def links(self, tree):
+        """Return the exact selected candidates, preserving JSON order by default."""
+        if self.method == "dictionary":
+            seen = {(tree.pos.word.casefold(), tree.pos.sense)}
+            links = []
+            for branch in tree.branches:
+                if branch.is_topic:
+                    continue
+                for link in branch.links:
+                    key = link.word.casefold(), link.sense
+                    if key not in seen:
+                        seen.add(key)
+                        links.append(link)
+            return links
+
+        data = self.sense_data(tree.pos.sense)
+        candidates = data.get("methods", {}).get(self.method) if data else None
+        if candidates is None:
+            return []
+        if not isinstance(candidates, list):
+            raise ValueError(
+                f"Relationship list {self.method!r} is not an array for {tree.pos.sense}."
+            )
+
+        links = []
+        for sense_id in candidates:
+            record = tree.records.get(sense_id)
+            if record is None:
+                raise ValueError(
+                    f"Relationship record for {tree.pos.sense} contains unknown OEWN sense {sense_id!r}."
+                )
+            members = record.get("members", [])
+            word = tree.pos.word if tree.pos.word in members else next(iter(members), None)
+            if not word:
+                raise ValueError(f"OEWN sense {sense_id!r} has no display spelling.")
+            links.append(Link(word, sense_id))
+        if self.shuffle:
+            Random(tree.pos.sense).shuffle(links)
+        return links
+
+    def empty_hint(self, tree):
+        if self.method == "dictionary":
+            return "No explicit OEWN links. Search (/) or Random (R) to continue."
+        data = self.sense_data(tree.pos.sense)
+        if data is None:
+            return "No relationship JSON for this meaning. Search (/) or Random (R) to continue."
+        if not data.get("methods", {}).get(self.method):
+            return "No saved candidates for this input. Search (/) or Random (R) to continue."
+        return None
+
+    def act(self, action, tree):
+        if action == "v" and self.method != "dictionary":
+            self.shuffle = not self.shuffle
+        elif action == "x":
+            methods = list(METHODS)
+            self.method = methods[(methods.index(self.method) + 1) % len(methods)]
+            self.shuffle = False
+        elif action == "p":
+            if not self.probes:
+                return False
+            if tree.pos.sense in self.probes:
+                self.probe = self.probes.index(tree.pos.sense)
+            self.probe = (self.probe + 1) % len(self.probes)
+            sense_id = self.probes[self.probe]
+            if sense_id not in tree.records:
+                raise ValueError(f"Relationship file names unknown OEWN sense {sense_id!r}.")
+            names = tree.records[sense_id]["members"]
+            tree.open(Link("bank" if "bank" in names else names[0], sense_id))
+        else:
+            return False
+        return True

@@ -395,6 +395,71 @@ def text_menu(tree, progress):
         return "q"
 
 
+def text_canvas_menu(tree, progress, canvas):
+    """Keep the JSON-backed neighbor flow when a terminal uses text prompts."""
+    from .relationship_neighbors import METHODS
+
+    source = canvas.source
+    while True:
+        canvas.sync(tree)
+        links = source.links(tree)
+        options = {}
+        for index, link in enumerate(links):
+            senses = tree.senses.get(link.word, ())
+            label = link.word
+            if len(senses) > 1 and link.sense in senses:
+                pos = {"n": "n", "v": "v", "a": "a", "s": "a", "r": "r"}[link.sense[-1]]
+                label += f" {pos}{senses.index(link.sense) + 1}/{len(senses)}"
+            state, _ = progress.status(link.word, link.sense)
+            options[f"neighbor-{index}"] = f"{label}  ·  {STATUS_LABELS[state]}"
+
+        options["input"] = f"Input method  {METHODS[source.method]}"
+        if source.method != "dictionary" and links:
+            options["shuffle"] = "Restore ranked order" if source.shuffle else "Shuffle placement"
+        if source.probes:
+            options["probe"] = "Next prepared meaning"
+        _, record = progress.status(tree.pos.word, tree.pos.sense)
+        if tree.testing:
+            options["explain"] = "Try again" if record["test_count"] else "Explain this meaning"
+        if record["word_checks"]:
+            options["history"] = "Answer history"
+        options.update(test="Switch to Explore" if tree.testing else "Switch to Test",
+                       random="Random meaning", search="Search", close="Close graph", back="Back")
+
+        explored, percentage = progress.coverage(len(tree.senses))
+        definition = "Definition hidden (Test mode)." if tree.testing else tree.definition
+        prompt = (f"Words explored  {explored:,} / {len(tree.senses):,}  ·  {percentage:.4f}%\n"
+                  f"{tree.pos.word}  {tree.info}  ·  {status_line(progress, tree.pos.word, tree.pos.sense)}\n"
+                  f"{definition}\n{len(links)} stored candidates  ·  {canvas.title}")
+        hint = source.empty_hint(tree)
+        if hint and not links:
+            prompt += "\n" + hint
+        action = terminal.menu("Explore Graph", prompt, options, True)
+        if action.startswith("neighbor-"):
+            return "neighbor", links[int(action.removeprefix("neighbor-"))]
+        if action == "input":
+            source.act("x", tree)
+            canvas.sync(tree, reset=True)
+        elif action == "shuffle":
+            source.act("v", tree)
+            canvas.sync(tree, reset=True)
+        elif action == "probe":
+            source.act("p", tree)
+            canvas.sync(tree, reset=True)
+        elif action == "test":
+            tree.testing = not tree.testing
+        elif action == "random":
+            tree.surprise()
+        elif action == "search":
+            return "/"
+        elif action in ("explain", "history"):
+            return action
+        elif action == "close":
+            return "q"
+        elif action == "back":
+            return None if tree.back() else "q"
+
+
 def plain_recall(tree, progress):
     word, sense = tree.pos.word, tree.pos.sense
     prompt = f"{word}  ({tree.info})\nExplain this meaning from memory."
@@ -432,7 +497,10 @@ def explore(plain=False, start="forest", root=None, *, canvas=None):
             use_text = plain or w < 60 or h < 16
             progress.show(tree.pos)
             try:
-                action = text_menu(tree, progress) if use_text else screen(tree, progress, canvas)
+                if use_text and canvas is not None and hasattr(canvas.source, "links"):
+                    action = text_canvas_menu(tree, progress, canvas)
+                else:
+                    action = text_menu(tree, progress) if use_text else screen(tree, progress, canvas)
             finally:
                 progress.pause()
             if action == "q":
@@ -452,6 +520,8 @@ def explore(plain=False, start="forest", root=None, *, canvas=None):
             elif action == "history":
                 lines = wrap_entries(history_entries(tree, progress), max(30, w - 2))
                 terminal.menu("Answer history", "\n".join(lines), {"back": "Back"}, True)
+            elif isinstance(action, tuple) and action[0] == "neighbor":
+                tree.open(action[1])
             elif (isinstance(action, tuple) or action == "all") and tree.branches:
                 mode, row = action if isinstance(action, tuple) else ("all", tree.pos.row)
                 branch = tree.branches[row]

@@ -467,8 +467,10 @@ def open_module(app, language, previous=None):
             if action == "graph":
                 from .canvas_panel import CanvasPanel
                 from .explore import explore
+                from .relationship_neighbors import RelationshipNeighbors
 
-                explore(app.plain, root=app.root, canvas=CanvasPanel())
+                explore(app.plain, root=app.root,
+                        canvas=CanvasPanel(RelationshipNeighbors(root=app.root)))
             elif action == "settings":
                 updated = edit(app, active, pack, previous)
                 if updated:

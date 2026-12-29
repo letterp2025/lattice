@@ -1,6 +1,6 @@
 # Task Order: Continuous Explore Graph Navigation
 
-**Status:** The navigation design is planned; implementation has not started. The embedding preview currently has three forest-sense records built against a partial 10,008-sense candidate set. The main canvas still uses OEWN and authored topic links. Full neighbor-pack generation, route rules and main-canvas integration remain pending.
+**Status:** The main canvas now uses the same JSON-backed neighbor source as the preview, but only three source-sense records are available from a partial 10,008-sense candidate set. Full neighbor-pack generation, route rules, gateway continuity and honest inventory fallback remain pending.
 
 This order defines how complete sense-neighbor data and the canvas route work together. The [relationship-data task order](TASK-ORDER_EXPLORE-GRAPH-RELATIONSHIP-DATA.md) owns the embedding build and its coverage/quality report. This order owns page generation, gateways, transitions, repeats and fallback behavior.
 
@@ -12,7 +12,7 @@ This order defines how complete sense-neighbor data and the canvas route work to
 
 ## Current behavior
 
-The main app builds a finite set of canvas pages from the current OEWN meaning's dictionary links and Lattice topic links. `CanvasPanel.adjacent()` moves only when the target coordinate already exists in `self.pages`; at a missing coordinate, that arrow does nothing. The E5 preview reads saved ranks for a limited set of meanings and shows at most 32 candidate senses for the current meaning. It does not call the model at learner runtime and is not yet the main canvas source.
+The main app and E5 preview both read saved relationship JSON and show at most 32 candidate senses for a meaning with a source record. A missing record is visible and does not silently substitute an authored topic list. `CanvasPanel.adjacent()` still moves only when the target coordinate already exists in `self.pages`; at a missing coordinate, that arrow does nothing. The app does not call the model at learner runtime.
 
 The current relationship records connect by OEWN sense ID: a record lists other sense IDs, and opening one of those senses can load its own record. The three forest records prove the data shape, not full dictionary coverage or a continuous journey.
 
@@ -66,7 +66,7 @@ Topic groups may supply deliberate connections when useful, but complete navigat
 
 ## Execution order
 
-1. **Record the current boundary.** Review the main canvas at a high-link meaning, a low-link meaning and one with no usable outgoing dictionary links. Capture which arrows currently stop and confirm that the E5 preview is separate from the main canvas.
+1. **Record the current boundary.** Review the main canvas at a high-link meaning, a low-link meaning and one with no relationship JSON. Capture which arrows currently stop, confirm missing-record behavior, and verify that authored topic groups are not silently substituted for JSON neighbors.
 2. **Finalize the relationship-pack contract.** In the relationship-data task order, define record/version fields, full-candidate semantics, score/rank storage, reproducible builder settings and the expected file for each OEWN sense.
 3. **Pass the sample quality gate.** Review common/rare, concrete/abstract, ambiguous and varied-part-of-speech meanings. Record close, useful-loose and misleading results. Choose the learner-facing input method and neighbor count, and decide how a farther candidate may be considered as a bridge. Do not infer a universal “weak” cutoff from cosine scores alone. Do not use a full pack as learner-facing data until this review supports the selected method.
 4. **Build the full pack efficiently.** Replace the fixed 10,008-sense candidate pool for the full build. Encode and rank in batches, support resume, and write one record per OEWN sense without requiring a separate hand-run command for every spelling.
@@ -80,7 +80,7 @@ Topic groups may supply deliberate connections when useful, but complete navigat
 ## Acceptance criteria
 
 - The full relationship pack declares the complete OEWN candidate universe and has one valid source record per OEWN sense, or a report explicitly accounts for each missing record.
-- The learner-facing method has passed the representative sample quality gate before the full pack is used in the main canvas.
+- The representative sample quality gate is recorded before a full pack is used for continuous routes. Existing sample JSON stays visible as emitted and is not quality-filtered.
 - Every stored neighbor ID resolves to a meaning in the exact recorded OEWN release. Pack coverage and candidate-set completeness are reported separately from semantic quality.
 - Opening a model-suggested sense can load its own relationship record and continue the path without a model or network call.
 - Every page exposes working up, down, left and right navigation to a distinct adjacent page, including when the current meaning has no suitable semantic neighbor.

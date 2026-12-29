@@ -13,7 +13,7 @@ The proposed no-dead-end page behavior and its source/fallback requirements are 
 Explore Graph displays connections from two data sources:
 
 1. **Dictionary relationships** read from OEWN, such as same-meaning members, broader or narrower categories, and part or member relationships. These are relationships present in the dictionary release and supported by the tree implementation.
-2. **Lattice-authored topic groups** stored as named groups with associated properties and word meanings. The current English pack has eight starter groups. A member points to an OEWN meaning and can include an example or a prompt override.
+2. **Legacy topic groups** stored as named groups with associated properties and word meanings. The current English pack has eight starter groups, manually grouped by Lattice with AI-authored member lists. A member points to an OEWN meaning and can include an example or a prompt override.
 
 The current graph is therefore a combination of dictionary-provided relationships and a smaller authored association layer. It is not a complete map of every possible relationship among the dictionary's words. The existing **Words explored** percentage records learner exposure; it does not measure relationship-data completeness.
 
@@ -21,7 +21,7 @@ The current graph is therefore a combination of dictionary-provided relationship
 
 - Do not make a complete relationship map a prerequisite for using Explore Graph.
 - Provide a dictionary-wide way to browse unopened spellings, independent of graph links. Prefix search can jump to a known spelling; a browsable unopened inventory should help the learner find words they do not already know.
-- Keep dictionary relationships and Lattice-authored topic-group associations identifiable by source.
+- Keep dictionary relationships and legacy AI-authored topic-group associations identifiable by source.
 - Keep a topic group as a named record with its associated properties and members. Its ID should remain stable if its display wording changes.
 - Point group membership at a specific dictionary meaning when the source distinguishes meanings.
 - Keep every dictionary word findable through dictionary lookup and search, whether or not it has an authored topic-group association.
@@ -41,7 +41,7 @@ The current graph is therefore a combination of dictionary-provided relationship
 
 ## Accepted approach: use embeddings to propose meaning neighbors
 
-**Official relationship builder.** Use multilingual E5 to rank OEWN meanings by cosine similarity. The builder currently compares the definition, definition plus first available example, and first member spelling plus definition. It writes one JSON relationship record per OEWN sense. Keep the OEWN's named relations and authored topic groups as separately identified connections.
+**Official relationship builder.** Use multilingual E5 to rank OEWN meanings by cosine similarity. The builder currently compares the definition, definition plus first available example, and first member spelling plus definition. It writes one JSON relationship record per OEWN sense. Keep the OEWN's named relations and legacy AI-authored topic groups as separately identified connections.
 
 Use a meaning or synset as the node, rather than one vector for a spelling. A single spelling can have unrelated meanings, and a spelling-level vector can blend them. A 2018 WordNet study describes using sense embeddings with dictionary glosses and context, which supports evaluating sense-level representations rather than treating each word spelling as one concept.[^sense-embeddings]
 
@@ -129,13 +129,15 @@ The current `relationship_builder.py` uses `select(records)` to form a fixed 10,
 - Review samples across common and rare meanings, parts of speech, concrete and abstract concepts, ambiguous spellings and potential cross-sector steps. Complete coverage does not mean every candidate is useful.
 - Keep a reachable inventory fallback for senses with no acceptable model or dictionary continuation. Do not fabricate an edge to make connectivity statistics look complete.
 
-The required map behavior, gateway continuity and page-state rules are in [Continuous Explore Graph navigation](TASK-ORDER_EXPLORE-GRAPH-CONTINUOUS-NAVIGATION.md). The main canvas should consume the full pack only after its build and quality checks are reviewable.
+The main canvas and preview now use the shared relationship-JSON source and display the current sample candidates as emitted. The current sample is partial and is not a complete continuous map. Full-pack generation and its coverage/connectivity report remain owned by this order; gateway continuity and page-state rules are in [Continuous Explore Graph navigation](TASK-ORDER_EXPLORE-GRAPH-CONTINUOUS-NAVIGATION.md).
 
-**Current decision.** Use `relationship_builder.py` as the official offline source for embedding-based candidate-neighbor data. Keep model-suggested proximity distinct from OEWN relations and authored topic groups, and do not label a similarity candidate as a verified relationship. The current main canvas uses OEWN relations and authored topic links, which require no model at learner runtime. Before producing the complete learner-facing neighbor pack, improve sense disambiguation, broaden manual review and decide how to show weak or context-only associations without overstating them.
+**Current decision.** Use `relationship_builder.py` as the official offline source for embedding-based candidate-neighbor data. Keep model-suggested proximity distinct from OEWN relations and legacy AI-authored topic groups, and do not label a similarity candidate as a verified relationship. The main canvas shows the current JSON records as emitted; this does not imply complete coverage or verified semantic quality. Before producing the complete neighbor pack, improve sense disambiguation, broaden manual review and keep weak or context-only associations clearly labeled as model suggestions.
 
 ### Quality gate
 
-Similarity is not a guaranteed semantic relation. Neighbors may be associated by context, share a topic, or even be opposites that appear in similar contexts. Before using the branch in the learner-facing graph:
+Similarity is not a guaranteed semantic relation. Neighbors may be associated by context, share a topic, or even be opposites that appear in similar contexts. The creator has directed the app to show the generated candidates as emitted, without subjective filtering. Review records should describe these limitations and inform the full-pack and route work; they must not silently change the current JSON lists.
+
+For the full pack and route work:
 
 - sample meanings across common and rare vocabulary, parts of speech, concrete and abstract concepts, and ambiguous spellings;
 - review the nearest results for each selected meaning and record useful, weak and misleading associations;
