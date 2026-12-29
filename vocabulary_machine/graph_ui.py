@@ -48,20 +48,28 @@ def clip(text, width):
     return text + "…"
 
 
-def panel(rows, width, height, padding=1):
+def panel(rows, width, height, padding=1, *, top=(), bottom=()):
     """Frame a fixed viewport, preserving the mouse actions on its contents."""
     # The shortest terminals have room for just the branch and its choices.
     borders = height >= 4
     inside = height - 2 if borders else height
-    rule = "─" * (width + padding * 2)
-    result = [[(PANEL, "╭" + rule + "╮", None)]] if borders else []
+
+    def border(left, right, caption):
+        span = width + padding * 2
+        if not caption:
+            return [(PANEL, left + "─" * span + right, None)]
+        used = sum(get_cwidth(text) for _, text, _ in caption)
+        return [(PANEL, left + "──", None), *caption,
+                (PANEL, "─" * (span - used - 2) + right, None)]
+
+    result = [border("╭", "╮", top)] if borders else []
     for index in range(inside):
         row = rows[index] if index < len(rows) else []
         used = sum(get_cwidth(text) for _, text, _ in row)
         result.append([(PANEL, "│" + " " * padding, None), *row,
                        (PANEL, " " * (width - used + padding) + "│", None)])
     if borders:
-        result.append([(PANEL, "╰" + rule + "╯", None)])
+        result.append(border("╰", "╯", bottom))
     return result
 
 

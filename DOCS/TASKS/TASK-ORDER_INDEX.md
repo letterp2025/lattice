@@ -2,6 +2,7 @@
 
 | Task order | Status | Purpose |
 |---|---|---|
+| [Explore Graph word panel](TASK-ORDER_EXPLORE-GRAPH-WORD-PANEL.md) | Layout implemented · Button purpose and runtime review pending | Remove the top blank row and place a temporary button on the upper-left border. |
 | [0. Explore Graph](TASK-ORDER_EXPLORE-GRAPH.md) | Closed for implementation | Explore dictionary relationships, track spelling coverage and time in the active profile, and run self-rated recall checks. |
 | [Explore Graph Canvas](TASK-ORDER_EXPLORE-GRAPH-CANVAS.md) | Closed for implementation | Use the official Explore Graph panels with precomputed relationship JSON and retain distinct OEWN controls. |
 | [Explore Graph JSON source](TASK-ORDER_EXPLORE-GRAPH-JSON-SOURCE.md) | Closed for implementation | Use relationship JSON for main-app and preview neighbors through one shared implementation. |

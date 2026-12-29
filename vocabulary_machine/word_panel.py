@@ -3,7 +3,7 @@
 from prompt_toolkit.utils import get_cwidth
 
 from . import explore_progress
-from .graph_ui import (COMPARISON_ROWS, HEADER_ROWS, LABEL, MUTED, PANEL, STATUS_LABELS,
+from .graph_ui import (COMPARISON_ROWS, HEADER_ROWS, LABEL, MUTED, NODE, STATUS_LABELS,
                        STATUS_STYLES, TEXT, clip, panel)
 
 
@@ -76,8 +76,12 @@ def word_rows(word, info, status, style, width):
             [(MUTED, info, "m")], [(MUTED, clip(status, width), None)]]
 
 
+def _bottom_padding(height):
+    return 1 if height >= 36 else 0
+
+
 def word_panel_height(height):
-    return header_height(height) + (2 if height >= 36 else 0)
+    return header_height(height) + _bottom_padding(height)
 
 
 def word_content(tree, width, progress, height):
@@ -106,12 +110,7 @@ def word_panel(tree, progress, width, height, padding, definitions):
     if definitions:
         count = definitions.extra(tree, height, width) + 1
         word[-1:] = definitions.rows(tree, width, count)
-    if height >= 36:
-        word = [[], *word, []]
-    result = panel(word, width, len(word) + 2, padding)
-    if definitions and not tree.testing:
-        caption = definitions.caption(tree)
-        used = sum(get_cwidth(text) for _, text, _ in caption)
-        result[-1] = [(PANEL, "╰──", None), *caption,
-                      (PANEL, "─" * (width + 2 * padding - used - 2) + "╯", None)]
-    return result
+    top = [(NODE, " [ … ] ", None)]
+    bottom = definitions.caption(tree) if definitions and not tree.testing else ()
+    return panel(word, width, len(word) + 2 + _bottom_padding(height), padding,
+                 top=top, bottom=bottom)

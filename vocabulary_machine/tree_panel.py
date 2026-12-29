@@ -2,7 +2,7 @@
 
 from prompt_toolkit.utils import get_cwidth
 
-from .graph_ui import (FOCUS, GROUP, LABEL, LINE, MUTED, PANEL, STATUS_STYLES,
+from .graph_ui import (FOCUS, GROUP, LABEL, LINE, MUTED, STATUS_STYLES,
                        TOPIC_MARK, clip, panel)
 
 
@@ -75,10 +75,9 @@ def tree_panel(tree, progress, columns, available, browsing):
     width = min(columns - 4, 76)
     inside = available - 2 if available >= 4 else available
     branches = body_rows(tree, width, inside, progress)
-    result = panel(branches, width, available)
+    top = ()
     if browsing and tree.has_more and available >= 4:
         label = "N Show rest" if columns < 72 else "N  Show remaining now"
         caption = f" {label}  ·  {len(tree.branches) - tree.visible_count} left "
-        result[0] = [(PANEL, "╭──", None), (LABEL, caption, "reveal"),
-                     (PANEL, "─" * (width - get_cwidth(caption)) + "╮", None)]
-    return result
+        top = [(LABEL, caption, "reveal")]
+    return panel(branches, width, available, top=top)
