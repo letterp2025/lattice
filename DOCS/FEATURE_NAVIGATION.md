@@ -2,7 +2,7 @@
 
 **Decision** — Generate a page when the learner moves there. Defer building a permanent map of the dictionary until we know which layouts help people explore.
 
-**Prototype** — The [navigation dashboard](../navigation_dashboard.py) plugs a configurable builder into the shared canvas. The main app and `preview_neighbors.py` still use the original finite layout. The [continuous navigation task order](TASKS/TASK-ORDER_EXPLORE-GRAPH-CONTINUOUS-NAVIGATION.md) tracks integration and review.
+**Prototype** — The [navigation dashboard](../navigation_dashboard.py) plugs a configurable builder into the shared canvas and centers it in wider terminals. The main app and `preview_neighbors.py` still use the original finite layout. The [continuous navigation task order](TASKS/TASK-ORDER_EXPLORE-GRAPH-CONTINUOUS-NAVIGATION.md) tracks algorithm work and integration; the [learner experience task order](TASKS/TASK-ORDER_EXPLORE-GRAPH-LEARNER-EXPERIENCE.md) tracks learner review.
 
 ## What happens when you press Right?
 

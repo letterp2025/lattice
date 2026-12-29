@@ -72,6 +72,7 @@ def dashboard(tree, source, settings):
         if rows < 16 or columns < 60:
             return [(MUTED, "Resize to 60 × 16 or larger. Q closes.")]
         width = min(100, columns)
+        left = max(0, (columns - width) // 2)
         route = panel.route
         page = route.page
         node = page.nodes[panel.selected]
@@ -112,6 +113,8 @@ def dashboard(tree, source, settings):
         for i, line in enumerate(lines):
             if i:
                 result.append(("", "\n"))
+            if left:
+                result.append(("", " " * left))
             for style, text, action in line:
                 result.append((style, text, click(action)) if action else (style, text))
         return result

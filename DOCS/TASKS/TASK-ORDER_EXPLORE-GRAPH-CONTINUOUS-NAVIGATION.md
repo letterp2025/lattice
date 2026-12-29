@@ -1,6 +1,6 @@
 # Task Order: Continuous Explore Graph Navigation
 
-**Dashboard stress tested.** The [new algorithm](../FEATURE_NAVIGATION_ALGORITHM.md) reached every OEWN sense in three extended walks. The [previous algorithm](../RETIRED/FEATURE_NAVIGATION_ALGORITHM.md) is retired. Learner review, profile integration, saved map state and rollout remain open.
+**Algorithm prototype stress tested; iteration continues.** The [current algorithm](../FEATURE_NAVIGATION_ALGORITHM.md) reached every OEWN sense in three extended walks. The [previous algorithm](../RETIRED/FEATURE_NAVIGATION_ALGORITHM.md) is retired. Learner experience review is tracked separately. Profile-aware repetition, saved map state and integration remain open.
 
 ## Algorithm feature definition
 
@@ -14,13 +14,13 @@ Generate only the pages requested during exploration. Use one adjustable builder
 |---|---|---|
 | Data and reachability | Validate the complete pack. Traverse all 32 links and the ranks the builder can expose for each input. Separate outgoing, incoming and inventory steps. | Count meanings against 107,535. Distinguish an exhaustive bound from words displayed on a sample route. |
 | Discovery and repetition | Build the [incoming index](../FEATURE_NAVIGATION_ALGORITHM.md#reproduce-the-comparison), then run `.\.venv\Scripts\python.exe stress_navigation.py`. Compare identical starts, directions, route lengths and settings across revisions. | Record unique senses, spellings and layouts, pages without a new spelling, longest runs without discovery and examples of cycles. |
-| Continuity | Try each arrow, its inverse, a square, two routes to one coordinate, long straight paths, Back and changing input. | Restore exact contents and selection on return. A shared meaning or clear transition cue explains each crossing. The opened word stays fixed during panning. |
+| Continuity | Try each arrow, its inverse, a square, two routes to one coordinate, long straight paths, Back and changing input. | Restore exact contents and selection on return. A shared meaning connects each measured crossing. The opened word stays fixed during panning. |
 | Sparse data | Use a temporary three-record folder plus empty, malformed and missing records. | No silent topic substitution. Show the cause and clearly label any inventory jump. Search, Random and Back remain usable offline. |
 | User progress | Use fresh and previously explored temporary profiles. Compare database state before and after panning, selecting, opening and returning. | Page movement adds no opens, exposure or viewing time. Explicit opens and recall checks retain existing behavior. |
-| Terminal controls | Compare 60×16 and 104×34 keyboard and native mouse use, then plain mode. | Check long labels, ambiguous senses, all four edges, selection, keyboard equivalents and readable controls. Keep simulated and native results distinct. |
-| Learner usefulness | Compare baseline and candidate layouts on equivalent starting topics, alternating order between participants. Ask people to find three unfamiliar words, explain one transition and return to an earlier page without help. | Record completion, navigation mistakes, unhelpful repeats, confusing transitions and which words people chose to open. Ask for explanations again after a delay before drawing conclusions about retention. |
+| Runtime behavior | Run the full local pack through straight, square, random and return routes. Compare page-generation latency and memory with the bounded reader cache. | Record route counts, slow transitions, cache limits and behavior when the reverse index is absent or incompatible. |
+| Learner usefulness | Tracked in the [separate learner experience order](TASK-ORDER_EXPLORE-GRAPH-LEARNER-EXPERIENCE.md). | Learner judgments do not block automated algorithm experiments. |
 
-Do not infer mastery from an open count or from the number of words displayed. Record learner observations separately from simulated routes. The current stress script verifies incoming references, permits all 32 ranks and requires every fresh page in the extended walks to introduce a new sense until coverage is complete.
+Do not infer mastery from an open count or from the number of words displayed. Keep learner observations in the separate learner experience order. The current stress script verifies incoming references, permits all 32 ranks and requires every fresh page in the extended walks to introduce a new sense until coverage is complete.
 
 ## Creator direction
 
@@ -47,17 +47,17 @@ In the creator's forest screenshot, “Page 3/4” is one finite page in the cur
 
 ### 1. Preview navigation
 
-**Partly tested.** Simulated panel checks on forest and both bank senses at 60×9 and 100×27 canvas sizes exercised Right, Down, Left, Up and Back. All four arrow targets and nine nodes were present. The open meaning stayed fixed and the square restored its page and selection. Full terminal and learner walkthroughs remain open.
+**Partly tested.** Simulated panel checks on forest and both bank senses at 60x9 and 100x27 canvas sizes exercised Right, Down, Left, Up and Back. All four arrow targets and nine nodes were present. The open meaning stayed fixed and the square restored its page and selection. The dashboard now offsets its content to center in terminals wider than 100 columns; native terminal review is tracked separately.
 
 Temporary three-file, empty-list, malformed and missing-record cases each completed 100 Right moves and 100 Back steps. All restored the initial page. The three-file case entered a labeled inventory page on move 13 after using available branches. The other three cases did so on move one.
 
 ### 2. Adjust page generation
 
-**Implemented and measured.** The builder checks all 32 ranks, uses session history to avoid repeating meanings and resumes earlier branches. The [study](../FEATURE_NAVIGATION_ALGORITHM.md#dashboard-study) includes all 24 shared-word and batch settings. Compare the two-word default against narrower and wider overlaps with learners.
+**Implemented and measured.** The builder checks all 32 ranks, uses session history to avoid repeating meanings and resumes earlier branches. The [study](../FEATURE_NAVIGATION_ALGORITHM.md#dashboard-study) includes all 24 shared-word and batch settings. Learner-facing settings review is tracked separately.
 
 ### 3. Review continuity
 
-**Mechanically verified.** New coordinates share a meaning with each existing adjacent page. The 216,000 default moves had zero crossings without a shared meaning. Square routes restored the original selection. Review whether people can explain transitions, especially when a branch resumes.
+**Mechanically verified.** New coordinates share a meaning with each existing adjacent page. The 216,000 default moves had zero crossings without a shared meaning. Square routes restored the original selection. Whether learners can explain transitions is tracked separately.
 
 ### 4. Implement reverse lookup
 
@@ -71,33 +71,30 @@ The dashboard tracks displayed senses for the current pass. It reads no learner 
 
 Save enough profile state to reproduce the first path to a coordinate, page contents, selection, input and Back history. Decide whether to store exact pages or a replayable generation log. Include layout and pack versions. Verify reopening, switching profiles and invalidation after a pack change. A coordinate alone cannot reproduce the current path-dependent layout.
 
-### 7. Measure effectiveness
+### 7. Measure algorithm behavior
 
-**[Automated comparison complete](../FEATURE_NAVIGATION_ALGORITHM.md#dashboard-study).** Repeat the learner tests above. Evaluate topic changes, intentional repeats and navigation effort. Review actual learner feedback before choosing settings. A successful long walk alone cannot prove complete coverage.
+**[Automated comparison complete](../FEATURE_NAVIGATION_ALGORITHM.md#dashboard-study).** Continue comparing discovery, repetition, continuity and route cost as the builder changes. Learner preference, comprehension and retention belong to the separate learner experience order. A successful long walk alone does not establish learner value.
 
 ### 8. Integrate into Explore Graph
 
-Once a builder is accepted, use the same factory in the main app and `preview_neighbors.py`. Preserve the exact ordered candidate list, explicit OEWN mode, meanings, search, Random, Test and History. Check timers, Back, keyboard, mouse and plain controls against the test plan. Record the accepted defaults, remaining limitations and reviewed captures in the navigation guide and README.
+Once a builder is accepted, use the same factory in the main app and `preview_neighbors.py`. Preserve the exact ordered candidate list, explicit OEWN mode, meanings, search, Random, Test and History. Check timer and profile invariants in this order; native controls and learner walkthroughs belong to the separate learner experience order. Record accepted defaults, remaining limitations and reviewed captures in the navigation guide and README.
 
 ## Acceptance checklist
 
 - [x] Define the prototype algorithm and its source of truth.
 - [x] Record a reproducible baseline for discovery, repetition, connectivity and settings.
-- [ ] Demonstrate continuous movement with understandable transitions and stable returns.
+- [x] Verify continuous movement, a shared-sense crossing rule and stable returns in automated routes.
 - [x] Verify access to deeper ranks and incoming links, with exact coverage claims supported by evidence.
 - [ ] Verify progress, profile isolation and restored maps.
-- [ ] Review learner observations and agree on defaults.
+- [ ] Complete the separately tracked learner experience review and agree on learner-facing defaults.
 - [ ] Confirm equivalent behavior across app, preview and plain mode offline.
 
 ## Decisions still open
 
-- Which embedding input method and neighbor count should the learner-facing pack use?
-- What qualifies as a useful farther exploration bridge, and who reviews it?
-- How should the map identify a “sector”: an embedding neighborhood, authored topic group, dictionary neighborhood or combination?
-- What is the precise gateway rule for all four page directions?
-- How should inventory fallback pages keep the learner oriented without implying a semantic relation?
-- How much should route selection avoid words the learner has already opened, and when may a sense recur?
-- Which map state belongs in the profile, and which state can be reconstructed from a stable seed and route history?
+- Should map generation use learner exposure to prefer unseen meanings, and how should it keep JSON source order and ranks visible?
+- What profile data is required to reproduce pages, selection and Back history after a restart?
+- What should the app do when relationship files or the reverse index change while a saved map exists?
+- What are acceptable page-generation latency and memory limits for the full pack?
 
 ## Related records
 
