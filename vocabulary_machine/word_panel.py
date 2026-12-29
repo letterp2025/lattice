@@ -3,7 +3,7 @@
 from prompt_toolkit.utils import get_cwidth
 
 from . import explore_progress
-from .graph_ui import (COMPARISON_ROWS, HEADER_ROWS, LABEL, MUTED, NODE, STATUS_LABELS,
+from .graph_ui import (COMPARISON_ROWS, HEADER_ROWS, LABEL, MUTED, STATUS_LABELS,
                        STATUS_STYLES, TEXT, clip, panel)
 
 
@@ -110,7 +110,6 @@ def word_panel(tree, progress, width, height, padding, definitions):
     if definitions:
         count = definitions.extra(tree, height, width) + 1
         word[-1:] = definitions.rows(tree, width, count)
-    top = [(NODE, " [ … ] ", None)]
     bottom = definitions.caption(tree) if definitions and not tree.testing else ()
     return panel(word, width, len(word) + 2 + _bottom_padding(height), padding,
-                 top=top, bottom=bottom)
+                 bottom=bottom)

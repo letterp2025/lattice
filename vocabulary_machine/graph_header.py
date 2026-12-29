@@ -2,28 +2,36 @@
 
 from prompt_toolkit.utils import get_cwidth
 
-from .graph_ui import HEADER_ROWS, LABEL, MUTED, clip
+from .graph_ui import FOCUS, HEADER_ROWS, LABEL, MUTED, NODE, clip
 from .word_panel import word_content
 
 
 def graph_header(tree, width, progress, height=HEADER_ROWS, *, shortcuts=False, canvas=None):
-    title = "LATTICE  /  Explore Graph" + ("  /  Test" if tree.testing else "")
+    if canvas:
+        title = [(FOCUS, " Word ", None), ("", " ", None), (NODE, " … ", None)]
+        if tree.testing:
+            title.append((LABEL, "  /  Test", None))
+    else:
+        name = "Test" if tree.testing and height == 6 else "Explore Graph"
+        if tree.testing and height != 6:
+            name += "  /  Test"
+        title = [(LABEL, "LATTICE  /  " + name, None)]
+    title_width = sum(get_cwidth(text) for _, text, _ in title)
     crumbs = "  \u203a  ".join(p.word for p in tree.trail[-3:])
     explored, percentage = progress.coverage(len(tree.senses))
     coverage = f"{explored:,} / {len(tree.senses):,}  ·  {percentage:.4f}%"
     if shortcuts:
         nav = navigation_rows(tree, canvas)
         split = width - max(sum(get_cwidth(text) for _, text, _ in row) for row in nav)
-        path = clip(title + ("   " + crumbs if crumbs else ""), split - 2)
+        path = clip("   " + crumbs, split - title_width - 2) if crumbs else ""
         count = f"{explored:,}/{len(tree.senses):,} · {percentage:.4f}%"
         label = "Words explored " if len(count) + 15 <= split - 2 else "Explored "
-        rows = [[(LABEL, path, None), ("", " " * (split - get_cwidth(path)), None), *nav[0]],
+        rows = [[*title, (LABEL, path, None), ("", " " * (split - title_width - get_cwidth(path)), None), *nav[0]],
                 [(MUTED, (label + count).ljust(split), None), *nav[1]]]
     elif height == 6:
-        title = "LATTICE  /  Test" if tree.testing else title
-        rows = [[(LABEL, title, None), (MUTED, "  " + coverage.replace("  ·  ", " · "), None)]]
+        rows = [[*title, (MUTED, "  " + coverage.replace("  ·  ", " · "), None)]]
     else:
-        rows = [[(LABEL, title, None), (MUTED, "   " + clip(crumbs, width - get_cwidth(title) - 3), None)],
+        rows = [[*title, (MUTED, "   " + clip(crumbs, width - title_width - 3), None)],
                 [(MUTED, "Words explored  " + coverage, None)]]
     return rows
 
