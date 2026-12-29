@@ -1,12 +1,12 @@
 # Explore Graph for English vocabulary
 
-**Status** Tree, automatic connection reveal, profile-backed word exploration tracking, and inline Test mode are implemented in English -> Vocabulary. Learner review is open. The browser map remains a proposal.
+**Status** The profile-backed Explore Graph panels, inline Test mode and tree are implemented. English → Vocabulary → 0. Explore Graph opens the 2D canvas with OEWN and authored topic links. The tree remains available through `preview_graph.py`. Learner review is open; an E5 neighbor map is still an optional quality preview.
 
 **Implemented** [Explore Graph in Test mode](TASK-ORDER_EXPLORE-GRAPH-TEST-MODE.md) replaces the original separate recall screen. The current definition appears during comparison only.
 
 ## Current implementation
 
-Open **0. Explore Graph** from the built-in English Vocabulary screen. [Controls and examples](../../README.md#explore-graph) cover the interactive tree. The [menu renderer](../../vocabulary_machine/terminal.py) starts numbering at zero for this menu and keeps Learn today selected when available. The tree also opens when the current plan has no questions. Custom packs do not use this English graph.
+Open **0. Explore Graph** from the built-in English Vocabulary screen. It uses the shared word/profile panels with the 2D canvas. [Controls and examples](../../README.md#explore-graph) cover the interactive tree and its navigation conventions. The [canvas task order](TASK-ORDER_EXPLORE-GRAPH-CANVAS.md) records the canvas behavior and the panels shared by the canvas, tree and E5 preview. The [menu renderer](../../vocabulary_machine/terminal.py) starts numbering at zero for this menu and keeps Learn today selected when available. Custom packs do not use this English graph.
 
 The [word tree](../../vocabulary_machine/word_tree.py) indexes OEWN synset members, meanings and incoming category links when opened. It also reads member, part and substance relations. The [terminal view](../../vocabulary_machine/explore.py) reveals one connection group at a time, with up to three choices per branch and access to all remaining choices. Search looks up spellings or prefixes independently of rank, question availability or topic membership. Back restores the previous word, sense, revealed groups, branch and selection for the duration of the visit. Browsing records word openings and viewing time in the active profile without changing Learn today review dates or test results.
 

@@ -1,22 +1,22 @@
 # Task Order: Explore Graph Canvas
 
-**Status** Canvas direction accepted. The offline sample and ranked layout were reviewed. Neighbor quality is uneven. Full generation and integration are pending. The tree remains available in Lattice and in [preview_graph.py](../../preview_graph.py).
+**Status** The canvas is integrated into English → Vocabulary → Explore Graph and shares the official Explore Graph word, progress, Test and History panels. The all-meanings OEWN picker is implemented. The default canvas uses explicit OEWN and authored topic links. E5 remains an evaluation preview: its broader results are not reliable enough for a learner-facing full neighbor pack. Full E5 generation is pending.
 
 ## Try the similarity preview
 
-Run `.\.venv\Scripts\python.exe preview_neighbors.py` after building the sample once. It reads saved ranks using the normal app environment and temporary progress. Click a word or use Tab and Enter to rebuild the local map around that meaning. Esc retraces your steps. Arrows change pages. T hides the definition.
+Run study_canvas.py in the embedding-builder environment to create `build/canvas/study.json`, then run `preview_neighbors.py` in the app environment. The preview reads saved ranks and uses the profile-backed Explore Graph screen. Click a word or use Tab and Enter to rebuild the local map around that meaning. Esc retraces your steps. Arrows change pages. T hides the definition.
 
 - **P Next** cycles through 13 probes beginning with forest, river bank and bank building.
-- **X Input** switches between Context, Definition and Example. Each starts on the central page.
-- **V Shuffle** places the same 80 neighbors at repeatable random positions. **V Rank** restores the closest suggestions to the inner grid cells. The exact label spacing varies for readability. Distance from the current word approximates rank. Distance between two other words has no assigned meaning.
+- **X Input** switches between Gloss, Example, Word and OEWN. Each starts on the central page.
+- **V Shuffle** places the same 32 ranked senses at repeatable random positions. **V Rank** restores the closest suggestions to the inner grid cells. Distance from the current word approximates rank. Distance between two other words has no assigned meaning.
 
-The sample shows the first distinct ASCII spellings up to 11 characters from 240 candidates, using the first member of each synset. This makes the compact comparison possible but excludes valid words and alternate spellings. A production version needs full label support. The original hand-placed preview below remains available.
+The E5 preview reads up to 32 ranked OEWN synset IDs for the current meaning and displays a member spelling from each. Long labels are clipped to the available canvas cell. Alternate meanings that share a spelling remain separate and receive a compact sense label. The fixed-page layout review below remains available.
 
 ## Word and definition source
 
-**Verified 2026-12-29.** Every canvas node carries an OEWN synset ID. The visible spelling is a member of that exact synset, and the definition shown in the word panel is read from its OEWN record. The E5 file stores ranked synset IDs and scores. It does not author or replace definitions. Definition, Example and Context are alternate inputs for ranking neighbors.
+**Verified 2026-12-29.** Every canvas node carries an OEWN synset ID. The visible spelling is a member of that exact synset, and the definition shown in the word panel is read from its OEWN record. The E5 file stores ranked synset IDs and scores. It does not author or replace definitions. Gloss, Example and Word are alternate E5 input variants; OEWN switches the preview back to dictionary links.
 
-The word panel shows part of speech, meaning number and OEWN. For example, forest shows `noun · Meaning 1/3 · OEWN`. Bank meanings retain separate IDs and definitions. The sample's river-bank probe shows `Meaning 7/18` with the land definition. Its bank-building probe shows `Meaning 2/18` with the financial building definition. Opening a node follows its synset ID.
+The word panel shows part of speech, meaning number and OEWN. For example, forest shows `noun · Meaning 1/3 · OEWN`. Bank meanings retain separate IDs and definitions. The sample's river-bank probe shows `Meaning 7/18` with the land definition. Its bank-building probe shows `Meaning 2/18` with the financial building definition. Opening a node follows its synset ID. When two graph nodes share a spelling, the canvas adds a compact part-of-speech and meaning number to each label.
 
 The builder verifies the OEWN 2026 archive SHA-256 before embedding. The preview compares the sample's recorded archive hash with the installed dictionary before using the rankings.
 
@@ -24,7 +24,7 @@ The builder verifies the OEWN 2026 archive SHA-256 before embedding. The preview
 
 **Creator proposal** “if we show a word we can show different definitions”.
 
-**AI suggestion** Let the word card reveal the spelling's OEWN meanings as a selectable list. Mark the active meaning and keep its part of speech, ordinal and definition visible. Each meaning stays a separate graph node, so selecting a meaning opens its own neighborhood. This gives a learner access to every OEWN sense without blending their embedding vectors. Decide how the list expands and scrolls in compact terminals during the next TUI review. This is not yet implemented.
+**Implemented.** Press **M** or click **All N meanings** in the word card to open the spelling's OEWN meanings in place. The list shows part of speech, ordinal and glosses, marks the active meaning and scrolls with arrow keys, Page Up/Down or the mouse wheel. Enter or click opens that exact sense. The current graph node remains a separate OEWN synset. At ordinary terminal heights, the collapsed card previews up to four meanings; Test mode keeps every definition hidden until the learner requests comparison.
 
 Showing the alternate meanings clarifies homographs such as bank. It does not make every suggested neighbor correct. Keep model suggestions distinct from OEWN-confirmed relations and retain the report path. Reluctant and unairworthy are two different entries. Their appearance requires ranking-quality work beyond showing reluctant's other meanings.
 
@@ -36,9 +36,9 @@ Run [preview_canvas.py](../../preview_canvas.py) from the repository root.
 .\.venv\Scripts\python.exe preview_canvas.py
 ```
 
-The preview starts at *forest* on the middle page of a three-by-three map. Press an arrow key or click an edge arrow to change pages. Try going right to Camping and clicking *campfire*. The upper panel follows the open word while the map stays still. Tab and Shift+Tab select words, Enter opens the selection, Esc retraces your steps, R opens a random sample word and Q quits. T hides or reveals the definition. Full recall checks and saved history remain in the tree.
+The preview starts at *forest* on the middle page of a three-by-three map. Press an arrow key or click an edge arrow to change pages. Try going right to Camping and clicking *campfire*. The upper panel follows the open word while the map stays still. Tab and Shift+Tab select words, Enter opens the selection, Esc retraces your steps, R opens a random dictionary meaning and Q quits. T hides or reveals the definition. Full recall checks and saved history use the shared Explore Graph panels.
 
-**Preview choices** The nine pages use 81 hand-picked noun meanings from OEWN 2026. Each page name seeds a different arrangement. Returning at the same terminal size restores the same positions. Compact terminals vary horizontal placement within three rows. Distance has no similarity score. The amber word is open and the small marks indicate keyboard focus. The preview uses a temporary progress store that disappears on exit. It loads no embedding model.
+**Preview choices** The nine pages use 81 hand-picked noun meanings from OEWN 2026. Each page name seeds a different arrangement. Returning at the same terminal size restores the same positions. Compact terminals vary horizontal placement within three rows. Distance has no similarity score. The amber word is open and the small marks indicate keyboard focus. Direct preview runs use the active profile; automated captures use a temporary profile. The fixed-page layout loads no embedding model.
 
 **Reviewed** The following command captures the terminal cells as HTML and text under the ignored `build/canvas/` folder.
 
@@ -46,11 +46,11 @@ The preview starts at *forest* on the middle page of a three-by-three map. Press
 .\.venv\Scripts\python.exe preview_canvas.py --capture build\canvas
 ```
 
-At 104×34 the words are staggered. At 60×16 the preview uses three compact rows. The walkthrough used clicks and arrow keys to move in all four directions and opened *campfire*. The definition stayed in place while paging. All 81 spelling and meaning pairs were checked against the local dictionary. The preview limits the definition to two lines, so long entries may be shortened.
+At 104×34 the words are staggered. At 60×16 the preview uses three compact rows. The walkthrough used clicks and arrow keys to move in all four directions and opened *campfire*. The word card stayed fixed while paging. All 81 spelling and meaning pairs were checked against the local dictionary. The collapsed definition is clipped to its row; **M** opens the scrollable meanings list.
 
 ## Goal
 
-Let a learner explore words visually, open a word to learn its meaning, and keep moving through nearby meanings or to another area of the dictionary. The current tree is the working implementation and the reference for profile progress and Test mode. This task order replaces the tree as the target layout for Explore Graph.
+Let a learner explore words visually, open a word to learn its meaning, and keep moving through dictionary links or to another area of the dictionary. The integrated canvas is the main-app layout. The tree remains a comparison, and both views share profile progress and Test mode. The E5 neighbor source stays optional until its suggestions pass the quality review.
 
 ## Accepted direction
 
@@ -85,23 +85,40 @@ The [relationship-data task order](TASK-ORDER_EXPLORE-GRAPH-RELATIONSHIP-DATA.md
 - Avoid unexplained crossing lines and label collisions. A visible edge or proximity should have an understandable source; spatial closeness alone is a similarity suggestion.
 - Keep canvas navigation distinct from word selection so arrows do not unexpectedly change both the page and selected word.
 
+## Shared panel implementation
+
+**Implemented and captured.** The active Explore Graph screen composes small callable TUI modules instead of keeping the tree, canvas and model preview's word cards separate:
+
+- [`graph_header.py`](../../vocabulary_machine/graph_header.py) renders title, coverage and navigation.
+- [`word_panel.py`](../../vocabulary_machine/word_panel.py) renders the open spelling, OEWN meaning status, profile-backed total viewing time and active glosses.
+- [`definitions_panel.py`](../../vocabulary_machine/definitions_panel.py) expands and scrolls every OEWN meaning for the current spelling.
+- [`recall_panel.py`](../../vocabulary_machine/recall_panel.py) renders inline Test, answer and self-rating controls.
+- [`history_panel.py`](../../vocabulary_machine/history_panel.py) renders saved recall history.
+- [`tree_panel.py`](../../vocabulary_machine/tree_panel.py) renders the existing branch tree.
+- [`canvas_panel.py`](../../vocabulary_machine/canvas_panel.py) renders and navigates the 2D canvas.
+- [`graph_ui.py`](../../vocabulary_machine/graph_ui.py) holds shared styles, clipping, framing and wrapping.
+
+`explore.py` coordinates these panels and the profile store. `preview_graph.py`, `preview_canvas.py` and `preview_neighbors.py` use that same screen, so their word and status panels use the selected OEWN sense and saved exposure totals. The main Vocabulary route opens the canvas; `preview_graph.py` remains the tree comparison. E5 remains optional preview data, not a dependency of the main app.
+
+**Reviewed captures** were regenerated under ignored `build/review-shared-tree/`, `build/review-shared-canvas/` and `build/review-shared-e5/` at 104×34 and 60×16. The bank walkthrough displays the selected river meaning (7/18), scrolls through all meanings, and opens the financial institution meaning (4/18) by its OEWN ID. The compact layout also marks repeated spellings such as `bank n4/18` and `bank v15/18` separately.
+
 ## Execution order
 
-1. **Done for layout review.** Build a separate TUI canvas preview using a sample of dictionary meanings. Review label density, word focus and page navigation. Vary positions across pages and keep them stable on return.
-2. **Sample complete.** Generated three input variants with multilingual E5 small from OEWN 2026.
-3. **Reviewed, improvements needed.** See the [sample findings](TASK-ORDER_EXPLORE-GRAPH-RELATIONSHIP-DATA.md#first-offline-sample). Compare a larger, less biased candidate pool and a dictionary baseline before choosing a model or building the full pack.
-4. **Comparison available.** Review ranked and shuffled placement with the learner before settling on a layout and page strategy.
-5. Generate and version the full neighbor data for the chosen dictionary release. Measure the output size, generation time, runtime lookup and coverage.
-6. Integrate the canvas with Explore Graph search, profile progress, Test mode, history, Back and word-details behavior.
-7. Capture and review the TUI at compact and wide terminal sizes. Check keyboard and mouse page navigation, node selection, open, search, Back and Test mode.
-8. Check offline installation, coverage and the fallback for missing neighbors. Record the review results, pack licence, rebuild instructions and limitations. Preserve the tree preview for comparison when switching the app to the canvas.
+1. **Done.** Build a separate TUI canvas preview using OEWN meanings. Review label density, focus and page navigation. Vary positions across pages and keep them stable on return.
+2. **Done.** Generate multilingual E5 input variants from OEWN 2026.
+3. **Done for an initial broader study; not accepted for learner use.** The [new quality findings](TASK-ORDER_EXPLORE-GRAPH-RELATIONSHIP-DATA.md#larger-withheld-link-study) compare a 10,008-sense candidate pool, 906 queries and a lexical-overlap baseline. Results remain uneven and polysemy needs sense-aware labels.
+4. **Available for learner review.** Ranked, shuffled, dictionary, gloss, example and headword-input pages share the official Explore Graph UI.
+5. Generate and version full neighbor data only after the quality gate is met. Measure output size, generation time, runtime lookup and coverage.
+6. **Done for the dictionary-backed canvas.** Integrate the canvas with search, profile progress, Test, history, Back and OEWN meaning selection. E5 data is still a separate preview source.
+7. **Done for simulated terminal captures.** Capture and review tree, fixed canvas and E5 preview at 60×16 and 104×34. Native terminal mouse review remains open.
+8. Verify offline packaging, coverage and missing-neighbor fallback after a full pack exists. Record its licence, rebuild instructions and limitations. Preserve `preview_graph.py` as the tree comparison.
 
 ## Model storage for the proposed offline build
 
-Use a configurable shared model directory outside the checkout. The [builder](../../build_canvas_sample.py) checks `intfloat/multilingual-e5-small/onnx/model.onnx` and `intfloat/multilingual-e5-small/tokenizer.json` under the supplied root against revision `614241f622f53c4eeff9890bdc4f31cfecc418b3`. Set the local model root in the shell. The following commands use a separate builder environment with Python 3.12.7, numpy 2.5.5, onnxruntime 1.32.0 and tokenizers 1.0.1.
+Use a configurable shared model directory outside the checkout. The [encoder](../../build_canvas_sample.py) checks `intfloat/multilingual-e5-small/onnx/model.onnx` and `intfloat/multilingual-e5-small/tokenizer.json` under the supplied root against revision `614241f622f53c4eeff9890bdc4f31cfecc418b3`. Set the local model root in the shell. The following commands use a separate builder environment with Python 3.12.7, numpy 2.5.5, onnxruntime 1.32.0 and tokenizers 1.0.1.
 
 ```powershell
-.\build\embedding-prototype-venv\Scripts\python.exe build_canvas_sample.py --model-root $env:LATTICE_MODEL_ROOT
+.\build\embedding-prototype-venv\Scripts\python.exe study_canvas.py --model-root $env:LATTICE_MODEL_ROOT
 .\.venv\Scripts\python.exe preview_neighbors.py --capture build\neighbors
 ```
 

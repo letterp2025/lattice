@@ -465,9 +465,10 @@ def open_module(app, language, previous=None):
             if action == "back":
                 return
             if action == "graph":
+                from .canvas_panel import CanvasPanel
                 from .explore import explore
 
-                explore(app.plain, root=app.root)
+                explore(app.plain, root=app.root, canvas=CanvasPanel())
             elif action == "settings":
                 updated = edit(app, active, pack, previous)
                 if updated:

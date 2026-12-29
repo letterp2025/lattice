@@ -1,6 +1,6 @@
 # Task Order: Explore Graph Relationship Data
 
-**Status: Offline, precomputed meaning-neighbor approach accepted for prototyping; quality review and full implementation pending.** Mapping every relationship among all dictionary words would be a large, ongoing effort. Explore Graph should remain useful as its relationship data grows.
+**Status: Offline, precomputed meaning-neighbor approach accepted for evaluation. A broader E5 study is complete; neighbor quality is still too uneven for learner-facing use, so full generation remains pending.** Mapping every relationship among all dictionary words would be a large, ongoing effort. Explore Graph should remain useful as its relationship data grows.
 
 > It would be challenging to map the entire words relationships.
 
@@ -65,7 +65,7 @@ For each meaning with an outgoing hypernym, hyponym, similar, mero_member or als
 | Definition plus first available plain-text example | 139 | Bank building found savings bank. River bank also found savings bank. |
 | Up to three member spellings, definition and up to two parent names | 229 | Invalid comparison. The embedding input includes OEWN member spellings and hypernym names. It supplies some evaluated links directly and can let homographs such as bank influence each other's vectors. |
 
-The Context input includes member spellings and parent names, so it leaks some evaluated links into the vector text. Its hit count cannot be compared with Definition and Example as model quality. Redo this comparison with inputs that do not inject evaluated relation names. Dictionary overlap alone does not establish learner usefulness or unbiased model accuracy.
+The Context input includes member spellings and parent names, so it leaks some evaluated links into the vector text. Its hit count cannot be compared with Definition and Example as model quality. The later [larger withheld-link study](#larger-withheld-link-study) supersedes this preliminary comparison with inputs that do not inject evaluated relation names. Dictionary overlap alone does not establish learner usefulness or unbiased model accuracy.
 
 **Other reviewed results** Reverie repeatedly found dream senses. Lattice found framework and wire alongside formative. Rustle found whisper and noise alongside pedunculate. Whisper found talk and gulp. Eager found desire and impatient. Reluctant found unairworthy. Ephemeral found both impermanent and agelong. Quickly found accelerate and speed. Relatedness can include opposites. These examples show why a high cosine rank needs review.
 
@@ -73,11 +73,28 @@ The Context input includes member spellings and parent names, so it leaks some e
 
 **OEWN identity check** Verified every one of the 81 hand-placed preview nodes against its specified OEWN synset. Also checked all 1,345 sample meanings and all 322,800 stored neighbor references. Each resolves to an OEWN 2026 synset with at least one member spelling and a definition. The canvas displays the selected synset's own definition and reports its meaning number for that spelling. Bank has 18 senses across parts of speech in this pack. The river and building probes point to separate senses, 09236472-n and 02790795-n, with different OEWN definitions. The builder verifies the archived OEWN SHA-256 and the neighbor preview rejects a sample built from a different dictionary archive.
 
-**Multiple meanings proposal** The creator proposed showing the different definitions when a word is shown. See [Multiple definitions for one spelling](TASK-ORDER_EXPLORE-GRAPH-CANVAS.md#multiple-definitions-for-one-spelling). Keep the meanings as separate sense IDs in ranking and exploration. All-meaning selection UI remains proposed.
+**Multiple meanings** Keep meanings as separate OEWN sense IDs in ranking and exploration. The [inline all-meanings picker](TASK-ORDER_EXPLORE-GRAPH-CANVAS.md#multiple-definitions-for-one-spelling) is implemented and reviewed. It makes homographs inspectable; it does not make an embedding neighbor a verified relationship.
 
 This confirms source and sense identity for this sample. It does not confirm that E5's proposed neighbors are semantically useful.
 
-**Proposed next step** Compare a larger candidate sample against dictionary neighbors alone. Score on held-out links and review ambiguous and weak cases by hand. Evaluate showing fewer suggestions when quality falls off. Keep similarity optional until the weak cases improve.
+## Larger withheld-link study
+
+**Tested 2026-12-29.** [`study_canvas.py`](../../study_canvas.py) compared multilingual E5 small on 10,008 OEWN meaning candidates and 906 query meanings. The pool includes a seeded random sample, the selected queries, their OEWN relation targets and focused ambiguous-word cases. The 906 queries include 300 nouns, 300 verbs, 300 adjectives and 6 adverbs that had eligible evaluated links. Model input text omits the evaluated relationship names. The score is whether a linked OEWN meaning appears in the top eight candidates; it measures recovery of those dictionary links, not whether a learner would find each neighbor useful.
+
+| Input or baseline | OEWN link in top 8 | Rank 1 | No-shared-spelling check |
+|---|---:|---:|---:|
+| Definition gloss | 293 / 906 | 120 | 281 / 895 |
+| Gloss plus first available example | 299 / 906 | 111 | 286 / 895 |
+| First member spelling plus gloss | 469 / 906 | 215 | 454 / 895 |
+| Token overlap on gloss | 124 / 906 | 73 | 112 / 895 |
+
+The no-shared-spelling column filters retrieval candidates that share a spelling with the query; its denominator is queries with at least one eligible OEWN target that also has no shared spelling. The first member spelling improves link recovery on this sample, but the result still needs semantic review. River-bank queries can rank financial-bank senses because the same spelling appears in both. Sense-number labels and the all-meanings picker expose that ambiguity in the UI, but do not correct the embedding's meaning choice.
+
+**Reviewed failure cases.** The headword-plus-gloss results for *reluctant* included *undesirable*, *undesired* and a separate *reluctant* sense near the top. Results for the *unairworthy* probe included unrelated-looking entries such as *stay-at-home*, *silent* and *undesired*. The earlier small sample also returned *unairworthy* near *reluctant*. These cases show that cosine rank is not enough to label a branch as a synonym, category or useful teaching path.
+
+**Measured runtime.** The initial local encode and evaluation took about 90.5 seconds. A subsequent run reusing cached vectors took 8.8 seconds. The model and generated `study.json`, `evaluation.json` and `.npy` cache remain local under ignored `build/canvas/`; none is committed.
+
+**Current decision.** Keep E5 as a comparison preview, not the default graph source. The main canvas uses OEWN relationships and authored topic links, which are clearly sourced and require no model at learner runtime. Before producing a full neighbor pack, improve sense disambiguation, broaden manual review and decide how to show weak or context-only associations without overstating them.
 
 ### Quality gate
 

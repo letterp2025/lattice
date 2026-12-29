@@ -14,7 +14,7 @@
 
 ## One graph, two modes
 
-Keep the same tree on screen. Explore shows definitions. Test hides definitions while the learner explores freely. Switching modes preserves the word, meaning, trail, highlighted link and revealed groups. The lower panel adapts to the available height and keeps the selected branch visible.
+Keep the same graph on screen. Explore shows definitions. Test hides definitions while the learner explores freely. Switching modes preserves the word, meaning, trail and selected node. The lower panel adapts to the available height and keeps the selected branch or canvas nodes visible. The main app currently uses the canvas; `preview_graph.py` remains the tree comparison.
 
 For example, turn on Test at **forest**, follow **jungle**, go back and open **rustle**. All three words show their usual connections. No definition appears along the way. The learner can keep browsing without answering anything.
 
@@ -31,7 +31,7 @@ For example, turn on Test at **forest**, follow **jungle**, go back and open **r
 
 ## Implementation and checks
 
-In [explore.py](../../vocabulary_machine/explore.py), keep the mode with the graph session across redraws and navigation. The T action changes the mode on the current word tree. The area below the word uses one row for Test and History, a second row for the Test answer field or saved rating, and four rows during editing or history. Navigation shortcuts stay above the word while browsing. The comparison temporarily uses eight rows for the answer, definition and four ratings. Apply the same visibility rule to every definition source, including plain text. Reuse [existing progress records](TASK-ORDER_EXPLORE-STATUS-RECORDS.md).
+In [explore.py](../../vocabulary_machine/explore.py), keep the mode with the graph session across redraws and navigation. The T action changes the mode on the current word tree. The shared area below the word uses one row for Test and History, a second row for the Test answer field or saved rating, and four rows during editing or history. Navigation shortcuts stay above the word while browsing. The comparison temporarily uses eight rows for the answer, definition and four ratings. Apply the same visibility rule to every definition source, including plain text. Reuse [existing progress records](TASK-ORDER_EXPLORE-STATUS-RECORDS.md).
 
 - [x] Extend [the terminal walkthrough](../../preview_graph.py) at 60×16 and 104×34 using a temporary profile. Capture the same tree before switching, during navigation, while typing, on reveal and after rating. Verify the headword and branches stay visible and aligned. Check keyboard and mouse controls.
 - [x] Check a link with a dictionary definition and a topic link with an example. Verify no definition appears before explicit reveal, including on resize, Back or a meaning change. Allow access to long answers and definitions within the panel.

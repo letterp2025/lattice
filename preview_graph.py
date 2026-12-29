@@ -316,7 +316,7 @@ def capture_tree(folder):
         ("restored-forest", "click:chirp"), ("chirp-first-group", "wait"),
         ("chirp-two-groups", "click:Esc Back"),
         ("sound-selected", "d"), ("topic-details", "1"), ("forest-next-meaning", "m"),
-        ("forest-land", "m"), ("forest-verb", "click:Q Close"),
+        ("forest-list", "\x1b[B\r"), ("forest-land", "click:Q Close"),
         ("returned", "click:Home"), ("end", "4"),
     ]))
     capture(folder, [Size(34, 104)], steps=iter([
@@ -362,7 +362,12 @@ if __name__ == "__main__":
     parser.add_argument("--layouts", action="store_true", help="Try the original three layout studies")
     args = parser.parse_args()
     if args.capture:
-        capture_tree(args.capture)
+        from unittest.mock import patch
+        from vocabulary_machine.explore import explore
+
+        with patch("vocabulary_machine.explore.explore",
+                   lambda plain, root, canvas: explore(plain, root=root)):
+            capture_tree(args.capture)
         raise SystemExit(0)
     try:
         if not args.layouts and not args.compare:

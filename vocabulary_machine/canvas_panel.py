@@ -1,0 +1,219 @@
+"""Two-dimensional graph panel. The shared Explore screen owns the word and profile."""
+
+from random import Random, choice
+
+from prompt_toolkit.utils import get_cwidth
+
+from .graph_ui import GROUP, LABEL, MUTED, PANEL, STATUS_STYLES, clip
+from .word_tree import Link
+
+DIRECTIONS = {"left": (-1, 0), "right": (1, 0), "up": (0, -1), "down": (0, 1)}
+ARROW = "bold bg:#203448 #60d9c7"
+OPEN = "bold bg:#ffcc87 #102334"
+CENTER = (0, 0)
+
+
+def page_positions():
+    """Add the closest pages first so a partial outer ring remains reachable."""
+    yield CENTER
+    radius = 1
+    while True:
+        for d in range(-radius + 1, radius):
+            yield radius, d
+            yield -radius, d
+            yield d, -radius
+            yield d, radius
+        for x in (-radius, radius):
+            for y in (-radius, radius):
+                yield x, y
+        radius += 1
+
+
+def dictionary_pages(tree):
+    """Use only explicit OEWN links and keep authored topics identifiable."""
+    seen = {(tree.pos.word.casefold(), tree.pos.sense)}
+    items = []
+    for branch in tree.branches:
+        for link in branch.links:
+            key = link.word.casefold(), link.sense
+            if key in seen:
+                continue
+            seen.add(key)
+            items.append((link, branch.is_topic))
+    return arrange(tree, items), "OEWN"
+
+
+def arrange(tree, items):
+    pages = {}
+    remaining = iter(items)
+    for point in page_positions():
+        slots = {}
+        if point == CENTER:
+            slots[4] = (Link(tree.pos.word, tree.pos.sense), False)
+        for slot in (1, 3, 5, 7, 0, 2, 6, 8) if point == CENTER else range(9):
+            item = next(remaining, None)
+            if item is None:
+                break
+            slots[slot] = item
+        if not slots:
+            break
+        pages[point] = slots
+    return pages
+
+
+class CanvasPanel:
+    def __init__(self, source=dictionary_pages):
+        self.source = source
+        self.current = None
+        self.pages = {}
+        self.page = CENTER
+        self.selected = 4
+        self.saved = {}
+
+    def navigation(self):
+        return [(MUTED, "↑", "up"), (MUTED, "↓", "down"), (MUTED, "←", "left"),
+                (MUTED, "→ Page  ", "right"), (LABEL, "Tab Select  ", "tab"),
+                (LABEL, "Enter Open", "enter")]
+
+    def sync(self, tree, *, reset=False):
+        key = tree.pos.word, tree.pos.sense
+        if self.current == key and not reset:
+            return
+        if self.current and not reset:
+            self.saved[self.current] = self.page, self.selected
+        self.current = key
+        self.pages, self.title = self.source(tree)
+        self.origin, self.origin_slot = next(
+            (point, i) for point, slots in self.pages.items()
+            for i, (link, _) in slots.items() if (link.word, link.sense) == key)
+        self.page, self.selected = self.saved.get(key, (self.origin, self.origin_slot))
+        if reset or self.selected not in self.pages.get(self.page, {}):
+            self.page, self.selected = self.origin, self.origin_slot
+
+    def adjacent(self, direction):
+        x, y = self.page
+        dx, dy = DIRECTIONS[direction]
+        return x + dx, y + dy
+
+    def act(self, action, tree):
+        self.sync(tree)
+        if action in DIRECTIONS:
+            target = self.adjacent(action)
+            if target in self.pages:
+                self.page = target
+                slots = self.pages[target]
+                self.selected = 4 if 4 in slots else min(slots)
+        elif action in ("tab", "s-tab"):
+            slots = sorted(self.pages[self.page])
+            self.selected = slots[(slots.index(self.selected) + (1 if action == "tab" else -1)) % len(slots)]
+        elif action == "enter" or isinstance(action, tuple) and action[0] == "node":
+            if action != "enter":
+                self.selected = action[1]
+            link, _ = self.pages[self.page][self.selected]
+            if (link.word, link.sense) != self.current:
+                tree.open(link)
+        elif action == "r":
+            word = choice(list(tree.senses))
+            tree.open(Link(word, choice(tree.senses[word])))
+        elif action == "escape" and self.page != self.origin:
+            self.page, self.selected = self.origin, self.origin_slot
+        elif hasattr(self.source, "act") and self.source.act(action, tree):
+            self.sync(tree, reset=True)
+        else:
+            return False
+        return True
+
+    def render(self, tree, progress, width, height):
+        self.sync(tree)
+        title = self.title(self.page) if callable(self.title) else self.title
+        if height < 4:
+            return [[(MUTED, clip(title, width), None)]] if height > 0 else []
+        slots = self.pages[self.page]
+        rows = [[] for _ in range(height)]
+
+        def put(y, x, text, style, action=None):
+            rows[y].append((x, text, style, action))
+
+        def edge(y, left, right, direction, arrow):
+            if self.adjacent(direction) in self.pages:
+                start = (width - 3) // 2
+                put(y, 0, left + "─" * (start - 1), PANEL)
+                put(y, start, arrow, ARROW, direction)
+                put(y, start + 3, "─" * (width - start - 4) + right, PANEL)
+            else:
+                put(y, 0, left + "─" * (width - 2) + right, PANEL)
+
+        edge(0, "╭", "╮", "up", " ↑ ")
+        edge(-1, "╰", "╯", "down", " ↓ ")
+        middle = height // 2
+        for y in range(1, height - 1):
+            for x, direction, arrow in ((0, "left", " ← "), (width - 3, "right", " → ")):
+                if y == middle and self.adjacent(direction) in self.pages:
+                    put(y, x, arrow, ARROW, direction)
+                else:
+                    put(y, width - 1 if x else 0, "│", PANEL)
+        pages = sorted(self.pages, key=lambda p: (p[1], p[0]))
+        caption = f"Page {pages.index(self.page)+1}/{len(pages)}"
+        if any(topic for _, topic in slots.values()):
+            title += "  ·  * Topic"
+        if len(self.pages) == 1 and len(slots) == 1 and not hasattr(self.source, "toolbar"):
+            title += "  ·  No links here. Try Search or Random."
+        if height >= 6:
+            put(1, 2, clip(title, 14 if hasattr(self.source, "toolbar") else width - len(caption) - 6), GROUP)
+            put(1, width - len(caption) - 2, caption, MUTED)
+            if hasattr(self.source, "toolbar"):
+                for x, label, action in self.source.toolbar(tree):
+                    put(1, x, label, LABEL, action)
+
+        first = 2 if height >= 6 else 1
+        last = height - 2
+        if last - first >= 10:
+            first += 1
+            last -= 1
+        span = last - first
+        rng = Random(f"{tree.pos.sense}/{self.page}")
+        offsets = [rng.sample([-1, 0, 1], 3) for _ in range(3)]
+        if self.page == CENTER:
+            offsets[1] = [-1, 0, 1]
+        for i, (link, topic) in sorted(slots.items()):
+            row, col = divmod(i, 3)
+            if height == 4 and row != self.selected // 3:
+                continue
+            start = max(4, width * col // 3 + 1)
+            end = min(width - 4, width * (col + 1) // 3 - 1)
+            senses = tree.senses.get(link.word, ())
+            suffix = ""
+            if len(senses) > 1 and link.sense in senses:
+                pos = {"n": "n", "v": "v", "a": "a", "s": "a", "r": "r"}[link.sense[-1]]
+                suffix = f" {pos}{senses.index(link.sense) + 1}/{len(senses)}"
+            label = " " + clip(("*" if topic else "") + link.word + suffix, end - start - 4) + " "
+            cells = get_cwidth(label)
+            left = rng.randint(start + 1, end - cells - 1)
+            if i == 4 and self.page == CENTER:
+                left = (width - cells) // 2
+            band = row * 3 + 1 + offsets[row][col]
+            y = first + round(span * (band / 8 if span >= 8 else row / 2))
+            state, _ = progress.exposure_status(link.word)
+            style = STATUS_STYLES["new" if state == "new" else "explored"]
+            if (link.word, link.sense) == self.current:
+                style = OPEN
+            action = ("node", i)
+            if i == self.selected:
+                put(y, left - 1, "›", GROUP, action)
+                put(y, left + cells, "‹", GROUP, action)
+            put(y, left, label, style, action)
+        if span >= 8:
+            for y in range(first + 1, last, 3):
+                for x in range(5, width - 4, 8):
+                    if all(x < start - 1 or x > start + get_cwidth(text) for start, text, *_ in rows[y]):
+                        put(y, x, "·", "#304458")
+        result = []
+        for row in rows:
+            line, cursor = [], 0
+            for x, text, style, action in sorted(row):
+                if x > cursor:
+                    line.append(("", " " * (x - cursor), None))
+                line.append((style, text, action))
+                cursor = x + get_cwidth(text)
+            result.append(line)
+        return result

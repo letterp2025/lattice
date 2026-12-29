@@ -3,7 +3,6 @@
 import asyncio
 from contextlib import closing
 from dataclasses import replace
-from datetime import datetime
 from functools import partial
 import shutil
 
@@ -20,379 +19,47 @@ from prompt_toolkit.widgets import TextArea
 from . import explore_progress, profile, terminal
 from .session import RATINGS
 from .word_tree import WordTree
+from .definitions_panel import Definitions
 
-LABEL = "bold #b3c4e3"
-MUTED = "#a3abc0"
-LINE = "#64869e"
-PANEL = "#496579"
-TEXT = "#edf2fa"
-GROUP = "bold #60d9c7"
-FOCUS = "bold bg:#60d9c7 #102334"
-NODE = "bg:#203448 #edf2fa"
-TOPIC_MARK = "  · topic"
-REVEAL_INTERVAL = 0.8
-STATUS_STYLES = {
-    "new": NODE,
-    "explored": "bg:#35506b #edf2fa",
-    "missed": "bg:#783f46 #fff3f3",
-    "not_sure": "bg:#574e70 #f4f1ff",
-    "partly": "bg:#84632f #fff4d8",
-    "got_it": "bg:#286859 #eafff7",
-}
-STATUS_LABELS = {"new": "New", "explored": "Seen", **RATINGS}
-HEADER_ROWS = 9
-NAVIGATION_ROWS = 2
-CONTROL_ROWS = 4
-COMPARISON_ROWS = 8
-
-STATUS_CONTEXT = {
-    "missed": "I could not explain this meaning correctly",
-    "not_sure": "Unsure if my explanation matched this meaning",
-    "partly": "My explanation captured only part of it",
-    "got_it": "My explanation captured the meaning accurately",
-}
+from .graph_header import graph_header, header_rows, navigation_rows, stacked_navigation
+from .graph_ui import (COMPARISON_ROWS, CONTROL_ROWS, FOCUS, GROUP, HEADER_ROWS, LABEL,
+                       MUTED, NAVIGATION_ROWS, NODE, REVEAL_INTERVAL, STATUS_CONTEXT,
+                       STATUS_LABELS, STATUS_STYLES, TEXT, TOPIC_MARK, clip, panel, wrap_entries)
+from .history_panel import history_entries, history_rows
+from .recall_panel import comparison_rows, control_rows
+from .tree_panel import body_rows, heading, tree_panel
+from .word_panel import graph_definition, header_height, status_line, word_panel, word_panel_height
 
 
-def clip(text, width):
-    if width <= 0:
-        return ""
-    if get_cwidth(text) <= width:
-        return text
-    text = text[:width - 1]
-    while get_cwidth(text) >= width:
-        text = text[:-1]
-    return text + "…"
-
-
-def heading(branch, width=None):
-    text = branch.conversational_label
-    if width is not None and get_cwidth(text) > width:
-        return clip(branch.short_label, width)
-    return text
-
-
-def status_line(progress, word, sense):
-    status, entry = progress.status(word, sense)
-    return format_status(progress, word, status, entry)
-
-
-def format_status(progress, word, status, entry):
-    if not entry:
-        return "New · not opened"
-    opens = entry["open_count"]
-    total = entry["seconds_viewed"] + (progress.elapsed() if word == progress.current else 0)
-    details = [f"Total {explore_progress.duration(total)}", STATUS_LABELS[status]]
-    details.append(f"{opens} open" + ("" if opens == 1 else "s"))
-    if status == "explored":
-        details.append("no saved rating")
-    checks = entry["test_count"]
-    if checks:
-        details.append(f"{checks} check" + ("" if checks == 1 else "s"))
-    return " · ".join(details)
-
-
-# Three terminal rows per letter. Keep the exact dictionary spelling beside
-# the display capitals so learners can still read case and copy the word.
-_LETTERS = {
-    "A": ("▄▀▄", "█▀█", "▀ ▀"), "B": ("█▀▄", "█▀▄", "▀▀ "),
-    "C": ("█▀▀", "█  ", "▀▀▀"), "D": ("█▀▄", "█ █", "▀▀ "),
-    "E": ("█▀▀", "█▀ ", "▀▀▀"), "F": ("█▀▀", "█▀ ", "▀  "),
-    "G": ("█▀▀", "█ █", "▀▀▀"), "H": ("█ █", "█▀█", "▀ ▀"),
-    "I": ("▀█▀", " █ ", "▀▀▀"), "J": ("  █", "▄ █", "▀▀▀"),
-    "K": ("█ ▄▀", "█▀▄ ", "▀  ▀"), "L": ("█  ", "█  ", "▀▀▀"),
-    "M": ("█▄ ▄█", "█ ▀ █", "▀   ▀"), "N": ("█▄  █", "█ ▀▄█", "▀   ▀"),
-    "O": ("█▀█", "█ █", "▀▀▀"), "P": ("█▀█", "█▀▀", "▀  "),
-    "Q": ("█▀█ ", "█ █ ", "▀▀▀▄"), "R": ("█▀█", "█▀▄", "▀ ▀"),
-    "S": ("█▀▀", "▀▀█", "▀▀▀"), "T": ("▀█▀", " █ ", " ▀ "),
-    "U": ("█ █", "█ █", "▀▀▀"), "V": ("█   █", "▀▄ ▄▀", "  ▀  "),
-    "W": ("█   █", "█ ▄ █", " ▀ ▀ "), "X": ("▀▄ ▄▀", " ▄▀▄ ", "▀   ▀"),
-    "Y": ("▀▄ ▄▀", "  █  ", "  ▀  "), "Z": ("▀▀▀█", " ▄▀ ", "▀▀▀▀"),
-    "-": ("   ", "▀▀▀", "   "), " ": (" ", " ", " "), "'": ("█", " ", " "),
-}
-
-
-def header_height(height):
-    # Keep at least the branch heading and one row of clickable words.
-    return HEADER_ROWS if height >= 19 else min(7, height - COMPARISON_ROWS - 2)
-
-
-def word_rows(word, info, status, style, width):
-    letters = word.upper()
-    if word.isascii() and all(c in _LETTERS for c in letters):
-        banner = [" " + " ".join(_LETTERS[c][i] for c in letters) + " " for i in range(3)]
-        available = width - get_cwidth(banner[0]) - 3
-        parts = status.split(" · ")
-        # Choose the layout independently of the live timer and rating.
-        if available >= max(get_cwidth(word + "   " + info), 26):
-            return [[(style, banner[0], None), (LABEL, "   " + word, None), (MUTED, "   " + info, "m")],
-                    [(style, banner[1], None), (MUTED, "   " + clip(" · ".join(parts[:2]), available), None)],
-                    [(style, banner[2], None), (MUTED, "   " + clip(" · ".join(parts[2:]), available), None)]]
-    # Never substitute letters or drop accents to make a banner fit.
-    return [[("bold " + style, "  " + clip(word, width - 4) + "  ", None)],
-            [(MUTED, info, "m")], [(MUTED, clip(status, width), None)]]
-
-
-def header_rows(tree, width, progress, height=HEADER_ROWS, *, shortcuts=False):
-    pos = tree.pos
-    title = "LATTICE  /  Explore Graph" + ("  /  Test" if tree.testing else "")
-    crumbs = "  \u203a  ".join(p.word for p in tree.trail[-3:])
-    explored, percentage = progress.coverage(len(tree.senses))
-    info = tree.info
-    state, entry = progress.status(pos.word, pos.sense)
-    status = format_status(progress, pos.word, state, entry)
-    word_style = STATUS_STYLES["explored" if entry else "new"]
-    coverage = f"{explored:,} / {len(tree.senses):,}  ·  {percentage:.4f}%"
-    if shortcuts:
-        nav = navigation_rows(tree)
-        split = width - max(sum(get_cwidth(text) for _, text, _ in row) for row in nav)
-        path = clip(title + ("   " + crumbs if crumbs else ""), split - 2)
-        count = f"{explored:,}/{len(tree.senses):,} · {percentage:.4f}%"
-        label = "Words explored " if len(count) + 15 <= split - 2 else "Explored "
-        rows = [[(LABEL, path, None), ("", " " * (split - get_cwidth(path)), None), *nav[0]],
-                [(MUTED, (label + count).ljust(split), None), *nav[1]]]
-    elif height == 6:
-        title = "LATTICE  /  Test" if tree.testing else title
-        rows = [[(LABEL, title, None), (MUTED, "  " + coverage.replace("  ·  ", " · "), None)]]
-    else:
-        rows = [[(LABEL, title, None), (MUTED, "   " + clip(crumbs, width - get_cwidth(title) - 3), None)],
-                [(MUTED, "Words explored  " + coverage, None)]]
-    rows.append([])
-    if height == HEADER_ROWS:
-        rows.extend(word_rows(pos.word, info, status, word_style, width))
-    else:
-        word = " " + clip(pos.word, width - get_cwidth(info) - 27) + " "
-        remaining = width - get_cwidth(word) - get_cwidth(info) - 6
-        while get_cwidth(status) > remaining and " · " in status:
-            status = status.rsplit(" · ", 1)[0]
-        rows.append([("bold " + word_style, word, None), (MUTED, "   " + info, "m"),
-                     (MUTED, "   " + clip(status, remaining), None)])
-    definition = [] if tree.testing else [(TEXT, clip(tree.definition, width), "d")]
-    return [*rows, [], definition, []]
-
-
-def body_rows(tree, width, height, progress):
-    """Build the scrollable branches below the fixed word and controls."""
-    count = tree.visible_count
-    total = len(tree.branches)
-    if count == 0 or height <= 0:
-        return []
-
-    limit = max(1, height // 2)
-    has_navigation = count > limit
-    if has_navigation:
-        limit = max(1, (height - 1) // 2)
-    start = max(0, min(tree.pos.row - limit + 1, count - limit))
-    end = min(start + limit, count)
-    roomy = not has_navigation and height >= 3 * count - 1
-    rows = []
-    if has_navigation and height > 2:
-        navigation = [(MUTED, f"Branches {start + 1}\u2013{end} of {count}   ", None)]
-        if start:
-            navigation.extend([(LABEL, "\u2191 Previous", "up"), (MUTED, "   ", None)])
-        if end < count:
-            navigation.append((LABEL, "\u2193 Next", "down"))
-        rows.append(navigation)
-
-    for row in range(start, end):
-        branch = tree.branches[row]
-        last = row == total - 1
-        marker = TOPIC_MARK if branch.is_topic else ""
-        # At 16 rows the branch and its choices have just two lines together.
-        pager = []
-        if has_navigation and height == 2:
-            pager = [(LABEL, "  ↑ ", "up"), (MUTED, f"{row + 1}/{count}", None), (LABEL, " ↓", "down")]
-        space = width - 4 - get_cwidth(marker) - sum(get_cwidth(text) for _, text, _ in pager)
-        title = heading(branch, space)
-        rows.append([(LINE, "\u2570\u2500\u2500 " if last else "\u251c\u2500\u2500 ", None),
-                     (GROUP, title, ("branch", row)), (MUTED, marker, ("branch", row)), *pager])
-        chips = [(LINE, "    " if last else "\u2502   ", None)]
-        n = len(branch.links)
-        offset = tree.pos.column // 3 * 3 if tree.pos.row == row else 0
-        page = branch.links[offset:offset + 3]
-        more = (f" +{n - 3} more " if not offset else f" All {n} ") if n > 3 else ""
-        space = max(1, (width - 4 - get_cwidth(more)) // len(page) - 6)
-        for column, link in enumerate(page, offset):
-            active = (row, column) == (tree.pos.row, tree.pos.column)
-            exposure, _ = progress.exposure_status(link.word)
-            action = ("open", row, column)
-            style = STATUS_STYLES["new" if exposure == "new" else "explored"]
-            chips.append((FOCUS if active else style, "\u203a " if active else "  ", action))
-            chips.append((style, f"{clip(link.word, space)} ", action))
-            chips.append(("", " ", None))
-        if more:
-            chips.append((LABEL, more, ("all" if offset else "more", row)))
-        rows.append(chips)
-        if roomy and row + 1 < end:
-            rows.append([(LINE, "\u2502", None)])
-
-    return rows
-
-
-def panel(rows, width, height, padding=1):
-    """Frame a fixed viewport, preserving the mouse actions on its contents."""
-    # The shortest terminals have room for just the branch and its choices.
-    borders = height >= 4
-    inside = height - 2 if borders else height
-    rule = "─" * (width + padding * 2)
-    result = [[(PANEL, "╭" + rule + "╮", None)]] if borders else []
-    for index in range(inside):
-        row = rows[index] if index < len(rows) else []
-        used = sum(get_cwidth(text) for _, text, _ in row)
-        result.append([(PANEL, "│" + " " * padding, None), *row,
-                       (PANEL, " " * (width - used + padding) + "│", None)])
-    if borders:
-        result.append([(PANEL, "╰" + rule + "╯", None)])
-    return result
-
-
-def word_panel_height(height):
-    return header_height(height) + (2 if height >= 36 else 0)
-
-
-def stacked_navigation(columns, height):
-    return columns < 80 or height == 16
-
-
-def graph_rows(region, tree, progress, columns, height, controls_height, browsing=True):
+def graph_rows(region, tree, progress, columns, height, controls_height, browsing=True,
+               *, canvas=None, definitions=None):
     """Keep the title and progress outside the word and branch panels."""
-    width = min(columns - 4, 76)
+    padding = 0 if columns < 62 else 1
+    width = min(columns - 2 - padding * 2, 76)
+    if definitions and definitions.expanded:
+        browsing = False
     if region == "header":
         top = header_height(height)
-        padding = 0 if columns < 62 else 1
-        width = min(columns - 2 - padding * 2, 76)
-        rows = header_rows(tree, width, progress, top,
-                           shortcuts=browsing and not stacked_navigation(columns, height))
-        start = 1 if top == 6 else 2
-        title = [[("", " " * (1 + padding), None), *row] for row in rows[:start]]
+        rows = graph_header(tree, width, progress, top, canvas=canvas,
+                            shortcuts=browsing and not stacked_navigation(columns, height))
+        title = [[("", " " * (1 + padding), None), *row] for row in rows]
         if browsing and stacked_navigation(columns, height):
-            title.extend([("", " " * (1 + padding), None), *row] for row in navigation_rows(tree))
-        word = rows[start + 1:-1]
-        if height >= 36:
-            word = [[], *word, []]
-        return title + panel(word, width, len(word) + 2, padding)
+            title.extend([("", " " * (1 + padding), None), *row] for row in navigation_rows(tree, canvas))
+        return title + word_panel(tree, progress, width, height, padding, definitions)
 
     available = height - word_panel_height(height) - controls_height
+    if definitions:
+        available -= definitions.extra(tree, height, width)
     if browsing and stacked_navigation(columns, height):
         available -= NAVIGATION_ROWS
-    inside = available - 2 if available >= 4 else available
-    branches = body_rows(tree, width, inside, progress)
-    result = panel(branches, width, available)
-    if browsing and tree.has_more and available >= 4:
-        label = "N Show rest" if columns < 72 else "N  Show remaining now"
-        caption = f" {label}  ·  {len(tree.branches) - tree.visible_count} left "
-        result[0] = [(PANEL, "╭──", None), (LABEL, caption, "reveal"),
-                     (PANEL, "─" * (width - get_cwidth(caption)) + "╮", None)]
-    return result
+    if canvas:
+        return canvas.render(tree, progress, min(columns, 80), available)
+    return tree_panel(tree, progress, columns, available, browsing)
 
 
-def navigation_rows(tree):
-    """Keep graph shortcuts in the top area, away from the answer field."""
-    row_one = [(MUTED, "\u2191", "up"), (MUTED, "\u2193 Branch   ", "down"),
-               (MUTED, "\u2190", "left"), (MUTED, "\u2192 Word   ", "right"),
-               (LABEL, "Enter Open", "enter")]
-    gap = (MUTED, "  ", None)
-    row_two = [(LABEL, "/ Search", "/"), gap, (LABEL, "R Random", "r"), gap,
-               (LABEL, "Esc Back", "escape"), gap, (LABEL, "Q Close", "q")]
-    if not tree.visible_count:
-        row_one = [(MUTED, "No links. Try Search or Random.", None)]
-    return [row_one, row_two]
-
-
-def control_rows(tree, width, record=None):
-    """Reserve the area below the word for testing and history."""
-    field = []
-    toggle = "T Exit test" if tree.testing else "T Start test"
-    actions = [("bold " + TEXT, f"[{toggle.center(14)}]", "test")]
-    if record and record["word_checks"]:
-        count = record["word_checks"]
-        history = f"H History  ·  {count} check" + ("s" if count != 1 else "")
-        if get_cwidth(history + " for this word") <= width - 19:
-            history += " for this word"
-        actions.extend([("", "   ", None), (LABEL, history, "history")])
-    if tree.testing and record and record["test_count"]:
-        field = [(GROUP, f"Saved rating  ·  {RATINGS[record['last_rating']]}", None),
-                 (MUTED, "   ", None), (LABEL, "E Try again", "explain")]
-    elif tree.testing:
-        prompt = clip(f"Explain {tree.pos.word}", width - 30) + "  "
-        field = [(GROUP, prompt, "explain"),
-                 (NODE, " > Click or press E to type".ljust(width - get_cwidth(prompt)), "explain")]
-    return [actions, field] if tree.testing else [actions]
-
-
-def wrap_entries(entries, width):
-    lines = []
-    for label, value in entries:
-        line = f"{label}  " if label else ""
-        for part in value.split():
-            if get_cwidth(line + part) > width:
-                lines.append(line.rstrip())
-                line = ""
-            for char in part:
-                if get_cwidth(line + char) > width:
-                    lines.append(line)
-                    line = ""
-                line += char
-            line += " "
-        lines.append(line.rstrip())
-    return lines
-
-
-def history_entries(tree, progress):
-    """Show each saved answer alongside its meaning, timestamp and self-rating."""
-    word = tree.pos.word
-    attempts, summaries = progress.history(word)
-    senses = tree.senses[word]
-    entries = []
-    for item in attempts:
-        number = senses.index(item["sense_id"]) + 1
-        stamp = datetime.fromisoformat(item["tested_at"]).astimezone().strftime("%Y-%m-%d %H:%M:%S")
-        entries.append(("", f"{stamp}  ·  Meaning {number}/{len(senses)}  ·  {RATINGS[item['rating']]}"))
-        entries.append(("You", item["explanation"]))
-    earlier = sum(row["test_count"] for row in summaries) - len(attempts)
-    if earlier:
-        entries.append(("", f"Earlier checks without saved answers: {earlier}"))
-        for row in summaries:
-            number = senses.index(row["sense_id"]) + 1
-            totals = ", ".join(f"{RATINGS[key]} {row[column]}" for key, column in
-                               explore_progress.RATING_COLUMNS.items() if row[column])
-            entries.append((f"Meaning {number}/{len(senses)} overall", totals))
-    return entries
-
-
-def history_rows(entries, width, page):
-    lines = wrap_entries(entries, width)
-    size = CONTROL_ROWS - 2
-    pages = max(1, (len(lines) + size - 1) // size)
-    page = min(max(0, page), pages - 1)
-    rows = [[(GROUP, "Answer history", None), (MUTED, f"   {page + 1}/{pages}", None)]]
-    rows.extend([(TEXT, line, None)] for line in lines[page * size:page * size + size])
-    rows.extend([[] for _ in range(CONTROL_ROWS - 1 - len(rows))])
-    controls = [(LABEL, "Esc Back", "cancel")]
-    if pages > 1:
-        controls.extend([(LABEL, "    ↑ Previous", "up"), (LABEL, "   ↓ Next", "down")])
-    return [*rows, controls], page
-
-
-def comparison_rows(answer, definition, width, page):
-    """Keep the comparison and four self-ratings together above the tree."""
-    lines = wrap_entries([("You", answer), ("Definition", definition)], width)
-    pages = (len(lines) + 2) // 3
-    page = min(max(0, page), pages - 1)
-    rows = [[(TEXT, line, None)] for line in lines[page * 3:page * 3 + 3]]
-    rows.extend([[] for _ in range(3 - len(rows))])
-    controls = [(LABEL, "Esc Cancel", "cancel")]
-    if pages > 1:
-        controls.extend([(MUTED, f"    {page + 1}/{pages}   ", None),
-                         (LABEL, "↑ Previous", "up"), (LABEL, "   ↓ Next", "down")])
-    rows.append(controls)
-    for number, (code, context) in enumerate(STATUS_CONTEXT.items(), 1):
-        rows.append([(STATUS_STYLES[code], f" {number} {RATINGS[code]} ", code),
-                     (MUTED, " " + context, code)])
-    return rows, page
-
-
-def screen(tree, progress):
+def screen(tree, progress, canvas=None):
     keys = KeyBindings()
+    definitions = Definitions()
     reveal_task = None
     phase = "browse"
     history = []
@@ -421,7 +88,7 @@ def screen(tree, progress):
     def start_auto_reveal():
         nonlocal reveal_task
         stop_auto_reveal()
-        if tree.has_more:
+        if not canvas and tree.has_more:
             reveal_task = app.create_background_task(auto_reveal())
 
     async def tick():
@@ -451,6 +118,26 @@ def screen(tree, progress):
         nonlocal phase, page, message, history
         if action == "q":
             app.exit(result="q")
+            return
+        if phase == "browse" and action in ("meanings", "m") and not tree.testing:
+            stop_auto_reveal()
+            definitions.toggle(tree)
+            return
+        if definitions.expanded:
+            if action in ("up", "down", "pageup", "pagedown", "home", "end"):
+                definitions.move(action)
+                return
+            if action in ("escape", "m"):
+                definitions.expanded = False
+                return
+            if action == "enter":
+                action = ("sense", definitions.cursor)
+            definitions.expanded = False
+        if isinstance(action, tuple) and action[0] == "sense":
+            if phase == "browse" and not tree.testing:
+                stop_auto_reveal()
+                definitions.select(tree, action[1])
+                start_auto_reveal()
             return
         if phase != "browse":
             if action == "clear":
@@ -497,6 +184,12 @@ def screen(tree, progress):
             return
         previous = (tree.pos.word, tree.pos.sense)
         stop_auto_reveal()
+        if canvas and action in ("+", "all", "n"):
+            return
+        if canvas and canvas.act(action, tree):
+            if previous != (tree.pos.word, tree.pos.sense):
+                progress.show(tree.pos)
+            return
         if isinstance(action, tuple):
             kind, row, *column = action
             if kind in ("all", "more"):
@@ -529,7 +222,9 @@ def screen(tree, progress):
 
     def click(action):
         def handle(event):
-            if event.event_type == MouseEventType.MOUSE_UP:
+            if definitions.expanded and event.event_type in (MouseEventType.SCROLL_UP, MouseEventType.SCROLL_DOWN):
+                choose("up" if event.event_type == MouseEventType.SCROLL_UP else "down")
+            elif action and event.event_type == MouseEventType.MOUSE_UP:
                 choose(action)
         return handle
 
@@ -540,6 +235,11 @@ def screen(tree, progress):
 
     for key in ("up", "down", "left", "right", "tab", "enter", "escape", "m", "n", "r", "q", "/", "d"):
         bind(key, key, browsing)
+    if canvas:
+        for key in ("s-tab", *getattr(canvas.source, "extra_keys", ())):
+            bind(key, key, browsing)
+    for key in ("pageup", "pagedown", "home", "end"):
+        bind(key, key, browsing & Condition(lambda: definitions.expanded))
     bind("t", "test", browsing)
     bind("h", "history", browsing)
     bind("+", "all", browsing)
@@ -568,7 +268,8 @@ def screen(tree, progress):
         width = min(columns - 2, 76)
         if region in ("header", "body"):
             width = min(columns, 80)
-            rows = graph_rows(region, tree, progress, columns, height, controls_height(), browsing())
+            rows = graph_rows(region, tree, progress, columns, height, controls_height(), browsing(),
+                              canvas=canvas, definitions=definitions)
         elif region == "prompt":
             rows = [[(GROUP, clip(f"Explain {tree.pos.word} in your own words", width), None)]]
         elif region == "actions":
@@ -576,7 +277,7 @@ def screen(tree, progress):
                      (LABEL, "   F3 Clear", "clear"), (LABEL, "   Esc Cancel", "cancel")],
                     [(GROUP, message, None)]]
         elif phase == "compare":
-            rows, page = comparison_rows(editor.text, tree.definition, width, page)
+            rows, page = comparison_rows(editor.text, graph_definition(tree), width, page)
         elif phase == "history":
             rows, page = history_rows(history, width, page)
         else:
@@ -588,7 +289,7 @@ def screen(tree, progress):
             if index:
                 fragments.append(("", "\n" + margin))
             for style, text, action in row:
-                fragments.append((style, text, click(action)) if action else (style, text))
+                fragments.append((style, text, click(action)) if action or definitions.expanded else (style, text))
         return fragments
 
     def window(region, rows, weight=0):
@@ -602,8 +303,10 @@ def screen(tree, progress):
 
     def top_height():
         height, columns = app.output.get_size()
-        extra = NAVIGATION_ROWS if browsing() and stacked_navigation(columns, height) else 0
-        return word_panel_height(max(16, height)) + extra
+        stacked = browsing() and not definitions.expanded and stacked_navigation(columns, height)
+        width = min(max(columns, 60) - (2 if columns < 62 else 4), 76)
+        return (word_panel_height(max(16, height)) + (NAVIGATION_ROWS if stacked else 0)
+                + definitions.extra(tree, max(16, height), width))
 
     header = Window(FormattedTextControl(lambda: content("header"), show_cursor=False),
                     height=top_height, wrap_lines=False)
@@ -719,7 +422,7 @@ def plain_recall(tree, progress):
     progress.rate(word, sense, rating, explanation)
 
 
-def explore(plain=False, start="forest", root=None):
+def explore(plain=False, start="forest", root=None, *, canvas=None):
     if root is None:
         root = profile.select(None, partial(terminal.profile_prompt, use_plain=plain))
     tree = WordTree(start)
@@ -729,7 +432,7 @@ def explore(plain=False, start="forest", root=None):
             use_text = plain or w < 60 or h < 16
             progress.show(tree.pos)
             try:
-                action = text_menu(tree, progress) if use_text else screen(tree, progress)
+                action = text_menu(tree, progress) if use_text else screen(tree, progress, canvas)
             finally:
                 progress.pause()
             if action == "q":
